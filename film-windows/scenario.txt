@@ -1,0 +1,37 @@
+wait 2
+windows at first
+launch ardia://settings/tabs
+wait 4
+windows after ardia://settings/tabs
+shot settings-tabs
+launch ardia://settings/passwords
+wait 3
+windows after ardia://settings/passwords
+shot settings-passwords
+launch ardia://settings/nowhere
+wait 3
+windows after ardia://settings/nowhere
+launch ardia://flags
+wait 3
+windows after ardia://flags
+launch chrome://settings/appearance
+wait 3
+windows after chrome://settings/appearance
+launch ardia://history
+wait 3
+windows after ardia://history
+shot history
+launch about:blank
+wait 3
+windows after about:blank
+launch https://example.com/ ardia://settings/tabs
+wait 4
+windows after a web link and ardia://settings/tabs
+shot mixed
+launch https://example.com/
+wait 3
+windows after a web link
+launch
+wait 3
+windows after a launch without links
+shot no-link
