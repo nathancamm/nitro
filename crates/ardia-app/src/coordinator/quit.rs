@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::{AppCoordinator, QuitAttempt, ShellEffect};
+use crate::system_quit::OnSaved;
 use extras::quit_limits;
 
 static QUIT_ATTEMPTS: AtomicU64 = AtomicU64::new(0);
@@ -290,14 +291,29 @@ impl AppCoordinator {
     }
 
     fn answer_saved_quit(&self, id: u64) {
-        let Some(engine_attempt) = self.system_quit.lock().saved(id) else {
-            ardia_telemetry::counts::count("quit_answers_for_ended_attempts");
-            log::info!("the session was saved for a quit that had already ended");
-            return;
+        let open = match self.engine() {
+            Some(_) => self.engine_quit_open(),
+            None => self.system_quit.lock().attempt().cloned(),
         };
-        if !self.engine_quit_is_open(&engine_attempt)
-            || !self.answer_engine_quit(true, &engine_attempt)
-        {
+        let step = self.system_quit.lock().saved(id, open.as_ref());
+        match step {
+            OnSaved::Answer(attempt) => self.answer_after_saving(&attempt),
+            OnSaved::WaitForNewer => {
+                log::info!("the system asked to quit again, so that request gets the answer");
+            }
+            OnSaved::Cancelled(ended) => {
+                self.take_quit_attempt(|_| true);
+                self.apply_quit_end(ended);
+            }
+            OnSaved::AlreadyOver => {
+                ardia_telemetry::counts::count("quit_answers_for_ended_attempts");
+                log::info!("the session was saved for a quit that had already ended");
+            }
+        }
+    }
+
+    fn answer_after_saving(&self, attempt: &crate::system_quit::EngineAttempt) {
+        if !self.answer_engine_quit(true, attempt) {
             let ended = self.system_quit.lock().answer_refused();
             self.take_quit_attempt(|_| true);
             self.apply_quit_end(ended);
@@ -511,6 +527,7 @@ impl AppCoordinator {
         let step = self.system_quit.lock().requested(attempt.clone());
         match step {
             crate::system_quit::OnRequest::Replay => {}
+            crate::system_quit::OnRequest::AnswerSaved => self.answer_after_saving(&attempt),
             crate::system_quit::OnRequest::AnswerYes => {
                 if !self.answer_engine_quit(true, &attempt) {
                     let engine_shutting_down = self

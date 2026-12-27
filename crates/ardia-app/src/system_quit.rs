@@ -52,6 +52,7 @@ pub enum SystemQuit {
     Saving {
         attempt: EngineAttempt,
         app: u64,
+        saved: bool,
     },
     Answered {
         attempt: EngineAttempt,
@@ -66,7 +67,16 @@ pub enum SystemQuit {
 pub enum OnRequest {
     Replay,
     AnswerYes,
+    AnswerSaved,
     Ask { superseded: Option<u64> },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OnSaved {
+    Answer(EngineAttempt),
+    WaitForNewer,
+    Cancelled(Ended),
+    AlreadyOver,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -99,6 +109,13 @@ impl SystemQuit {
             return OnRequest::Replay;
         }
         match self {
+            Self::Saving { saved: true, .. } => {
+                *self = Self::Answered {
+                    attempt,
+                    quit: true,
+                };
+                OnRequest::AnswerSaved
+            }
             Self::Saving { attempt: open, .. } => {
                 *open = attempt;
                 OnRequest::Replay
@@ -140,6 +157,7 @@ impl SystemQuit {
                     Self::Saving {
                         attempt: attempt.clone(),
                         app: id,
+                        saved: false,
                     }
                 } else {
                     Self::Answered {
@@ -153,19 +171,33 @@ impl SystemQuit {
         }
     }
 
-    pub fn saved(&mut self, id: u64) -> Option<EngineAttempt> {
-        let Self::Saving { attempt, app } = self else {
-            return None;
+    pub fn saved(&mut self, id: u64, open: Option<&EngineAttempt>) -> OnSaved {
+        let Self::Saving {
+            attempt,
+            app,
+            saved,
+        } = self
+        else {
+            return OnSaved::AlreadyOver;
         };
         if *app != id {
-            return None;
+            return OnSaved::AlreadyOver;
         }
-        let attempt = attempt.clone();
-        *self = Self::Answered {
-            attempt: attempt.clone(),
-            quit: true,
-        };
-        Some(attempt)
+        match open {
+            None => OnSaved::Cancelled(self.cancelled()),
+            Some(open) if open != attempt => {
+                *saved = true;
+                OnSaved::WaitForNewer
+            }
+            Some(_) => {
+                let attempt = attempt.clone();
+                *self = Self::Answered {
+                    attempt: attempt.clone(),
+                    quit: true,
+                };
+                OnSaved::Answer(attempt)
+            }
+        }
     }
 
     pub fn answer_refused(&mut self) -> Ended {
@@ -271,11 +303,11 @@ impl SystemQuit {
     pub fn engine_holds(&mut self, open: Option<&EngineAttempt>) -> Ended {
         let stale = match self {
             Self::Asking { attempt, .. }
-            | Self::Saving { attempt, .. }
             | Self::Answered {
                 attempt,
                 quit: false,
             } => open != Some(&*attempt),
+            Self::Saving { .. } => open.is_none(),
             _ => false,
         };
         if stale {
@@ -392,7 +424,7 @@ mod tests {
         quit.requested(TWO);
         quit.bind_app(5);
         quit.app_decided(5, true);
-        quit.saved(5);
+        assert_eq!(quit.saved(5, Some(&TWO)), OnSaved::Answer(TWO));
         assert_eq!(
             quit.engine_holds(None),
             Ended::default(),
@@ -515,11 +547,16 @@ mod tests {
                 }
                 Step::Saved => {
                     let open = quit.attempt().cloned();
-                    assert_eq!(quit.saved(next_app + 1), None, "{order:?}");
-                    let answered = quit.saved(saving.unwrap_or(next_app));
+                    assert_eq!(
+                        quit.saved(next_app + 1, open.as_ref()),
+                        OnSaved::AlreadyOver,
+                        "{order:?}"
+                    );
+                    let answered = quit.saved(saving.unwrap_or(next_app), open.as_ref());
                     assert_eq!(
                         answered,
-                        open.filter(|_| saving.is_some()),
+                        open.filter(|_| saving.is_some())
+                            .map_or(OnSaved::AlreadyOver, OnSaved::Answer),
                         "{order:?}: a save answers the newest request, and only while the quit it ran for is open"
                     );
                     committed |= saving.take().is_some();

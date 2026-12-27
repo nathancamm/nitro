@@ -294,6 +294,7 @@ only the fields its `size` covers. The table itself starts with `version` and th
    |---|---|---|---|---|
    | `Idle` | no system quit | ask: start the app's quit flow for `a` | stay | stay |
    | `Asking(a, app)` | the app's flow for `a` is open; `holdsTerminate` answers yes | same `a`: nothing (a resync replay); another: the old flow is dropped and `a` is asked | `Idle`, flow dropped | for `a`, or one naming no attempt: `Idle`, flow dropped |
+   | `Saving(a, app, saved)` | the person agreed and the session is being saved for `a`; `holdsTerminate` answers yes | the save answers the newer attempt: once it is done, or at once when it already is | `Idle`, leaves shutdown | for `a`, or one naming no attempt: same as a cancel |
    | `Answered(a, quit)` | the app answered `a` | a yes stands: answer yes; a no: ask | `Idle`, and a yes leaves shutdown | for `a`, or one naming no attempt: same as a cancel |
    | `ShuttingDown(a?)` | `willShutDown` arrived, or the app committed its own quit | answer yes at once | `Idle`, leaves shutdown | stays |
 
