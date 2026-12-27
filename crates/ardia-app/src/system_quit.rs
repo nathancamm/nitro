@@ -408,6 +408,40 @@ mod tests {
     }
 
     #[test]
+    fn a_finished_save_answers_the_open_request_waits_for_a_newer_one_or_ends_with_none() {
+        let saving = || {
+            let mut quit = SystemQuit::default();
+            quit.requested(ONE);
+            quit.bind_app(7);
+            assert_eq!(quit.app_decided(7, true), Some(ONE));
+            quit
+        };
+        let over = Ended {
+            app: None,
+            leave_shutdown: true,
+        };
+        let mut quit = saving();
+        assert_eq!(quit.saved(7, Some(&ONE)), OnSaved::Answer(ONE));
+        assert_eq!(quit.saved(7, Some(&ONE)), OnSaved::AlreadyOver);
+
+        let mut quit = saving();
+        assert_eq!(quit.saved(7, None), OnSaved::Cancelled(over));
+        assert_eq!(quit, SystemQuit::Idle, "no request is left to wait for");
+
+        let mut quit = saving();
+        assert_eq!(quit.saved(7, Some(&TWO)), OnSaved::WaitForNewer);
+        assert!(quit.is_held(), "the engine ends a quit nobody holds");
+        assert_eq!(quit.engine_holds(Some(&TWO)), Ended::default());
+        assert_eq!(quit.requested(TWO), OnRequest::AnswerSaved);
+        assert!(!quit.is_held());
+
+        let mut quit = saving();
+        assert_eq!(quit.saved(7, Some(&TWO)), OnSaved::WaitForNewer);
+        assert_eq!(quit.engine_holds(None), over);
+        assert_eq!(quit.requested(TWO), OnRequest::Ask { superseded: None });
+    }
+
+    #[test]
     fn a_resync_drops_a_question_the_engine_no_longer_holds() {
         let mut quit = SystemQuit::default();
         quit.requested(ONE);
