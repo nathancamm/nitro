@@ -379,6 +379,7 @@ const REVIEWED_QUEUES: &[(&str, &str)] = &[
     ("strip_follow.rs echoes", "data"),
     ("strip_follow.rs inserted", "data"),
     ("sync_engine/host.rs sender", "data"),
+    ("tab_lifecycle.rs held_at", "data"),
     ("webkit/autofill.rs queue", "no-telemetry"),
     ("webkit/notification_hub.rs held", "data"),
     ("webkit/page/macos/mod.rs CLOSED_HELD", "data"),
