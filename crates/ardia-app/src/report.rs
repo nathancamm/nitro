@@ -7,10 +7,10 @@ use std::time::{Duration, Instant};
 use ardia_state::{Action, BrowserStore, NewTab, WindowId};
 use ardia_ui::report::identity::anonymous_identity;
 use ardia_ui::report::state::{
-    APP_INGEST_KEY, AttachmentKey, Created, FEEDBACK_URL, FailedStage, INGEST_KEY_HEADER,
-    RECORD_FAILED, RECORDING_SAVE_FAILED, RETRY_DELAYS_MS, Recorded, RecordingState, ReportCommand,
-    ReportView, Sent, SentReport, TraceState, UploadState, failure_class, failure_message,
-    issue_number_of, report_path, restart_reason, upload_urls_from,
+    APP_INGEST_KEY, AttachmentKey, Created, FailedStage, INGEST_KEY_HEADER, RECORD_FAILED,
+    RECORDING_SAVE_FAILED, RETRY_DELAYS_MS, Recorded, RecordingState, ReportCommand, ReportView,
+    Sent, SentReport, TraceState, UploadState, failure_class, failure_message, issue_number_of,
+    report_path, restart_reason, upload_urls_from,
 };
 use ardia_ui::report::{
     PayloadContext, ReportFile, ReportKind, TRACE_MAX_SECONDS, build_payload, clamp_contact,
@@ -26,11 +26,8 @@ mod window;
 
 pub const ENDPOINT_ENV: &str = "ARDIA_FEEDBACK_URL";
 
-pub fn endpoint() -> String {
-    std::env::var(ENDPOINT_ENV)
-        .ok()
-        .filter(|u| !u.is_empty())
-        .unwrap_or_else(|| FEEDBACK_URL.to_owned())
+pub fn endpoint() -> Option<String> {
+    std::env::var(ENDPOINT_ENV).ok().filter(|u| !u.is_empty())
 }
 
 struct JsonReply {
@@ -1227,7 +1224,7 @@ impl ReportHub {
                 let payload = build_payload(&view.draft, &hub.context(&view, &id, files.clone()));
                 let uploader = Uploader {
                     transport: transport.as_ref(),
-                    endpoint: endpoint(),
+                    endpoint: endpoint().unwrap_or_default(),
                     sleep: &|d| std::thread::sleep(d),
                     cancelled: &is_cancelled,
                     on_state: &|state| {

@@ -488,6 +488,15 @@ impl UiHost for AppCoordinator {
     }
 
     fn report_command(&self, command: ardia_ui::report::state::ReportCommand) {
+        if crate::report::endpoint().is_none()
+            && let ardia_ui::report::state::ReportCommand::Open { window, .. } = &command
+        {
+            let url = crate::menu_bridge::REPORT_PROBLEM_URL;
+            if let Err(problem) = self.open_in_tab_of(Some(window.clone()), url) {
+                log::warn!("the report page couldn't open: {problem}");
+            }
+            return;
+        }
         self.start_report().command(command);
     }
 

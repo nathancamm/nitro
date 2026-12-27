@@ -6,7 +6,6 @@ use serde_json::Value;
 use super::{ReportDraft, ReportFile, ReportKind};
 
 pub const RETRY_DELAYS_MS: [u64; 2] = [2_000, 8_000];
-pub const FEEDBACK_URL: &str = "https://ardia.dev/api/feedback";
 pub const APP_INGEST_KEY: &str = "ak_app_41b5d0762fd8ade6949ac2ac";
 pub const INGEST_KEY_HEADER: &str = "X-Ardia-Key";
 
