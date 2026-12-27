@@ -1,0 +1,27 @@
+import { spawn, spawnSync, execFileSync } from "node:child_process"; import { mkdtempSync, openSync, writeFileSync, readFileSync } from "node:fs"; import { homedir } from "node:os"; import { join } from "node:path"; import http from "node:http";
+const [app, out] = process.argv.slice(2), sleep = (m) => new Promise((d) => setTimeout(d, m)), say = (...a) => console.log("RESULT", ...a);
+const sh = (c, ...a) => (spawnSync(c, a.map(String), { encoding: "utf8", timeout: 20000 }).stdout ?? "").trim(), drv = (...a) => sh("/tmp/drv", ...a), shot = (n) => sh("screencapture", "-x", `${out}/${n}.png`);
+const cases = (process.env.CASES ? JSON.parse(process.env.CASES) : ["omw ", "omw.", "omw,", "omw.com ", "omw/a ", "(omw) ", "xomw ", "omw?"]), ends = [["omw then Return", 36], ["omw then Tab", 48]];
+const fields = (pid) => [...drv("ax", pid, "texts").matchAll(/field '([^']*)'/g)].map((m) => m[1]);
+const clear = async () => { drv("key", 0, "cmd"); await sleep(150); drv("key", 51); await sleep(250); };
+const typeSlowly = async (text) => { for (const c of text) { drv("type", c); await sleep(70); } await sleep(700); };
+const rounds = async (name, pid, focus, read) => { for (const c of cases) { await focus(); await clear(); await typeSlowly(c); say(`${name}: ${JSON.stringify(c)} gives`, JSON.stringify(read())); } };
+let page = ""; http.createServer((q, r) => { const u = new URL(q.url, "http://x"); if (u.pathname === "/v") { page = u.searchParams.get("v"); r.writeHead(204); return r.end(); } r.writeHead(200, { "content-type": "text/html" }); r.end(`<title>Page</title><textarea id=t autofocus style="position:fixed;inset:0;font:40px sans-serif"></textarea><script>setInterval(()=>fetch("/v?v="+encodeURIComponent(t.value)),150)</script>`); }).listen(8931, "127.0.0.1");
+say(drv("probe"));
+const native = spawn("/tmp/native", [], { stdio: ["ignore", openSync(`${out}/native.txt`, "w"), "inherit"] }); await sleep(3000); say("native:", readFileSync(`${out}/native.txt`, "utf8").replace(/\s+/g, " ").slice(0, 700));
+const nativeClear = async () => { drv("raise", native.pid, "Native"); await sleep(200); for (let i = 0; i < 26; i++) drv("key", 51); await sleep(200); };
+for (const c of cases) { await nativeClear(); await typeSlowly(c); say(`native text field: ${JSON.stringify(c)} gives`, JSON.stringify(fields(native.pid)[0])); } native.kill();
+if (process.env.NATIVE_ONLY) { say("end"); process.exit(0); }
+const data = mkdtempSync(join(homedir(), "r-"));
+const tab = (id, path) => ({ id, windowId: "w1", profileId: "default", url: `http://127.0.0.1:8931${path}`, title: "Page", favicon: null, pinned: false, muted: false, zoom: 1, customTitle: null, customIcon: null, pinnedUrl: null, openerId: null, createdAt: 1, lastActiveAt: 1 });
+writeFileSync(join(data, "session.json"), JSON.stringify({ version: 2, profiles: { default: { id: "default", name: "Personal", color: "plum", icon: null, createdAt: 1 } }, profileOrder: ["default"], windows: [{ id: "w1", profileId: "default", incognito: false, sidebarOpen: true, frame: [20, 50, 960, 640], createdAt: 1, tabIds: ["t1"], activeTabIds: { default: "t1" } }], windowOrder: ["w1"], focusedWindowId: "w1", tabs: [tab("t1", "/")], groups: [], splits: [], closedTabs: [], closedWindows: [], closedGroups: [], cleanedTabs: [], settings: { cliControl: true, appearance: "light", restoreSession: true, warnBeforeQuitting: false, warnBeforeClosingWindow: false, warnBeforeClosingLastTab: false } }));
+writeFileSync(join(data, "onboarding.json"), JSON.stringify({ version: 1, completedAt: 1 })); writeFileSync(join(data, "telemetry.json"), JSON.stringify({ sharing: false, installId: null, decidedAt: 1, askDoneAt: 1 }));
+const binary = join(app, "Contents/MacOS", execFileSync("plutil", ["-extract", "CFBundleExecutable", "raw", join(app, "Contents/Info.plist")]).toString().trim()), log = openSync(`${out}/app.log`, "w");
+const p = spawn(binary, ["--no-onboarding", "--use-mock-keychain"], { env: { ...process.env, ARDIA_DATA_DIR: data, ARDIA_INSTANCE: "chromiumSwitches=--use-mock-keychain", ARDIA_TEST: "keychain=1" }, stdio: ["ignore", log, log] });
+for (let i = 0; i < 60 && !page && !/field|Page/.test(drv("ax", p.pid, "texts")); i++) await sleep(500); await sleep(3000); drv("raise", p.pid, "Page"); await sleep(1000);
+drv("click", 600, 400); await sleep(500); await clear(); await typeSlowly("omw "); say("page in Ardia: \"omw \" gives", JSON.stringify(page)); shot("page");
+await rounds("Ardia address bar", p.pid, async () => { drv("key", 53); await sleep(250); drv("key", 37, "cmd"); await sleep(500); }, () => fields(p.pid)); shot("ardia-address");
+say("Ardia fields:", JSON.stringify(fields(p.pid))); p.kill("SIGKILL"); await sleep(1500);
+sh("open", "-a", "Safari", "about:blank"); await sleep(7000); const s = Number(sh("pgrep", "-x", "Safari").split("\n")[0]); drv("raise", s, ""); await sleep(800); shot("safari-0");
+await rounds("Safari address bar", s, async () => { drv("key", 53); await sleep(250); drv("key", 37, "cmd"); await sleep(500); }, () => fields(s)); shot("safari"); sh("pkill", "-x", "Safari");
+say("end"); process.exit(0);

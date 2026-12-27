@@ -1,0 +1,3 @@
+swiftc -O lab/drv.swift -o /tmp/drv & swiftc -O lab/native.swift.txt -o /tmp/native 2>/dev/null || { cp lab/native.swift.txt /tmp/native.swift; swiftc -O /tmp/native.swift -o /tmp/native; }; wait
+defaults write -g NSUserDictionaryReplacementItems -array '{on=1;replace=brb;with="be right back";}' '{on=1;replace="mfg";with="Mit freundlichen Grüßen";}' '{on=1;replace="iPh";with="iPhone";}' '{on=1;replace="straße";with="street";}'
+mkdir -p target/film; NATIVE_ONLY=1 CASES='["brb ","Brb ","BRB ","bRb ","Mfg ","MFG ","Straße ","/brb ","@brb ","brb- ","-brb ","brb... ","brb’s "]' node lab/probe.mjs none target/film
