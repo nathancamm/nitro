@@ -4,6 +4,7 @@ use std::sync::Arc;
 use ardia_state::actions::{Action, GroupPatch, NewTab, PageUpdate, ProfilePatch};
 use ardia_state::groups::{MAX_GROUP_DEPTH, TabGroup, pinned_group_members};
 use ardia_state::model::TabPin;
+use ardia_state::settings::SettingsPatch;
 use ardia_state::sync_engine::IndexSet;
 use ardia_state::sync_engine::scope::{ApplyRecords, ScopeState, SyncRecord};
 use ardia_state::tabs::Tab;
@@ -993,7 +994,6 @@ fn a_tab_that_moved_on_after_its_pin_was_removed_keeps_its_page_when_the_pin_com
         );
         a.engine.enter_phrase(&path, &c.words()).unwrap();
         settle(&[a, b, c]);
-        let s = moves_on.store.snapshot();
         if !is_the_pins_page {
             moves_on.cycles(3);
             let after = moves_on.store.snapshot().tabs[&left].clone();
@@ -1016,6 +1016,7 @@ fn a_tab_that_moved_on_after_its_pin_was_removed_keeps_its_page_when_the_pin_com
             is_the_pins_page && (is_the_remover || !both_had_it),
             "{case}"
         );
+        let s = moves_on.store.snapshot();
         let keys: Vec<&str> = s.tabs.values().map(|t| t.pin_key()).collect();
         let different: BTreeSet<&str> = keys.iter().copied().collect();
         assert_eq!(different.len(), keys.len(), "{case}: {keys:?}");
@@ -1083,5 +1084,98 @@ fn a_tab_that_all_computers_share_stays_one_tab_when_it_is_pinned_on_another_pag
         let after = [a, b, c].map(|m| count(m, &[MAIL, CHANGED]));
         println!("SHARED both {both_had_it}: before {before:?} after {after:?}");
         assert_eq!(after, before, "both had it {both_had_it}");
+    }
+}
+
+#[test]
+fn a_tab_shared_by_two_windows_stays_one_tab_in_each_when_its_pin_comes_back() {
+    for is_loaded in [false, true] {
+        let folder = tmp();
+        let macs = [mac("pc-a"), mac("pc-b"), mac("pc-c")];
+        let [a, b, c] = &macs;
+        pin_and_folder(a);
+        let windows = [(); 2].map(|()| open_win(&b.store, &default_profile(), Some(OTHER)));
+        open_win(&c.store, &default_profile(), Some(OTHER));
+        let settings = Action::UpdateSettings {
+            patch: SettingsPatch::new().set("shareTabsAcrossWindows", true),
+            from_sync: false,
+        };
+        edit(b, settings);
+        let path = pstr(folder.path());
+        a.engine.turn_on(&path).unwrap();
+        a.cycles(2);
+        for m in [b, c] {
+            m.engine.enter_phrase(&path, &a.words()).unwrap();
+            settle(&[m, a]);
+        }
+        settle(&[a, b, c]);
+        a.engine.stop(false);
+        let tab = pinned_tab(b, MAIL);
+        edit(b, Action::ActivateTab { tab });
+        let tab = pinned_tab(c, MAIL);
+        edit(c, Action::SetPin { tab, pin: None });
+        settle(&[c, b]);
+        let copies = |url: &str| {
+            let s = b.store.snapshot();
+            let in_window = |w: &WindowId| -> Vec<TabId> {
+                let ids = s.windows[w].tab_ids.iter();
+                ids.filter(|id| s.tabs[*id].url == url).cloned().collect()
+            };
+            windows.each_ref().map(in_window)
+        };
+        println!(
+            "WINDOWS loaded {is_loaded}: after the removal {:?}",
+            copies(MAIL)
+        );
+        let left = copies(MAIL)
+            .into_iter()
+            .flatten()
+            .next()
+            .expect("a tab is left");
+        edit(b, Action::ActivateTab { tab: left.clone() });
+        let update = PageUpdate {
+            url: Some(CHANGED.into()),
+            ..PageUpdate::default()
+        };
+        edit(
+            b,
+            Action::UpdatePage {
+                tab: left.clone(),
+                update,
+            },
+        );
+        if !is_loaded {
+            let window = b.store.snapshot().tabs[&left].window_id.clone();
+            open(b, &window, OTHER);
+            edit(b, Action::SleepTabs { tabs: vec![left] });
+        }
+        let before = copies(CHANGED).map(|ids| ids.len());
+        while a.engine.edit_clock.lock().last() <= c.engine.edit_clock.lock().last() {
+            a.engine.edit_clock.lock().tick();
+        }
+        let tabs = vec![pinned_tab(a, MAIL)];
+        let name = "New".into();
+        let pinned = true;
+        edit(a, Action::GroupTabs { tabs, name, pinned });
+        a.engine.enter_phrase(&path, &c.words()).unwrap();
+        settle(&[a, b, c]);
+        b.cycles(3);
+        let after = copies(CHANGED).map(|ids| ids.len());
+        let s = b.store.snapshot();
+        let keys = s
+            .tabs
+            .values()
+            .filter(|t| t.url == CHANGED)
+            .map(|t| t.pin_key().to_owned());
+        println!(
+            "WINDOWS   before {before:?} after {after:?} keys {:?}",
+            keys.collect::<BTreeSet<_>>()
+        );
+        assert_eq!(
+            before,
+            [1, 1],
+            "loaded {is_loaded}: the windows don't share the tab"
+        );
+        assert_eq!(after, before, "loaded {is_loaded}");
     }
 }

@@ -328,7 +328,7 @@ pub fn pinned_state(
     let mut search: Vec<WindowId> = vec![home, park.clone()];
     search.extend(s.windows.keys().filter(|w| !scope.contains(*w)).cloned());
     let mut kept: IndexMap<String, Arc<Tab>> = IndexMap::new();
-    let mut moved_on: Vec<TabId> = Vec::new();
+    let mut moved_on: IndexMap<String, Vec<TabId>> = IndexMap::new();
     let shares_tabs = s.profiles.get(profile).is_some_and(|p| p.sync_tabs);
     for wid in &search {
         let Some(w) = s.windows.get(wid) else {
@@ -344,7 +344,8 @@ pub fn pinned_state(
                     .entry(t.pin_key().to_owned())
                     .or_insert_with(|| id.to_string());
             } else if !shares_tabs && ids.shows_another_page(t.pin_key(), &t.url) {
-                moved_on.push(id.clone());
+                let copies = moved_on.entry(t.pin_key().to_owned()).or_default();
+                copies.push(id.clone());
             } else if let Some(key) = &t.pin_key {
                 let replace = kept
                     .get(key)
@@ -355,9 +356,12 @@ pub fn pinned_state(
             }
         }
     }
-    for id in &moved_on {
-        if let Some(tab) = tab_mut(&mut s, id.as_str()) {
-            tab.pin_key = Some(new_tab_id().to_string());
+    for copies in moved_on.values() {
+        let key = new_tab_id().to_string();
+        for id in copies {
+            if let Some(tab) = tab_mut(&mut s, id.as_str()) {
+                tab.pin_key = Some(key.clone());
+            }
         }
     }
     for (key, t) in &kept {
