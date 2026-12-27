@@ -1,4 +1,5 @@
 use std::sync::Weak;
+use std::time::Duration;
 
 use ardia_engine::{EngineProfileId, ProfileCommand, Services};
 use ardia_state::ProfileId;
@@ -12,6 +13,18 @@ use super::{
     LAUNCH_READ_FOR, NAVIGATION_HOLD_FOR, SETTLE_AFTER_LAUNCH, blocker_owner, delay, hold, scripts,
     upgrade,
 };
+
+const PAGE_POLL: Duration = Duration::from_millis(8);
+const SLOW_PAGE_POLL: Duration = Duration::from_millis(50);
+const SLOW_PAGE_AFTER: Duration = Duration::from_secs(2);
+
+pub(super) fn page_poll(waited: Duration) -> Duration {
+    if waited < SLOW_PAGE_AFTER {
+        PAGE_POLL
+    } else {
+        SLOW_PAGE_POLL
+    }
+}
 
 pub(super) async fn lists_settled(
     me: &Weak<AppCoordinator>,
@@ -311,5 +324,20 @@ impl AppCoordinator {
                 log::warn!("[blocker] the other profiles didn't take the default profile's settings: {error}");
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_hidden_page_is_checked_often_at_first_then_less() {
+        assert_eq!(page_poll(Duration::ZERO), PAGE_POLL);
+        assert_eq!(
+            page_poll(SLOW_PAGE_AFTER - Duration::from_millis(1)),
+            PAGE_POLL
+        );
+        assert_eq!(page_poll(SLOW_PAGE_AFTER), SLOW_PAGE_POLL);
     }
 }
