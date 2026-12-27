@@ -1,0 +1,13 @@
+setting DECK_GRID
+open http://10.0.2.2:8899/
+wait 4
+open http://10.0.2.2:8899/?second
+wait 4
+drag 50,94 50,70
+wait 2
+shot opened
+back
+wait 2
+drag 50,94 50,90
+wait 2
+shot stayed
