@@ -45,6 +45,33 @@ Add-Type -TypeDefinition @"
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Text;
+public static class OpenWindows {
+  delegate bool Each(IntPtr window, IntPtr more);
+  [StructLayout(LayoutKind.Sequential)] struct Box { public int Left, Top, Right, Bottom; }
+  [DllImport("user32.dll")] static extern bool EnumWindows(Each each, IntPtr more);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Box box);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
+  public static string Of(int process) {
+    var found = new List<string>();
+    EnumWindows((window, more) => {
+      int owner; GetWindowThreadProcessId(window, out owner);
+      Box box; GetWindowRect(window, out box);
+      if (owner == process && IsWindowVisible(window) && box.Right - box.Left > 200 && box.Bottom - box.Top > 200) {
+        var text = new StringBuilder(300); GetWindowText(window, text, 300); found.Add("[" + text + "]");
+      }
+      return true;
+    }, IntPtr.Zero);
+    return found.Count + " windows " + string.Join(" ", found);
+  }
+}
+"@
+Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading;
 public static class FilmInput {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -321,6 +348,8 @@ try {
       "control" { $method, $json = $rest -split "\s+", 2; $reply = Ask $method ($json | ConvertFrom-Json -AsHashtable); Say "$method $json  ->  $(if ($reply.error) { "$($reply.error.code): $($reply.error.message)" } else { $reply.result | ConvertTo-Json -Depth 4 -Compress })" }
       "state" { Say "$rest  ->  $(State)" }
       "shot" { Shot $rest }
+      "windows" { Rest 300; Say "$rest  ->  $([OpenWindows]::Of($script:proc.Id))" }
+      "launch" { Say "second launch: Ardia.exe $rest"; $second = Start-Process $exe -ArgumentList (@("--no-onboarding") + @($rest -split "\s+" | Where-Object { $_ })) -WorkingDirectory (Split-Path $exe) -PassThru; $null = $second.Handle; if ($second.WaitForExit(20000)) { Say "second launch: Ardia.exe $rest  ->  ended with $($second.ExitCode)" } else { Say "the second launch is still running" } }
       default { throw "no step called $verb" }
     }
   }
