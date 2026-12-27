@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use ardia_state::model::Millis;
 use ardia_state::tabs::Tab;
@@ -71,13 +71,21 @@ impl AppCoordinator {
         now: Millis,
     ) -> TabSleepFacts {
         let bridge = self.bridge.lock();
-        let mut facts = Self::sleep_facts_locked(&bridge, state, tab, shown, now);
-        facts.ask_again_at = bridge
-            .lifecycle
-            .unused_ask_again_at
-            .get(&tab.id)
-            .copied()
-            .unwrap_or(0);
+        Self::unused_facts_locked(&bridge, state, tab, shown, now)
+    }
+
+    fn unused_facts_locked(
+        bridge: &crate::coordinator::Bridge,
+        state: &BrowserState,
+        tab: &Tab,
+        shown: &HashSet<TabId>,
+        now: Millis,
+    ) -> TabSleepFacts {
+        let book = &bridge.lifecycle;
+        let at = |times: &HashMap<TabId, Millis>| times.get(&tab.id).copied().unwrap_or(0);
+        let mut facts = Self::sleep_facts_locked(bridge, state, tab, shown, now);
+        facts.last_seen_at = facts.last_seen_at.max(at(&book.held_at));
+        facts.ask_again_at = at(&book.unused_ask_again_at);
         facts
     }
 
@@ -92,16 +100,7 @@ impl AppCoordinator {
         awake
             .iter()
             .filter(|tab| tab.page.has_page())
-            .map(|tab| {
-                let mut facts = Self::sleep_facts_locked(&bridge, state, tab, shown, now);
-                facts.ask_again_at = bridge
-                    .lifecycle
-                    .unused_ask_again_at
-                    .get(&tab.id)
-                    .copied()
-                    .unwrap_or(0);
-                facts
-            })
+            .map(|tab| Self::unused_facts_locked(&bridge, state, tab, shown, now))
             .collect()
     }
 }

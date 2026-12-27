@@ -481,7 +481,8 @@ impl AppCoordinator {
             }
             let seen_at = listed
                 .last_active_at
-                .max(book.seen_at.get(tab).copied().unwrap_or(0));
+                .max(book.seen_at.get(tab).copied().unwrap_or(0))
+                .max(book.held_at.get(tab).copied().unwrap_or(0));
             let ask_again = book.unused_ask_again_at.get(tab).copied().unwrap_or(0);
             Some(seen_at.saturating_add(after_ms).max(ask_again))
         };

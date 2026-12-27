@@ -86,6 +86,10 @@ impl AppCoordinator {
         }
         let mut marked: Vec<TabId> = left.iter().map(|held| held.tab.clone()).collect();
         marked.sort_by(|a, b| a.as_str().cmp(b.as_str()));
+        if !marked.is_empty() {
+            let now = ardia_state::store::now_ms();
+            self.bridge.lock().lifecycle.note_held(&marked, now);
+        }
         if PUSHING.with(|pushing| std::mem::replace(&mut pushing.marked, marked.clone())) != marked
         {
             self.signal.emit(ardia_ui::host_data::HostTopics::PAGE);

@@ -624,6 +624,7 @@ pub struct LifecycleBook {
     battery_saver_when: Option<BatterySaverWhen>,
     low_battery_held: bool,
     seen_at: HashMap<TabId, Millis>,
+    held_at: HashMap<TabId, Millis>,
     audible: HashSet<TabId>,
     live_audible: Mutex<AudibleTabs>,
     last_audible_at: HashMap<TabId, Millis>,
@@ -660,6 +661,11 @@ enum CountedConsent {
 }
 
 impl LifecycleBook {
+    pub(crate) fn note_held(&mut self, tabs: &[TabId], now: Millis) {
+        self.held_at
+            .extend(tabs.iter().map(|tab| (tab.clone(), now)));
+    }
+
     pub(crate) fn profile_visited_since_wake(&self, folder: &str) -> bool {
         self.wake_signal.seen.lock().profiles.contains(folder)
     }
@@ -839,6 +845,7 @@ impl LifecycleBook {
         self.slept_at.remove(tab);
         self.reopened_soon.remove(tab);
         self.unused_ask_again_at.remove(tab);
+        self.held_at.remove(tab);
         self.on_screen.remove(tab);
         self.reopening.remove(tab);
         self.counted_vetoes.retain(|(listed, _)| listed != tab);
@@ -868,6 +875,7 @@ impl LifecycleBook {
         self.reopened_soon
             .retain(|tab, (at, _)| listed(tab) && now - *at < REOPENED_SOON_KEEP_MS);
         self.unused_ask_again_at.retain(|tab, _| listed(tab));
+        self.held_at.retain(|tab, _| listed(tab));
         self.on_screen.retain(|tab| listed(tab));
         self.reopening.retain(|tab, _| listed(tab));
         self.counted_vetoes.retain(|(tab, _)| listed(tab));
@@ -5811,17 +5819,55 @@ pub(crate) mod tests {
         let wake = Arc::new(LifecycleWake::default());
         world.app.bridge.lock().lifecycle.wake_signal = Arc::clone(&wake);
         let tab = world.hidden[0].clone();
-        crate::control_tabs::hold_tabs_for_tests("agent", vec![tab]);
+        crate::control_tabs::hold_tabs_for_tests("agent", vec![tab.clone()]);
         world.app.push_cli_holds();
         assert!(
             wake.wait(Some(Duration::ZERO)),
             "acquiring a CLI hold must wake the lifecycle worker"
         );
+        assert!(world.app.bridge.lock().lifecycle.held_at.contains_key(&tab));
         crate::control_tabs::release_all_holds();
         world.app.push_cli_holds();
         assert!(
             wake.wait(Some(Duration::ZERO)),
             "releasing a CLI hold must wake the lifecycle worker"
+        );
+    }
+
+    #[test]
+    fn a_tab_an_agent_held_waits_from_the_hold_without_moving_up_the_budget_order() {
+        let _started = crate::telemetry::test_client::start(true);
+        let world = World::new(2);
+        let [held, idle] = [&world.hidden[0], &world.hidden[1]];
+        world.unused_after("15m");
+        let seen = ardia_state::store::now_ms() + 16 * 60 * MINUTE_MS;
+        world.seen(held, seen);
+        world.seen(idle, seen);
+        let agent_left = seen + 10 * MINUTE_MS;
+        world
+            .app
+            .bridge
+            .lock()
+            .lifecycle
+            .note_held(std::slice::from_ref(held), agent_left);
+        let state = world.app.store().snapshot();
+        let shown = world.app.shown_family(&state);
+        let listed = state.tab(held.as_str()).expect("listed");
+        assert_eq!(
+            world
+                .app
+                .sleep_facts(&state, listed, &shown, agent_left)
+                .last_seen_at,
+            seen,
+            "the loaded-tab budget still orders by when a person last saw the tab"
+        );
+        assert_eq!(
+            world.app.sleep_unused_tabs(seen + 24 * MINUTE_MS),
+            vec![idle.clone()]
+        );
+        assert_eq!(
+            world.app.sleep_unused_tabs(seen + 25 * MINUTE_MS),
+            vec![held.clone()]
         );
     }
 

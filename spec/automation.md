@@ -127,7 +127,7 @@ Issue #717. Config files and themes are `spec/config.md`; page scripting over CD
 
 ### Limits
 
-At most 16 connections (more are closed at accept). Per connection: one input line at most 1,048,576 bytes before its
+At most 32 connections on macOS and Linux (the next one is told the socket is full). Per connection: one input line at most 1,048,576 bytes before its
 newline, an incomplete line closes the connection after 30 s, at most 32 requests waiting for a reply, at most 4 MB of
 output buffered. Events beyond 1,000 waiting on one connection, or beyond what fits in the 4 MB, drop the oldest
 waiting events (never a reply, never a partly written line; an event larger than the whole budget is dropped
