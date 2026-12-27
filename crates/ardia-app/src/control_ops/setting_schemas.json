@@ -1175,7 +1175,7 @@
     "24h"
    ]
   },
-  "default": "4h",
+  "default": "15m",
   "writable": true,
   "synced": false
  },

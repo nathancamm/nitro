@@ -20,7 +20,7 @@ fn the_three_new_settings_take_mains_defaults_values_and_sync_rules() {
     assert!(defaults.pinned_tabs_reopen_at_pinned_url);
     assert_eq!(
         defaults.sleep_unused_tabs_after,
-        SleepUnusedTabsAfter::FourHours
+        SleepUnusedTabsAfter::FifteenMinutes
     );
     assert_eq!(defaults.page_scroll_bars, PageScrollBars::Thin);
     let info = |key: &str| Settings::info(key).unwrap_or_else(|| panic!("{key}"));
@@ -60,7 +60,10 @@ fn the_three_new_settings_take_mains_defaults_values_and_sync_rules() {
         "pageScrollBars": "overlay",
         "pinnedTabsReopenAtPinnedUrl": "yes",
     })));
-    assert_eq!(odd.sleep_unused_tabs_after, SleepUnusedTabsAfter::FourHours);
+    assert_eq!(
+        odd.sleep_unused_tabs_after,
+        SleepUnusedTabsAfter::FifteenMinutes
+    );
     assert_eq!(odd.page_scroll_bars, PageScrollBars::Thin);
     assert!(odd.pinned_tabs_reopen_at_pinned_url);
     assert_eq!(SETTINGS.len(), 165);

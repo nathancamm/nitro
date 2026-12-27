@@ -65,6 +65,7 @@ const REOPENED_SOON_MS: Millis = 30 * MINUTE_MS;
 const REOPENED_SOON_KEEP_MS: Millis = 2 * 60 * MINUTE_MS;
 pub const MENU_SLEEP_SETTLES_MS: Millis = 10_000;
 pub const UNUSED_SWEEP_MS: Millis = 5 * MINUTE_MS;
+const SOFT_KEEPS_HOLD_MS: Millis = 4 * 60 * MINUTE_MS;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NewTabPrewarm {
@@ -238,6 +239,10 @@ pub fn unused_after_ms(settings: &Settings) -> Option<Millis> {
         .minutes()
         .filter(|_| settings.memory_saver)?;
     Some(minutes as Millis * MINUTE_MS)
+}
+
+fn passes_soft_keeps(last_seen_at: Millis, now: Millis, after_ms: Millis) -> bool {
+    after_ms >= 60 * MINUTE_MS || now.saturating_sub(last_seen_at) >= SOFT_KEEPS_HOLD_MS
 }
 
 pub fn unused_sweep_ms(after_ms: Millis) -> Millis {
@@ -1861,11 +1866,8 @@ impl AppCoordinator {
                 *id
             };
             let fresh_shown = self.shown_family(&fresh);
-            let recheck = unused_tabs_to_sleep(
-                &[self.unused_facts(&fresh, listed, &fresh_shown, now)],
-                now,
-                after_ms,
-            );
+            let facts = self.unused_facts(&fresh, listed, &fresh_shown, now);
+            let recheck = unused_tabs_to_sleep(std::slice::from_ref(&facts), now, after_ms);
             if recheck.sleep.is_empty() {
                 if let Some((_, veto)) = recheck.vetoed.first() {
                     self.bridge
@@ -1877,9 +1879,13 @@ impl AppCoordinator {
             }
             processed += 1;
             let seconds = after_ms as f64 / 1000.0;
-            let answer = engine
-                .sleep_if_unused(engine_tab, seconds)
-                .or_else(|_| engine.sleep_if_hidden(engine_tab, seconds));
+            let answer = if passes_soft_keeps(facts.last_seen_at, now, after_ms) {
+                engine
+                    .sleep_if_unused(engine_tab, seconds)
+                    .or_else(|_| engine.sleep_if_hidden(engine_tab, seconds))
+            } else {
+                engine.sleep_if_hidden(engine_tab, seconds)
+            };
             let Ok(kept_by) = answer else {
                 self.bridge
                     .lock()
@@ -5824,6 +5830,7 @@ pub(crate) mod tests {
         let world = World::new(1);
         let t0: Millis = 1_000 * UNUSED_SWEEP_MS + 10_000;
         world.seen(&world.hidden[0], t0);
+        world.unused_after("4h");
         let steady = SystemState {
             on_battery: false,
             battery_level: Some(1.0),
@@ -5905,10 +5912,51 @@ pub(crate) mod tests {
         world.engine.take_calls();
         world.app.lifecycle_tick_at(steady, None, due - 5_000);
         world.pump();
-        assert_eq!(world.unused_asks(), vec![]);
+        assert!(!world.asleep(tab));
         world.app.lifecycle_tick_at(steady, None, due);
         world.pump();
-        assert_eq!(world.unused_asks(), vec![(world.engine_tab(tab), 300.0)]);
+        assert!(world.asleep(tab));
+    }
+
+    #[test]
+    fn a_wait_under_an_hour_leaves_soft_kept_tabs_awake_until_four_hours() {
+        let _started = crate::telemetry::test_client::start(true);
+        let world = World::new(2);
+        let [kept, idle] = [&world.hidden[0], &world.hidden[1]];
+        world
+            .engine
+            .set_soft_keeps(world.engine_tab(kept), vec![23, 13]);
+        world.unused_after("15m");
+        let seen = ardia_state::store::now_ms() + 16 * 60 * MINUTE_MS;
+        world.seen(kept, seen);
+        world.seen(idle, seen);
+        assert!(
+            world
+                .app
+                .sleep_unused_tabs(seen + 14 * MINUTE_MS)
+                .is_empty()
+        );
+        assert_eq!(
+            world.app.sleep_unused_tabs(seen + 15 * MINUTE_MS),
+            vec![idle.clone()]
+        );
+        assert!(
+            world
+                .app
+                .sleep_unused_tabs(seen + 239 * MINUTE_MS)
+                .is_empty()
+        );
+        assert!(!world.asleep(kept));
+        assert_eq!(
+            world.app.sleep_unused_tabs(seen + 249 * MINUTE_MS),
+            vec![kept.clone()]
+        );
+        assert_eq!(world.unused_asks(), vec![(world.engine_tab(kept), 900.0)]);
+    }
+
+    #[test]
+    fn a_new_browser_sleeps_unused_tabs_after_fifteen_minutes() {
+        assert_eq!(unused_after_ms(&Settings::default()), Some(15 * MINUTE_MS));
     }
 
     #[test]
