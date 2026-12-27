@@ -65,7 +65,7 @@ apparmor_grants_userns() {
   binary=$(readlink -f -- "$browser")
   for profile in /etc/apparmor.d/*; do
     [[ -f "$profile" ]] || continue
-    grep -qF -- "profile ardia $binary " "$profile" 2>/dev/null && grep -qE '^[[:space:]]*userns,' "$profile" 2>/dev/null && return 0
+    grep -qF -e "profile ardia $binary " -e "profile nitro $binary " -- "$profile" 2>/dev/null && grep -qE '^[[:space:]]*userns,' "$profile" 2>/dev/null && return 0
   done
   return 1
 }
