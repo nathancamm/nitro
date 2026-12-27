@@ -316,10 +316,8 @@ async fn page_loaded(
         if started.elapsed() > PAGE_LOAD_LIMIT {
             return Err("the extension page didn't load".into());
         }
-        if delay(hold_lifecycle::page_poll(started.elapsed()))
-            .await
-            .is_err()
-        {
+        let next_check = hold_lifecycle::page_poll(started.elapsed());
+        if delay(next_check).await.is_err() {
             return Err("the extension page's wait timer didn't start".into());
         }
     }
