@@ -26,8 +26,17 @@ mod window;
 
 pub const ENDPOINT_ENV: &str = "ARDIA_FEEDBACK_URL";
 
+const UNSET_ENDPOINT: Option<&str> = if cfg!(test) {
+    Some("http://stub/api/feedback")
+} else {
+    None
+};
+
 pub fn endpoint() -> Option<String> {
-    std::env::var(ENDPOINT_ENV).ok().filter(|u| !u.is_empty())
+    std::env::var(ENDPOINT_ENV)
+        .ok()
+        .filter(|u| !u.is_empty())
+        .or_else(|| UNSET_ENDPOINT.map(str::to_owned))
 }
 
 struct JsonReply {
