@@ -22,22 +22,10 @@ use serde_json::{Map, Value, json};
 use crate::live::now_ms;
 use crate::net::{NetError, Reply, Transport};
 
+mod destination;
 mod window;
 
-pub const ENDPOINT_ENV: &str = "ARDIA_FEEDBACK_URL";
-
-const UNSET_ENDPOINT: Option<&str> = if cfg!(test) {
-    Some("http://stub/api/feedback")
-} else {
-    None
-};
-
-pub fn endpoint() -> Option<String> {
-    std::env::var(ENDPOINT_ENV)
-        .ok()
-        .filter(|u| !u.is_empty())
-        .or_else(|| UNSET_ENDPOINT.map(str::to_owned))
-}
+pub use destination::{ENDPOINT_ENV, endpoint};
 
 struct JsonReply {
     status: u16,
@@ -1362,19 +1350,6 @@ pub fn hub() -> Option<&'static Arc<ReportHub>> {
 }
 
 impl crate::coordinator::AppCoordinator {
-    pub(crate) fn run_report_command(&self, command: ReportCommand) {
-        if endpoint().is_none()
-            && let ReportCommand::Open { window, .. } = &command
-        {
-            let url = crate::menu_bridge::REPORT_PROBLEM_URL;
-            if let Err(problem) = self.open_in_tab_of(Some(window.clone()), url) {
-                log::warn!("the report page couldn't open: {problem}");
-            }
-            return;
-        }
-        self.start_report().command(command);
-    }
-
     pub fn start_report(&self) -> &'static Arc<ReportHub> {
         HUB.get_or_init(|| {
             let hub = ReportHub::new(
