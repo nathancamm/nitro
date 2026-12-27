@@ -1362,6 +1362,19 @@ pub fn hub() -> Option<&'static Arc<ReportHub>> {
 }
 
 impl crate::coordinator::AppCoordinator {
+    pub(crate) fn run_report_command(&self, command: ReportCommand) {
+        if endpoint().is_none()
+            && let ReportCommand::Open { window, .. } = &command
+        {
+            let url = crate::menu_bridge::REPORT_PROBLEM_URL;
+            if let Err(problem) = self.open_in_tab_of(Some(window.clone()), url) {
+                log::warn!("the report page couldn't open: {problem}");
+            }
+            return;
+        }
+        self.start_report().command(command);
+    }
+
     pub fn start_report(&self) -> &'static Arc<ReportHub> {
         HUB.get_or_init(|| {
             let hub = ReportHub::new(
