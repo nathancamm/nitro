@@ -2,7 +2,7 @@ import argparse
 from collections import Counter
 import concurrent.futures
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext, suppress
+from contextlib import contextmanager, nullcontext
 import faulthandler
 import filecmp
 import json
@@ -1923,21 +1923,13 @@ def read_as_root(budget, *command):
     left = budget.remaining(GPU_RESET_BUDGET)
     if not left:
         return ""
-    with tempfile.TemporaryFile() as shown:
-        try:
-            process = subprocess.Popen(
-                ["sudo", "-n", *map(str, command)],
-                stdin=subprocess.DEVNULL, stdout=shown, stderr=subprocess.DEVNULL,
-            )
-        except OSError:
-            return ""
-        try:
-            process.wait(timeout=left)
-        except subprocess.TimeoutExpired:
-            with suppress(OSError):
-                process.kill()
-            return ""
-        return read_log(shown)
+    try:
+        shown = subprocess.run(
+            ["sudo", "-n", *map(str, command)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=left,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return shown.stdout.decode(errors="replace")
 
 
 def gpu_reset_budget():

@@ -4142,8 +4142,8 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(f"{told}\n", f"GPU reset Kernel_1.gpuRestart\n{facts}")
 
     def test_a_failure_is_kept_when_the_reports_cannot_be_read(self):
-        for problem in (FileNotFoundError("sudo"), PermissionError("sudo")):
-            with patch.object(gpui.subprocess, "Popen", side_effect=problem), patch.object(gpui, "GPU_RESET_WAIT", 0):
+        for problem in (FileNotFoundError("sudo"), PermissionError("sudo"), subprocess.TimeoutExpired("sudo", 10)):
+            with patch.object(gpui.subprocess, "run", side_effect=problem), patch.object(gpui, "GPU_RESET_WAIT", 0):
                 self.assertEqual(gpui.recent_gpu_resets(gpui.gpu_reset_budget()), set())
                 self.assertIn("no new GPU reset report", gpui.gpu_resets(set()))
 
@@ -4187,26 +4187,14 @@ class RunnerTest(unittest.TestCase):
             "GPU reset c.gpuRestart", "not read: no time left",
         )))
 
-    def test_a_read_that_cannot_be_killed_is_left_behind_at_the_limit(self):
-        with tempfile.TemporaryDirectory() as folder:
-            sudo = Path(folder, "sudo")
-            sudo.write_text(f"#!{sys.executable}\nimport time\ntime.sleep(60)\n")
-            sudo.chmod(0o755)
-            started = []
-            popen = subprocess.Popen
-
-            def start(*args, **options):
-                started.append(popen(*args, **options))
-                return started[-1]
-
-            with (
-                patch.dict(os.environ, {"PATH": folder}), patch.object(gpui.subprocess, "Popen", side_effect=start),
-                patch.object(popen, "kill", side_effect=PermissionError("a process of root")),
-            ):
-                self.assertEqual(gpui.read_as_root(gpui.Deadline(0.2), "cat", "/a"), "")
-            self.assertIsNone(started[0].poll(), "it waited for the read to end")
-            started[0].kill()
-            started[0].wait()
+    def test_a_read_gets_only_the_time_that_is_left(self):
+        now = [0.0]
+        budget = gpui.Deadline(4, clock=lambda: now[0])
+        with patch.object(gpui.subprocess, "run", return_value=SimpleNamespace(stdout=b"shown")) as run:
+            for spent, shown in ((0, "shown"), (3, "shown"), (1, "")):
+                now[0] += spent
+                self.assertEqual(gpui.read_as_root(budget, "cat", "/a"), shown)
+        self.assertEqual([call.kwargs["timeout"] for call in run.call_args_list], [4, 1])
 
     def test_only_a_failed_mac_run_with_a_gpu_hang_reads_the_reports(self):
         options = {"cwd": gpui.REPO, "env": os.environ.copy(), "timeout": 30, "label": "hang"}
