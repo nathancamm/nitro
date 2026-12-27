@@ -1,0 +1,20 @@
+log=$RUNNER_TEMP/checker-tests.txt
+tests=
+if [[ "$RUN_CHECKER_TESTS" == true ]]; then
+  python3 -m unittest discover -s scripts/engine/tests -v > "$log" 2>&1 &
+  tests=$!
+fi
+series=0
+python3 scripts/engine/series-zero-fuzz.py --platform all --offsets warn --strict-since "$SINCE" || series=$?
+if [[ -n "$tests" ]]; then
+  if wait "$tests"; then
+    echo "::group::Checker tests passed"
+    cat "$log"
+    echo "::endgroup::"
+  else
+    cat "$log"
+    echo "::error::the series checker's own tests failed (above)"
+    [[ "$series" != 0 ]] || series=1
+  fi
+fi
+exit "$series"
