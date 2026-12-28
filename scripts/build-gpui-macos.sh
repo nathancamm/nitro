@@ -38,13 +38,15 @@ Options:
                        of a dev link), the dev-fast profile when Cargo.toml has one, and no pre-main library
                        check (a dev-dylib build loads its own library). Release builds keep deduplication;
                        never with --release
-  --brand <dev|release>
+  --brand <dev|release|nitro>
                        dev (the default) names the app "Ardia Dev" and gives it the old app's
                        Debug icon (crates/ardia-app/resources/AppIcon-Dev.icon), so a local
                        build never looks like the Ardia people install; release keeps "Ardia"
                        and AppIcon.icon (scripts/release/gpui-archive.sh passes it). Either icon
                        is compiled with actool into Assets.car, so it follows the Default, Dark,
-                       Clear and Tinted icon styles
+                       Clear and Tinted icon styles. nitro builds <out>/Nitro.app instead: its own app
+                       ID, name and icon (Nitro.icon, Nitro.icns), so it installs beside Ardia; it
+                       fails when Nitro.icon cannot be compiled
   --arch <arm64|x86_64>
                        The Mac CPU to build for (default: $ARDIA_ARCH, else this Mac's own build). x86_64
                        builds the Rust binaries with --target x86_64-apple-darwin (rustup adds the target),
@@ -170,11 +172,11 @@ while [[ $# -gt 0 ]]; do
     --hot-reload) hot_reload=1 ;;
     --dev-fast) dev_fast=1 ;;
     --brand)
-      [[ $# -ge 2 && ( "$2" == dev || "$2" == release ) ]] || fail "--brand needs dev or release"
+      [[ $# -ge 2 && ( "$2" == dev || "$2" == release || "$2" == nitro ) ]] || fail "--brand needs dev, release or nitro"
       brand="$2"
       shift
       ;;
-    --brand=dev | --brand=release) brand="${1#--brand=}" ;;
+    --brand=dev | --brand=release | --brand=nitro) brand="${1#--brand=}" ;;
     --arch)
       [[ $# -ge 2 && -n "$2" ]] || fail "--arch needs arm64 or x86_64"
       arch="$2"
@@ -307,7 +309,9 @@ binary="$profile_dir/$profile/ardia"
 out="${out:-$repo/target/gpui-app}"
 [[ "$out" == /* ]] || out="$PWD/$out"
 out="${out%/}"
-app="$out/Ardia.app"
+app_file=Ardia.app
+if [[ "$brand" == nitro ]]; then app_file=Nitro.app; fi
+app="$out/$app_file"
 staging_root=""
 framework_name="Chromium Framework.framework"
 engine_cpu="$(mac_engine_cpu "${arch:-arm64}")"
@@ -801,7 +805,7 @@ if [[ $dry -eq 1 ]]; then
 else
   staging_root="$(mktemp -d "$out/.ardia-app-partial.XXXXXX")"
 fi
-staging="$staging_root/Ardia.app"
+staging="$staging_root/$app_file"
 contents="$staging/Contents"
 run mkdir -p "$contents/MacOS" "$contents/Frameworks" "$contents/Resources"
 if [[ -z "$cargo_pid" ]]; then
@@ -897,6 +901,18 @@ if [[ "$brand" == dev ]]; then
   run plutil -replace CFBundleName -string "Ardia Dev" "$contents/Info.plist"
   run plutil -replace CFBundleDisplayName -string "Ardia Dev" "$contents/Info.plist"
   app_name="Ardia Dev"
+elif [[ "$brand" == nitro ]]; then
+  styled_icon=Nitro
+  app_name=Nitro
+  nitro_id=io.github.nathancamm.nitro
+  run plutil -replace CFBundleIdentifier -string "$nitro_id" "$contents/Info.plist"
+  run plutil -replace CFBundleName -string Nitro "$contents/Info.plist"
+  run plutil -replace CFBundleDisplayName -string Nitro "$contents/Info.plist"
+  run plutil -replace CFBundleDocumentTypes.0.LSHandlerRank -string Alternate "$contents/Info.plist"
+  for usage in NSAppleEventsUsageDescription NSLocalNetworkUsageDescription; do
+    usage_text="$(plutil -extract "$usage" raw "$crate/resources/Info.plist")"
+    run plutil -replace "$usage" -string "${usage_text//Ardia/Nitro}" "$contents/Info.plist"
+  done
 else
   styled_icon=AppIcon
   app_name=Ardia
@@ -905,7 +921,9 @@ run cp "$crate/resources/Ardia.sdef" "$contents/Resources/Ardia.sdef"
 if [[ $dry -eq 0 ]]; then
   xmllint --noout "$contents/Resources/Ardia.sdef"
 fi
-if [[ -d "$icon_source" ]]; then
+if [[ "$brand" == nitro ]]; then
+  run cp "$crate/resources/Nitro.icns" "$contents/Resources/AppIcon.icns"
+elif [[ -d "$icon_source" ]]; then
   if [[ $dry -eq 1 ]]; then
     run iconutil -c icns "<AppIcon.iconset from $icon_source>" -o "$icon_cache"
   else
@@ -918,6 +936,8 @@ if [[ $dry -eq 1 ]]; then
 elif [[ -d "$styled_icon_dir/$styled_icon.icon" ]] && compile_styled_icon "$styled_icon"; then
   plutil -replace CFBundleIconFile -string "$styled_icon" "$contents/Info.plist"
   plutil -replace CFBundleIconName -string "$styled_icon" "$contents/Info.plist"
+elif [[ "$brand" == nitro ]]; then
+  fail "Nitro.icon could not be compiled (actool), so Nitro.app would have no icon of its own"
 else
   printf 'build-gpui-macos: warning: %s.icon could not be compiled (actool); the app keeps a flat icon that ignores the Dark, Clear and Tinted icon styles\n' "$styled_icon" >&2
 fi
@@ -970,6 +990,14 @@ if [[ $bundle_framework -eq 1 ]]; then
         [[ -f "$helper/Contents/Info.plist" ]] || continue
         plutil -replace CFBundleName -string "$app_name" "$helper/Contents/Info.plist"
         plutil -replace CFBundleDisplayName -string "$app_name" "$helper/Contents/Info.plist"
+        if [[ "$brand" == nitro ]]; then
+          plutil -replace CFBundleIdentifier -string "$nitro_id.framework.AlertNotificationService" "$helper/Contents/Info.plist"
+          plutil -replace CFBundleIconFile -string Nitro "$helper/Contents/Info.plist"
+          plutil -replace CFBundleIconName -string Nitro "$helper/Contents/Info.plist"
+          mkdir -p "$helper/Contents/Resources"
+          rm -f "$helper/Contents/Resources/app.icns"
+          cp "$contents/Resources/Assets.car" "$contents/Resources/Nitro.icns" "$helper/Contents/Resources/"
+        fi
       done
     fi
   fi
