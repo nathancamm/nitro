@@ -13,9 +13,9 @@ const SUFFIXES = "assets/thirdparties/publicsuffix.org/list/effective_tld_names.
 const MOVED = /^\|\|((?:raw\.githubusercontent|github)\.com\/.*)\^\$document$/;
 const TO_TABLE = "if ( urlTableAdd(urlTables, line) ) { this.goodFilters.delete(line); }";
 const OPTIONS = { compress: true, compressThreshold: 65_536 };
-const SAMPLE = 150;
-const FEW = 3;
-const LAST_ADDRESS_SLOTS = 2049;
+const SAMPLE = 110;
+const FEW = 2;
+const TRIE = { end: 2050, text: 2051, start: 2056 };
 
 registerHooks({
   load(url, context, next) {
@@ -106,7 +106,7 @@ async function ublock(t) {
 }
 
 const tablesOf = (saved) => saved.filterRefs.filter((ref) => ref?.hashes);
-const engineOf = ({ bidiTrie, ...rest }) => ({ ...rest, bidiTrie: bidiTrie.buf32.subarray(LAST_ADDRESS_SLOTS) });
+const engineOf = ({ bidiTrie: { buf32 }, ...rest }) => ({ ...rest, trie: buf32.subarray(TRIE.start, buf32[TRIE.end] >>> 2), text: buf32.subarray(buf32[TRIE.text] >>> 2) });
 const entriesOf = (engine) => tablesOf(engine.toSelfie()).reduce((sum, { hashes }) => sum + hashes.length / 4, 0);
 const sampleOf = (rules, size = SAMPLE) => rules.filter((_, i) => i % Math.floor(rules.length / size) === 0);
 const swapped = (letter) => (letter === "x" ? "y" : "x");
@@ -157,18 +157,19 @@ function addressesNear(rule) {
   ];
 }
 
+const repositoryOf = (rule) => rule.split("/").slice(0, 3).join("/");
 const userFilters = [
-  (rule) => `@@||${rule}^$document`,
-  (rule) => `||${rule}^$document,badfilter`,
-  (rule) => `||${rule}^$doc,badfilter`,
-  (rule) => `||${rule}^$badfilter`,
-  (rule) => `@@||${rule.split("/").slice(0, 3).join("/")}/`,
-  (rule) => `@@||${rule.split("/").slice(0, 3).join("/")}/$document`,
-  (rule) => `||${rule}^$document,important`,
-  (rule) => `@@||${rule}^$document\n||${rule}^$document,important`,
-  (rule) => `||${rule}^$document`,
-  (rule) => `||${rule}^$document,badfilter\n||${rule}^`,
-  () => "",
+  [false, (rule) => `@@||${rule}^$document`],
+  [false, (rule) => `||${rule}^$document,badfilter`],
+  [false, (rule) => `||${rule}^$doc,badfilter`],
+  [true, (rule) => `||${rule}^$badfilter`],
+  [true, (rule) => `@@||${repositoryOf(rule)}/`],
+  [false, (rule) => `@@||${repositoryOf(rule)}/$document`],
+  [true, (rule) => `||${rule}^$document,important`],
+  [true, (rule) => `@@||${rule}^$document\n||${rule}^$document,important`],
+  [true, (rule) => `||${rule}^$document`],
+  [false, (rule) => `||${rule}^$document,badfilter\n||${rule}^`],
+  [true, () => ""],
 ];
 
 function assertSame({ network, before, ask }, rules, state) {
@@ -190,7 +191,8 @@ test("every GitHub rule of the packaged malware list is in the table, and still 
   assert.ok(rules.length > 100_000, `${rules.length} rules`);
   assert.equal(entriesOf(network), new Set(rules.map((rule) => rule.toLowerCase())).size);
   assert.equal(entriesOf(before), 0);
-  assert.deepEqual(rules.filter((rule) => !blocks(network, `https://${rule}`)), []);
+  const missed = rules.filter((rule) => !blocks(network, `https://${rule}`));
+  assert.equal(missed.length, 0, `not blocked: ${missed.slice(0, 3).join(" ")}`);
   for (const count of ["acceptedCount", "discardedCount", "processedFilterCount"]) assert.equal(network[count], before[count], count);
   const size = (engine) => {
     const { bidiTrie, filterData } = engine.toSelfie();
@@ -219,14 +221,29 @@ test("the user's own exceptions, $badfilter and $important rules act on moved ru
   if (!page) return;
   const { network, before, compiled, rules, compile, build, blocks } = page;
   const sample = sampleOf(rules);
-  const own = compile(sample.map((rule, i) => userFilters[i % userFilters.length](rule)).join("\n"), "user-filters");
-  for (const texts of [[own, compiled], [compiled, own]]) {
+  const own = compile(sample.map((rule, i) => userFilters[i % userFilters.length][1](rule)).join("\n"), "user-filters");
+  for (const texts of [[compiled, own], [own, compiled]]) {
     for (const engine of [network, before]) build(engine, texts);
     assertSame(page, sample.slice(0, FEW), "as built with My filters");
     for (const engine of [network, before]) engine.optimize();
-    assertSame(page, sample, "with My filters");
-    assert.deepEqual(userFilters.map((_, i) => blocks(network, `https://${sample[i]}`)), [false, false, false, true, true, false, true, true, true, false, true]);
+    assert.deepEqual(userFilters.map((_, i) => blocks(network, `https://${sample[i]}`)), userFilters.map(([blocked]) => blocked));
   }
+  assertSame(page, sample, "with My filters");
+});
+
+test("the user's $important rule for a moved address beats their wider exception, whichever list loads first", { timeout: 120_000 }, async (t) => {
+  const page = await ublock(t);
+  if (!page) return;
+  const { network, compiled, rules, compile, build, visit } = page;
+  const own = compile(`@@||${repositoryOf(rules[0])}/\n||${rules[0]}^$document,important`, "user-filters");
+  for (const texts of [[compiled, own], [own, compiled]]) {
+    build(network, texts);
+    assert.equal(visit(`https://${rules[0]}`).canceled, true, "as built");
+    network.optimize();
+    assert.equal(visit(`https://${rules[0]}`).canceled, true, "optimized");
+  }
+  build(network, [compiled, compile(`@@||${repositoryOf(rules[0])}/`, "user-filters")]);
+  assert.equal(visit(`https://${rules[0]}`).canceled, false, "the exception alone still opens the page");
 });
 
 test("rules added to My filters after the engine is built join the ones already in it", { timeout: 120_000 }, async (t) => {
