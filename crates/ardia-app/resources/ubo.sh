@@ -8,7 +8,7 @@ UBO_VERSION="1.77.4-5"
 UBO_ASSET_ID="850907705"
 UBO_SHA256="68c7014112b227071e2c754e3fe840d6f6c224b487584227abd6e2a4aba749da"
 UBO_KEY="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyqQYDhKkM6NlQjOgb11DpHQHsqvK4IMPDIDhvmR47JDGOrf/UyI6+wmx9MfMuqzUBFigip+57UUr+mWoWtI4eNga1zKb8wEphTDmm0Oo0NHInSlN5t8FmUEPjJ0WVf+CiwA3ucf32OAe+1akOLtMAgHqe4jax7k/b69miKDz3gvi7lEPmP+H4XDoQ3dOSgEHyjyP4Nf7QgPPrvK2zkB+8q17T0w2bTApETDDkr45K563pxBqb7i9JmYPP+sXQEB8qDevA5BlPAYBAINFZPOO+SOPpMUguOSA/eb1mjNcfLMGwJs1Zn5ejxqT3RgceqjrN86AgpQvCVeqFtcal/LZFwIDAQAB"
-UBO_PATCH="56"
+UBO_PATCH="57"
 ubo="$vendor/ubo"
 stamp="$UBO_VERSION-$UBO_PATCH"
 py="$(command -v python3 || command -v python)"
@@ -404,8 +404,8 @@ patch("js/storage.js",
       "                .map(lang => (/^[a-z]+/.exec(lang) || [])[0]).filter(Boolean));\n"
       "            if ( langs.size !== 0 ) {\n"
       "                re = new RegExp('\\\\b(?:' + Array.from(langs).join('|') + ')\\\\b');")
-patch("js/background.js", "        compiledMagic: 72,", "        compiledMagic: 174,")
-patch("js/background.js", "        selfieMagic: 72,", "        selfieMagic: 174,")
+patch("js/background.js", "        compiledMagic: 72,", "        compiledMagic: 175,")
+patch("js/background.js", "        selfieMagic: 72,", "        selfieMagic: 175,")
 for engine in ("Main", "ExtFilteringEngine", "NetFilteringEngine"):
     for call in ("toCache", "fromCache"):
         patch("js/storage.js", f"io.{call}('selfie/static{engine}'", f"io.{call}('selfie/staticArdia2{engine}'")
@@ -2036,6 +2036,157 @@ patch("js/storage.js",
 patch("js/storage.js",
       "    µb.selfieManager = { load, create, destroy };\n",
       "    µb.selfieManager = { load, create, destroy, saveBuilt };\n")
+patch("js/biditrie.js",
+      "const i32Checksum = (buf32) => {\n",
+      "export const i32Checksum = (buf32) => {\n")
+patch("js/static-net-filtering.js",
+      "import BidiTrieContainer from './biditrie.js';\n",
+      "import BidiTrieContainer, { i32Checksum } from './biditrie.js';\n")
+patch("js/static-net-filtering.js",
+      "registerFilterClass(FilterMessage);\n",
+      r"""registerFilterClass(FilterMessage);
+
+const urlHash = new Uint32Array(4);
+
+const urlHashReset = ( ) => {
+    urlHash[0] = 0x811C9DC5;
+    urlHash[1] = 0x9E3779B9;
+    urlHash[2] = 0x01000193;
+    urlHash[3] = 0x7F4A7C15;
+};
+
+const urlHashAdd = c => {
+    urlHash[0] = Math.imul(urlHash[0] ^ c, 0x01000193);
+    urlHash[1] = Math.imul(urlHash[1] ^ c, 0x85EBCA6B);
+    urlHash[2] = Math.imul(urlHash[2] ^ c, 0xC2B2AE35);
+    urlHash[3] = Math.imul(urlHash[3] ^ c, 0x9E3779B1);
+};
+
+const urlHashCompare = (a, ia, b, ib) => {
+    for ( let i = 0; i < 4; i++ ) {
+        if ( a[ia+i] !== b[ib+i] ) { return a[ia+i] < b[ib+i] ? -1 : 1; }
+    }
+    return 0;
+};
+
+class FilterArdiaUrlTable extends FilterAnchorHnLeft {
+    static dataLength = 7;
+
+    static match(idata) {
+        const left = $tokenBeg;
+        $patternMatchLeft = left;
+        if ( super.match(idata) === false ) { return false; }
+        const { hashes } = filterRefs[filterData[idata+4]];
+        const { haystack } = bidiTrie;
+        const end = bidiTrie.getHaystackLen();
+        urlHashReset();
+        for ( let right = left + 1; right <= end; right++ ) {
+            urlHashAdd(haystack[right-1]);
+            $patternMatchRight = right;
+            if ( FilterTrailingSeparator.match() === false ) { continue; }
+            if ( this.has(hashes) === false ) { continue; }
+            filterData[idata+5] = left;
+            filterData[idata+6] = right;
+            return true;
+        }
+        return false;
+    }
+
+    static has(hashes) {
+        let l = 0, r = hashes.length >>> 2;
+        while ( l < r ) {
+            const i = l + r >>> 1;
+            const order = urlHashCompare(hashes, i << 2, urlHash, 0);
+            if ( order === 0 ) { return true; }
+            if ( order < 0 ) { l = i + 1; } else { r = i; }
+        }
+        return false;
+    }
+
+    static create({ hashes, size }) {
+        const order = new Uint32Array(size >>> 2).map((_, i) => i << 2);
+        order.sort((a, b) => urlHashCompare(hashes, a, hashes, b));
+        const sorted = new Uint32Array(size);
+        order.forEach((from, i) => {
+            sorted.set(hashes.subarray(from, from + 4), i << 2);
+        });
+        const iref = filterRefAdd({ hashes: sorted, checksum: i32Checksum(sorted) });
+        return filterDataAlloc(FilterArdiaUrlTable.fid, 0, -1, -1, iref, 0, 0);
+    }
+
+    static isValid(idata) {
+        const ref = filterRefs[filterData[idata+4]];
+        return ref?.hashes instanceof Uint32Array &&
+            ref.checksum === i32Checksum(ref.hashes);
+    }
+
+    static logData(idata, details) {
+        const s = $requestURL.slice(filterData[idata+5], filterData[idata+6]);
+        details.pattern.push('||', s, '^');
+        details.regex.push(restrFromPlainPattern(s), restrSeparator);
+    }
+
+    static dumpInfo(idata) {
+        return filterRefs[filterData[idata+4]].hashes.length >>> 2;
+    }
+}
+
+registerFilterClass(FilterArdiaUrlTable);
+
+const urlTableBits = BLOCK_REALM | typeNameToTypeValue.main_frame;
+
+const reUrlTableLine = new RegExp([
+    `^\\[${urlTableBits},(\\d+),\\[${FilterCompositeAll.fid},\\[`,
+    `\\[${FilterPatternPlain.fid},"((?:raw\\.githubusercontent|github)\\.com/[^"\\\\]*)",0\\],`,
+    `\\[${FilterTrailingSeparator.fid}\\],`,
+    `\\[${FilterAnchorHnLeft.fid}\\]`,
+    '\\]\\]\\]$',
+].join(''));
+
+const urlTableAdd = (tables, line) => {
+    const match = reUrlTableLine.exec(line);
+    if ( match === null ) { return false; }
+    const tokenHash = parseInt(match[1], 10);
+    const pattern = match[2];
+    const table = tables.get(tokenHash) || { hashes: new Uint32Array(4096), size: 0 };
+    if ( table.size === 0 ) {
+        tables.set(tokenHash, table);
+    } else if ( table.size === table.hashes.length ) {
+        const grown = new Uint32Array(table.size * 2);
+        grown.set(table.hashes);
+        table.hashes = grown;
+    }
+    urlHashReset();
+    for ( let i = 0; i < pattern.length; i++ ) {
+        urlHashAdd(pattern.charCodeAt(i) & 0xFF);
+    }
+    table.hashes.set(urlHash, table.size);
+    table.size += 4;
+    return true;
+};
+""")
+patch("js/static-net-filtering.js",
+      "StaticNetFilteringEngine.prototype.freeze = function() {\n",
+      r"""StaticNetFilteringEngine.prototype.freeze = function() {
+    const urlTables = new Map();
+    for ( const line of this.goodFilters ) {
+        if ( this.badFilters.has(line) ) { continue; }
+        if ( urlTableAdd(urlTables, line) ) { this.goodFilters.delete(line); }
+    }
+    for ( const [ tokenHash, table ] of urlTables ) {
+        urlTokenizer.addKnownToken(tokenHash);
+        this.addFilterUnit(urlTableBits, tokenHash, FilterArdiaUrlTable.create(table));
+    }
+
+""")
+patch("js/static-net-filtering.js",
+      "            pending.push(filterData[iunit+1]);\n        }\n        return fc !== undefined;\n",
+      r"""            pending.push(filterData[iunit+1]);
+        } else if ( fc === FilterArdiaUrlTable ) {
+            return fc.isValid(iunit);
+        }
+        return fc !== undefined;
+""")
 PY
   [ -d "$ubo/ext" ] && mv "$ubo/ext" "$ubo/ext.old"
   mv "$ubo/ext.new" "$ubo/ext"
