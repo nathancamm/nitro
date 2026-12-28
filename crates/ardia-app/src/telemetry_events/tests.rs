@@ -388,8 +388,8 @@ fn crashes_are_read_from_this_profile_alone_on_every_desktop_os() {
     let dir = tempfile::tempdir().expect("dir");
     let everyday = dir.path().join("everyday");
     let scratch = dir.path().join("scratch");
-    let linux = scratch.join("Nitrous Crash Reports");
-    let inherited = everyday.join("Nitrous Crash Reports");
+    let linux = scratch.join("Ardia Crash Reports");
+    let inherited = everyday.join("Ardia Crash Reports");
     for (os, dump_location, folder) in [
         (OsKind::Mac, None, None),
         (OsKind::Linux, None, None),

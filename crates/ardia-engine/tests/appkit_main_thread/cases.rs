@@ -25,7 +25,7 @@ mod appkit {
 
     fn context() -> MenuContext {
         MenuContext {
-            app_name: "Ardia".into(),
+            app_name: "Nitrous".into(),
             profiles: vec![
                 ProfileEntry {
                     id: "p1".into(),
@@ -63,7 +63,7 @@ mod appkit {
         ensure(
             titles
                 == [
-                    "Ardia",
+                    "Nitrous",
                     "File",
                     "Edit",
                     "View",
@@ -91,7 +91,7 @@ mod appkit {
             new_tab["action"] == json!("perform:") && new_tab["command"] == json!("newTab"),
             "New Tab routes to the engine",
         )?;
-        let hide = find(&menus[0]["items"], "Hide Ardia").ok_or("Ardia › Hide")?;
+        let hide = find(&menus[0]["items"], "Hide Nitrous").ok_or("Nitrous › Hide")?;
         ensure(
             hide["action"] == json!("hide:") && hide["kind"] == json!("standard"),
             "Hide uses AppKit",
@@ -1876,17 +1876,17 @@ mod appkit {
         let reply: usize = unsafe { msg_send![&*own, applicationShouldTerminate: &*app] };
         ensure(
             reply == 2,
-            format!("a delegate that answers Now itself still waits for Ardia, answered {reply}"),
+            format!("a delegate that answers Now itself still waits for Nitrous, answered {reply}"),
         )?;
         ensure(
             own_quit_answer::ASKED.load(Ordering::SeqCst) == 0,
-            "the delegate isn't asked before Ardia answers",
+            "the delegate isn't asked before Nitrous answers",
         )?;
         platform::answer_terminate(false, 0).map_err(|e| format!("answering no: {e}"))?;
         ensure(
             own_quit_answer::ASKED.load(Ordering::SeqCst) == 0
                 && terminate_replies::LAST.load(Ordering::SeqCst) == 0,
-            "when Ardia says no, the quit stops without asking the delegate",
+            "when Nitrous says no, the quit stops without asking the delegate",
         )?;
         let reply: usize = unsafe { msg_send![&*own, applicationShouldTerminate: &*app] };
         ensure(
@@ -1898,7 +1898,7 @@ mod appkit {
             own_quit_answer::ASKED.load(Ordering::SeqCst) == 1
                 && terminate_replies::LAST.load(Ordering::SeqCst) == 1,
             format!(
-                "when Ardia says yes, the delegate answers and its Now quits (asked {}, replied {})",
+                "when Nitrous says yes, the delegate answers and its Now quits (asked {}, replied {})",
                 own_quit_answer::ASKED.load(Ordering::SeqCst),
                 terminate_replies::LAST.load(Ordering::SeqCst)
             ),
@@ -1940,7 +1940,7 @@ mod appkit {
         let reply: usize = unsafe { msg_send![&*sub, applicationShouldTerminate: &*app] };
         ensure(
             reply == 2,
-            format!("the subclass waits for Ardia, answered {reply}"),
+            format!("the subclass waits for Nitrous, answered {reply}"),
         )?;
         platform::answer_terminate(true, 0).map_err(|e| format!("answering yes: {e}"))?;
         let (asked, sub_asked, last) = (
@@ -1951,7 +1951,7 @@ mod appkit {
         ensure(
             asked == 1 && sub_asked == 1 && last == 1,
             format!(
-                "after Ardia's yes the subclass and its super each answer once and the quit goes on (super {asked}, subclass {sub_asked}, replied {last})"
+                "after Nitrous's yes the subclass and its super each answer once and the quit goes on (super {asked}, subclass {sub_asked}, replied {last})"
             ),
         )?;
         let _: () = unsafe {
@@ -1990,7 +1990,7 @@ mod appkit {
         let reply: usize = unsafe { msg_send![&*sub, applicationShouldTerminate: &*app] };
         ensure(
             reply == 2,
-            format!("the subclass waits for Ardia, answered {reply}"),
+            format!("the subclass waits for Nitrous, answered {reply}"),
         )?;
         platform::answer_terminate(true, 0).map_err(|e| format!("answering yes: {e}"))?;
         let (sub_asked, last) = (
@@ -2000,7 +2000,7 @@ mod appkit {
         ensure(
             sub_asked == 1 && last == 1,
             format!(
-                "after Ardia's yes the super call through the added default answers Now instead of asking again (subclass {sub_asked}, replied {last})"
+                "after Nitrous's yes the super call through the added default answers Now instead of asking again (subclass {sub_asked}, replied {last})"
             ),
         )?;
         let _: () = unsafe {
@@ -2182,7 +2182,7 @@ mod appkit {
             unsafe { msg_send![stale_sender, replyToApplicationShouldTerminate: Bool::YES] };
         ensure(
             terminate_replies::LAST.load(Ordering::SeqCst) == -1,
-            "a stray late reply while a newer quit awaits Ardia is ignored and retires its expired entry",
+            "a stray late reply while a newer quit awaits Nitrous is ignored and retires its expired entry",
         )?;
         platform::answer_terminate(true, 0).map_err(|e| format!("answering yes: {e}"))?;
         let second_sender =
@@ -2424,15 +2424,15 @@ mod appkit {
                 a_system_quit_nobody_holds_is_cancelled_instead_of_waiting_forever,
             ),
             (
-                "a later delegate that answers quits itself still waits for Ardia",
+                "a later delegate that answers quits itself still waits for Nitrous",
                 a_later_delegate_that_answers_quits_itself_still_waits_for_ardia,
             ),
             (
-                "a delegate subclass that asks super answers once after Ardia",
+                "a delegate subclass that asks super answers once after Nitrous",
                 a_delegate_subclass_that_asks_super_answers_once_after_ardia,
             ),
             (
-                "a subclass asking super on a plain delegate quits once after Ardia",
+                "a subclass asking super on a plain delegate quits once after Nitrous",
                 a_subclass_asking_super_on_a_plain_delegate_quits_once_after_ardia,
             ),
             (
@@ -2440,7 +2440,7 @@ mod appkit {
                 an_answer_for_a_quit_that_already_ended_is_ignored,
             ),
             (
-                "a delegate that cancels after Ardia says yes stops the quit",
+                "a delegate that cancels after Nitrous says yes stops the quit",
                 a_delegate_that_cancels_after_ardia_says_yes_stops_the_quit,
             ),
             (

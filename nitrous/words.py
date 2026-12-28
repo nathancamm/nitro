@@ -3,12 +3,12 @@ import re
 import subprocess
 import sys
 
-CRATES = ('app', 'browsing-core', 'import-readers', 'omnibox', 'platform', 'state', 'sync', 'ui', 'webkit')
+CRATES = ('app', 'browsing-core', 'engine', 'import-readers', 'omnibox', 'platform', 'profile', 'state', 'sync', 'sync-merge', 'ui', 'webkit')
 SKIPPED = re.compile(
-    r'brand\.rs$|/child_cpu/|/cli/(?:folders|windows)|/installed_apps/|/linux_update_kind|/notifications_toast|/omnibox/labels\.rs$'
+    r'brand\.rs$|ardia-engine/src/(?:desktop_ops|engine_api|launch|loader|windows)|/freeze/|/locked/tests/|/profile_folder\.rs$|/child_cpu/|/cli/(?:folders|windows)|/installed_apps/|/linux_update_kind|/notifications_toast|/omnibox/labels\.rs$'
     r'|/system_probe/windows|/webui_import|/windows_updates|/fixtures/')
 KEEPS_THE_BARE_NAME = re.compile(r'/adopt/|/cli/|/control_protocol\.rs$|/hosted_desktop/|/idle_profiles/deletion/tests|/plugins/official/fetch')
-KEPT_PHRASE = re.compile(r'Ardia (?:GPUI|Helper|Dev\b|Browser|Find|Share Staging|put back)|belongs? to Ardia|modified version of Ardia|comes from Ardia|beside (?:any )?Ardia')
+KEPT_PHRASE = re.compile(r'Ardia (?:Crash Reports|GPUI|Helper|Dev\b|Browser|Find|Scripts|Share Staging|Tab History|put back)|belongs? to Ardia|modified version of Ardia|comes from Ardia|beside (?:any )?Ardia')
 WORD = re.compile(r'(?<![A-Za-z0-9_./\\$@-])Ardia(?![A-Za-z0-9_/\\=({-]|\.[A-Za-z])')
 IN_A_SHOWN_PATH = re.compile(r'(?<=[/\\])Ardia(?= (?:Sync|Bookmarks)\b)')
 LITERAL = re.compile(r'r(#*)".*?"\1|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.[^\']*)\'|//[^\n]*', re.S)

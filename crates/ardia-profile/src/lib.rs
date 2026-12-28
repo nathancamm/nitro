@@ -934,7 +934,7 @@ pub(crate) mod tests {
         record::note_stall(now_ns(), 300_000, "session.save");
         assert_eq!(
             report::last_freeze_text().as_deref(),
-            Some("No freeze since Ardia started. The longest pause was 300 ms.")
+            Some("No freeze since Nitrous started. The longest pause was 300 ms.")
         );
         record::note_stall(now_ns(), 900_000, "sync.cycle");
         clock.advance(ms(5_000));
@@ -952,7 +952,7 @@ pub(crate) mod tests {
         assert_eq!(
             report::last_freeze_text().as_deref(),
             Some(
-                "No freeze in the recent record. The longest pause since Ardia started was 900 ms."
+                "No freeze in the recent record. The longest pause since Nitrous started was 900 ms."
             )
         );
     }
@@ -966,7 +966,7 @@ pub(crate) mod tests {
         assert_eq!(
             report::last_freeze_text().as_deref(),
             Some(
-                "No freeze in the recent record. The longest pause since Ardia started was 900 ms."
+                "No freeze in the recent record. The longest pause since Nitrous started was 900 ms."
             )
         );
     }

@@ -449,11 +449,11 @@ fn no_recent_freeze(longest_us: u64) -> Option<String> {
     let longest = longest_us / 1_000;
     if longest_us >= record::HANG_EVENT_FLOOR_US {
         return Some(format!(
-            "No freeze in the recent record. The longest pause since Ardia started was {longest} ms."
+            "No freeze in the recent record. The longest pause since Nitrous started was {longest} ms."
         ));
     }
     (longest_us > 0)
-        .then(|| format!("No freeze since Ardia started. The longest pause was {longest} ms."))
+        .then(|| format!("No freeze since Nitrous started. The longest pause was {longest} ms."))
 }
 
 pub fn last_freeze_text() -> Option<String> {
