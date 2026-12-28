@@ -1175,7 +1175,7 @@ pub fn programs_text(entry: &PluginPrograms) -> String {
         ProgramsStatus::Linked {
             linked, bin_dir, ..
         } if !linked.is_empty() => {
-            format!("On your PATH: {} ({bin_dir})", linked.join(", "))
+            format!("Installed: {} ({bin_dir})", linked.join(", "))
         }
         ProgramsStatus::Linked { .. } | ProgramsStatus::Failed { .. } => entry.programs.join(", "),
     }
@@ -2589,7 +2589,7 @@ mod tests {
                 refused: vec![],
                 bin_dir: "~/.local/bin".into(),
             })),
-            "On your PATH: ardia, rda (~/.local/bin)"
+            "Installed: ardia, rda (~/.local/bin)"
         );
         assert_eq!(link_problem(&ProgramsStatus::Linking), None);
     }

@@ -18,8 +18,17 @@ fn the_config_folder_follows_an_absolute_xdg_config_home_and_falls_back_to_home(
         assert_eq!(user_config_dir(config_home, Some(home)), fallback);
         assert_eq!(user_config_dir(config_home, None), None);
     }
-    let data = Path::new("/scratch/data");
-    assert_eq!(config_dir_for(data, true), data.join("config"));
+}
+
+#[test]
+fn every_launch_keeps_its_config_and_hooks_in_its_own_data_folder() {
+    let data = Path::new("/home/someone/data");
+    for scratch in [true, false] {
+        let config = config_dir_for(data, scratch);
+        assert_eq!(config, data.join("config"));
+        let hooks: Vec<PathBuf> = hooks_folders(&config, Some(data)).collect();
+        assert_eq!(hooks, [config]);
+    }
 }
 
 #[test]

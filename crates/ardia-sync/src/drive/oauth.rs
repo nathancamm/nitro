@@ -41,7 +41,7 @@ pub(crate) struct PlatformRefreshTokenStore;
 
 pub(super) fn service_for_directory(directory: &Path) -> String {
     let hash = Sha256::digest(directory.as_os_str().as_encoded_bytes());
-    format!("Ardia Sync Google Drive {hash:x}")
+    format!("{} {hash:x}", ardia_platform::brand::DRIVE_SERVICE)
 }
 
 pub(crate) struct Credentials {
@@ -671,7 +671,7 @@ pub(super) mod tests {
         let directory = tempfile::tempdir().unwrap();
         let store = Arc::new(MemoryRefreshTokenStore::default());
         let service = service_for_directory(directory.path());
-        assert!(service.starts_with("Ardia Sync Google Drive "));
+        assert!(service.starts_with("Nitrous Sync Google Drive "));
         let session = Credentials::with_store(directory.path(), "acct-1", store.clone());
 
         store.set_fail_save(true);

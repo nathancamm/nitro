@@ -616,7 +616,7 @@ test("a folder full of AppArmor profiles is searched with a few programs, not on
   const profile = (name, path, rule) => writeFileSync(join(folder, "zz last"), `abi <abi/4.0>,\nprofile ${name} ${path} flags=(unconfined) {\n${rule}\n}\n`);
 
   assert.equal(granted(), false);
-  for (const name of ["ardia", "nitro"]) {
+  for (const name of ["ardia", "nitrous"]) {
     profile(name, browser, "  userns,");
     assert.equal(granted(), true, name);
     profile(name, browser, "  # userns,");

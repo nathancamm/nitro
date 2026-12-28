@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -u
+here=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+
+refuse() {
+  printf 'nitrous: %s\n' "$1" >&2
+  exit 2
+}
+
+home=${HOME:-}
+home=${home%/}
+[[ "$home" == /* ]] || refuse "HOME is not set, so Nitrous has nowhere of its own to keep its data"
+data_homes=("$home/.local/share")
+config_homes=("$home/.config")
+own="$home/.local/share/nitrous"
+if [[ "${XDG_DATA_HOME:-}" == /* ]]; then
+  data_homes+=("${XDG_DATA_HOME%/}")
+  own="${XDG_DATA_HOME%/}/nitrous"
+fi
+[[ "${XDG_CONFIG_HOME:-}" != /* ]] || config_homes+=("${XDG_CONFIG_HOME%/}")
+
+ardia_folders=()
+for folder in "${data_homes[@]}"; do ardia_folders+=("$folder/ardia-gpui" "$folder/ardia"); done
+for folder in "${config_homes[@]}"; do ardia_folders+=("$folder/ardia"); done
+resolved_ardia_folders=()
+for folder in "${ardia_folders[@]}"; do
+  resolved=$(readlink -m -- "$folder") && [[ "$resolved" == /* ]] || refuse "can't tell where $folder leads"
+  resolved_ardia_folders+=("$resolved")
+done
+
+keep_out_of_ardia() {
+  local at index
+  at=$(readlink -m -- "$1") && [[ "$at" == /* ]] || refuse "can't tell where $1 leads"
+  while :; do
+    for index in "${!ardia_folders[@]}"; do
+      if [[ "$at" == "${resolved_ardia_folders[index]}" || "$at" -ef "${ardia_folders[index]}" ]]; then
+        refuse "$1 belongs to Ardia, and Nitrous never opens Ardia's data"
+      fi
+    done
+    [[ "$at" != / ]] || return 0
+    at=$(dirname -- "$at")
+  done
+}
+
+trimmed() {
+  local value=$1 space=$' \t\n\v\f\r'
+  while [[ -n "$value" && "$space" == *"${value:0:1}"* ]]; do value=${value:1}; done
+  while [[ -n "$value" && "$space" == *"${value: -1}"* ]]; do value=${value:0:${#value}-1}; done
+  printf '%s' "$value"
+}
+
+data_dir=""
+profile_dir=""
+headless=""
+passed=()
+while (($#)); do
+  argument=$(trimmed "$1")
+  switch=${argument%%=*}
+  [[ "$switch" != -[!-]* ]] || switch="-$switch"
+  case "$switch" in
+    --)
+      [[ "$argument" != -- ]] || break
+      ;;
+    --data-dir | --user-data-dir)
+      if [[ "$argument" == *=* ]]; then
+        folder=${argument#*=}
+      elif [[ $# -gt 1 && "$2" != -* ]]; then
+        folder=$2
+        shift
+      else
+        folder=""
+      fi
+      [[ -n "$folder" && "$folder" != *://* && "$folder" == "$(trimmed "$folder")" ]] || refuse "$switch needs a folder, as in $switch=/path/to/folder"
+      if [[ "$switch" == --data-dir ]]; then data_dir=$folder; else profile_dir=$folder; fi
+      shift
+      continue
+      ;;
+    --headless) headless=1 ;;
+    --ardia-shell)
+      [[ "${argument#*=}" != webui ]] || refuse "the old window ($argument) keeps its data in Ardia's folder"
+      ;;
+  esac
+  passed+=("$1")
+  shift
+done
+
+data_dir=${data_dir:-${ARDIA_DATA_DIR:-$own}}
+if [[ -n "$headless" && -z "$profile_dir" ]]; then
+  profile_dir="${data_dir%/}/Headless"
+fi
+folders=("--data-dir=$data_dir")
+keep_out_of_ardia "$data_dir"
+keep_out_of_ardia "${data_dir%/}/Chromium"
+if [[ -n "$profile_dir" ]]; then
+  keep_out_of_ardia "$profile_dir"
+  folders+=("--user-data-dir=$profile_dir")
+fi
+
+unset APPIMAGE APPDIR ARDIA_DATA_DIR ARDIA_CLI_HOME ARDIA_CLI_BIN_DIR
+export ARDIA_DESKTOP=nitrous.desktop
+export ARDIA_CONFIG_HOME="${data_dir%/}/Config"
+exec "$here/ardia-launch-upstream" --no-first-run "${folders[@]}" ${passed[@]+"${passed[@]}"} "$@"

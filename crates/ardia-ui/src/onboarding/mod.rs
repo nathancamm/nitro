@@ -42,7 +42,7 @@ use serde_json::{Map, Value};
 use crate::host::{OnboardingSystem, OnboardingSystemChoice, UiHost, UtilityWindowKind};
 use crate::keybindings::Dismiss;
 use crate::look::{Look, ui_font};
-use crate::ntp::mark_image;
+use crate::ntp::mark_image_on;
 use crate::primitives::a11y::Accessible;
 use crate::primitives::theme_bridge::traffic_light_origin;
 use crate::scale::px;
@@ -909,7 +909,7 @@ impl OnboardingWindowView {
 
     pub(crate) fn apply_system(&mut self) -> Vec<String> {
         let extras = &self.flow.extras;
-        let set_default = extras.set_default.unwrap_or(true);
+        let set_default = extras.set_default.unwrap_or(false);
         let trial = !self.flow.redo && extras.trial.unwrap_or(false);
         let dock = extras.dock.unwrap_or(true);
         let system = self.system();
@@ -1160,7 +1160,7 @@ impl OnboardingWindowView {
                     .items_center()
                     .justify_center()
                     .opacity((icon_t / 0.4).min(1.0))
-                    .child(img(mark_image()).size(px(icon_side))),
+                    .child(img(mark_image_on(ink.dark)).size(px(icon_side))),
             )
             .child(
                 div()

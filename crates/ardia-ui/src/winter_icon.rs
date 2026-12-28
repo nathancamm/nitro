@@ -295,8 +295,8 @@ mod tests {
         assert!(tile.get_pixel(64, 64)[3] > 240);
 
         let top_plate = tile.get_pixel(24, 24).0;
-        let front_body = tile.get_pixel(92, 92).0;
-        let sun_center = tile.get_pixel(64, 31).0;
+        let front_body = tile.get_pixel(87, 44).0;
+        let sun_center = tile.get_pixel(47, 85).0;
         assert_ne!(top_plate, front_body);
         assert_ne!(sun_center, top_plate);
         assert!(sun_center[0] > sun_center[2]);

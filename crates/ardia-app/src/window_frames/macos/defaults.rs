@@ -19,11 +19,11 @@ fn bundle_id() -> String {
     unsafe {
         let bundle: *mut AnyObject = msg_send![objc2::class!(NSBundle), mainBundle];
         if bundle.is_null() {
-            return "dev.ardia.browser".into();
+            return ardia_platform::brand::BUNDLE_ID.into();
         }
         let id: *mut NSString = msg_send![bundle, bundleIdentifier];
         if id.is_null() {
-            "dev.ardia.browser".into()
+            ardia_platform::brand::BUNDLE_ID.into()
         } else {
             (*id).to_string()
         }

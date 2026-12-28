@@ -2391,7 +2391,8 @@ fn the_plugins_step_installs_the_picked_plugins_then_continues(cx: &mut TestAppC
         cx.notify();
     });
     o.settle();
-    assert!(o.has("onboarding-plugin-cli"));
+    o.click("onboarding-plugin-cli");
+    o.settle();
     o.click("onboarding-next");
     assert_eq!(o.read(|v| v.plugins_step.phase), Phase::Failed);
     o.settle();

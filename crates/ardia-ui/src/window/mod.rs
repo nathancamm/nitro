@@ -146,7 +146,9 @@ impl WindowClass {
     pub fn app_id_in(self, flatpak_id: Option<&str>) -> String {
         match (self, sandbox_app_id(flatpak_id)) {
             (WindowClass::Main, Some(id)) => id.to_owned(),
-            _ => self.name().to_owned(),
+            _ => self
+                .name()
+                .replacen("ardia", ardia_state::brand::LINUX_ID, 1),
         }
     }
 
@@ -319,21 +321,26 @@ mod tests {
     fn windows_advertise_the_desktop_entry_their_package_installs() {
         assert_eq!(
             WindowClass::ALL.map(|class| class.app_id_in(None)),
-            ["ardia", "ardia-little", "ardia-settings", "ardia-import"],
+            [
+                "nitrous",
+                "nitrous-little",
+                "nitrous-settings",
+                "nitrous-import"
+            ],
         );
         assert_eq!(
             WindowClass::ALL.map(|class| class.app_id_in(Some("dev.ardia.Ardia"))),
             [
                 "dev.ardia.Ardia",
-                "ardia-little",
-                "ardia-settings",
-                "ardia-import"
+                "nitrous-little",
+                "nitrous-settings",
+                "nitrous-import"
             ],
         );
         for unsafe_id in [Some(""), Some("a b;rm"), Some("../x"), None] {
-            assert_eq!(main_app_id(unsafe_id), "ardia");
+            assert_eq!(main_app_id(unsafe_id), "nitrous");
         }
-        assert_eq!(main_app_id(Some(&"a".repeat(256))), "ardia");
+        assert_eq!(main_app_id(Some(&"a".repeat(256))), "nitrous");
     }
 
     #[test]

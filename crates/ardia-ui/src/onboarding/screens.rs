@@ -979,7 +979,7 @@ impl OnboardingWindowView {
         let system = self.system();
         let redo = self.flow.redo;
         let extras = self.flow.extras.clone();
-        let set_default = extras.set_default.unwrap_or(true);
+        let set_default = extras.set_default.unwrap_or(false);
         let trial = !redo && extras.trial.unwrap_or(false);
         let dock = extras.dock.unwrap_or(true);
         let login = extras.login.unwrap_or(system.login_enabled);
@@ -987,7 +987,7 @@ impl OnboardingWindowView {
         let toggle_default = self.listen(cx, move |this, _, cx| {
             if default_on {
                 this.flow.extras.set_default = Some(false);
-                this.flow.extras.trial = Some(!redo);
+                this.flow.extras.trial = Some(false);
             } else {
                 this.flow.extras.set_default = Some(true);
             }

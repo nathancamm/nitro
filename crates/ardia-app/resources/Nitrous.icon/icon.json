@@ -1,0 +1,106 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:1.00000,0.98039,0.94118,1.00000",
+          "srgb:0.85490,0.84706,0.82745,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.18824,0.16863,0.21569,1.00000",
+          "srgb:0.07059,0.06667,0.10588,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Track",
+      "lighting": "individual",
+      "blur-material": 0.4,
+      "layers": [
+        {
+          "name": "Track",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "track.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "track-dark.svg"
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.32
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.055
+      }
+    },
+    {
+      "name": "Crown",
+      "lighting": "individual",
+      "blur-material": 0.4,
+      "layers": [
+        {
+          "name": "Crown",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "crown.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "crown-dark.svg"
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.29
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.07
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

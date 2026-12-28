@@ -397,16 +397,25 @@ fn scratch_instances_only_link_inside_their_data_folder() {
     std::os::unix::fs::symlink(s.root.join("real-bin"), data.join("bin")).unwrap();
     let refused = Bin::open(&places, true).err().unwrap();
     assert_eq!(refused.reason, SCRATCH_OUTSIDE);
-    let home = Path::new("/Users/nobody");
-    let real = places_for(&data, false, Some(home), None).unwrap();
-    assert_eq!(real.bin_dir, home.join(".local/bin"));
-    let expected_store = if ardia_platform::OsKind::current().is_mac() {
-        home.join("Library/Application Support/Ardia/Programs")
-    } else {
-        data.join("Programs")
-    };
-    assert_eq!(real.store, expected_store);
-    assert_eq!(real.confined, None);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_everyday_launch_keeps_its_programs_out_of_the_home_folder() {
+    let mut s = scratch();
+    let [home, data] = ["home", "data"].map(|name| s.root.join(name));
+    let ardias = home.join(".local/bin/ardia");
+    crate::test_folders::create_dir_all(ardias.parent().unwrap()).unwrap();
+    crate::test_folders::create_dir_all(&data).unwrap();
+    std::fs::write(&ardias, "ardia's own").unwrap();
+    let shadowable = std::mem::take(&mut s.places.shadowable);
+    s.places = places_for(&data, false, Some(&home), None).unwrap();
+    s.places.shadowable = shadowable;
+    let linked = install_version(&s, "cli", "1.0.0", &["ardia"]).unwrap();
+    assert_eq!(linked.linked, vec!["ardia".to_owned()]);
+    assert_eq!(std::fs::read_to_string(&ardias).unwrap(), "ardia's own");
+    assert_eq!(std::fs::read_dir(&home).unwrap().count(), 1);
+    assert!(data.join("bin/ardia").exists());
 }
 
 #[cfg(unix)]

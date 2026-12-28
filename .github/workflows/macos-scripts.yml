@@ -6,6 +6,7 @@ on:
       - ".github/workflows/macos-scripts.yml"
       - ".agents/skills/**"
       - "scripts/**"
+      - "nitrous/**"
       - "engine/ardiacore/**"
       - "engine/*.test.mjs"
       - "apps/docs/scripts/*.test.mjs"

@@ -4,18 +4,20 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+pub(crate) use ardia_platform::brand::LINUX_AUTOSTART_FILE;
+use ardia_platform::brand::{LINUX_ID, NAME};
+
 use super::{is_executable_file, linux_escape_exec, linux_parse_exec_executable};
 use crate::system_probe::LoginItem;
 
 static LINUX_AUTOSTART_TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
-pub(crate) const LINUX_AUTOSTART_FILE: &str = "ardia.desktop";
 const MAX_DESKTOP_ENTRY_BYTES: u64 = 64 * 1024;
 
 fn linux_autostart_entry(exe: &Path) -> Option<String> {
     let raw = exe.to_str()?;
     let exec = linux_escape_exec(raw)?;
     Some(format!(
-        "[Desktop Entry]\nType=Application\nName=Ardia\nExec={exec}\nIcon=ardia\nTerminal=false\nStartupNotify=false\nX-GNOME-Autostart-enabled=true\n"
+        "[Desktop Entry]\nType=Application\nName={NAME}\nExec={exec}\nIcon={LINUX_ID}\nTerminal=false\nStartupNotify=false\nX-GNOME-Autostart-enabled=true\n"
     ))
 }
 
