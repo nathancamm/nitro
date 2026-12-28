@@ -10,8 +10,8 @@ pub const CONTROL_OFF: &str = "Control is off.";
 pub const OPEN_QUEUED: &str = "open_queued";
 pub const OPEN_URLS: &str = "open_urls";
 pub const OPEN_WINDOW: &str = "open_window";
-pub const QUITTING: &str = "Ardia is quitting.";
-pub const NO_ANSWER_IN_TIME: &str = "Ardia didn't answer in time; the request may still run.";
+pub const QUITTING: &str = "Nitrous is quitting.";
+pub const NO_ANSWER_IN_TIME: &str = "Nitrous didn't answer in time; the request may still run.";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Request {
@@ -125,7 +125,7 @@ pub fn client_protocol_problem(params: &Value, version: &str) -> Option<ControlE
         ControlError::new(
             "unsupported_protocol",
             format!(
-                "This ardia command speaks control protocol {asked}, and Ardia {version} needs {MIN_CLIENT_PROTOCOL} or later: update the command (Settings › Plugins, or its install.sh)."
+                "This ardia command speaks control protocol {asked}, and Nitrous {version} needs {MIN_CLIENT_PROTOCOL} or later: update the command (Settings › Plugins, or its install.sh)."
             ),
         )
     })
@@ -157,7 +157,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "hello",
         area: "control",
         mutates: false,
-        description: "Say which control protocol the client speaks and who it is; answers Ardia's version and protocol.",
+        description: "Say which control protocol the client speaks and who it is; answers Nitrous's version and protocol.",
         params: crate::program_control_caller::hello_params,
         result: "{ app, version, protocol, minClientProtocol }",
     },
@@ -173,7 +173,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "methods",
         area: "control",
         mutates: false,
-        description: "Every method this Ardia answers, with its params and result.",
+        description: "Every method this Nitrous answers, with its params and result.",
         params: none,
         result: "[{ name, area, mutates, description, params, result }]",
     },
@@ -237,7 +237,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "answer",
         area: "control",
         mutates: true,
-        description: "Answer a decide hook; Ardia acts on the answer.",
+        description: "Answer a decide hook; Nitrous acts on the answer.",
         params: || {
             json!({ "type": "object", "properties": {
                 "decide": { "type": "string" },
@@ -258,7 +258,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "tabs.hold",
         area: "tabs",
         mutates: false,
-        description: "Keep tabs an ardia command session is using loaded: Ardia's own tab budget doesn't put them to sleep for the next seconds (default 120, at most 300), or until this connection closes with untilDisconnect.",
+        description: "Keep tabs an ardia command session is using loaded: Nitrous's own tab budget doesn't put them to sleep for the next seconds (default 120, at most 300), or until this connection closes with untilDisconnect.",
         params: || {
             json!({ "type": "object", "properties": {
                 "session": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
@@ -519,7 +519,7 @@ pub const CATALOG: &[MethodSpec] = &[
         name: "quit",
         area: "app",
         mutates: true,
-        description: "Quit Ardia.",
+        description: "Quit Nitrous.",
         params: none,
         result: "{ quitting }",
     },
@@ -778,7 +778,7 @@ mod tests {
         assert_eq!(old.code, "unsupported_protocol");
         assert_eq!(
             old.message,
-            "This ardia command speaks control protocol 3, and Ardia 1.0 needs 4 or later: update the command (Settings › Plugins, or its install.sh)."
+            "This ardia command speaks control protocol 3, and Nitrous 1.0 needs 4 or later: update the command (Settings › Plugins, or its install.sh)."
         );
         assert_eq!(
             client_protocol_problem(&json!({"protocol": "4"}), "1.0")

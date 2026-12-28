@@ -18,9 +18,9 @@ use crate::webkit::page_file::InspectorPanel;
 
 pub const IDC_DEV_TOOLS_CONSOLE: i32 = 40005;
 pub const IDC_DEV_TOOLS_INSPECT: i32 = 40023;
-pub const NO_FREEZES: &str = "No freezes since Ardia started.";
-pub const REPOSITORY: &str = "https://github.com/ardia-browser/ardia";
-pub const ABOUT_NOTICE: &str = "© 2026 Mantra Patel. Ardia is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. Its source is at the link below. It's built on Chromium and uBlock Origin, each under its own license.";
+pub const NO_FREEZES: &str = "No freezes since Nitrous started.";
+pub const REPOSITORY: &str = "https://github.com/nathancamm/nitrous";
+pub const ABOUT_NOTICE: &str = "Nitrous is a modified version of Nitrous, © 2026 Mantra Patel. It is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. Its source is at the link below. It's built on Chromium and uBlock Origin, each under its own license.";
 
 pub const JUMP_TO_SELECTION_SCRIPT: &str = r#"(() => {
   const focused = () => {
@@ -70,11 +70,11 @@ pub fn display_version(version: &str) -> String {
     }
 }
 
-pub fn about_links(version: &str) -> [(&'static str, String); 3] {
+pub fn about_links() -> [(&'static str, String); 3] {
     [
-        ("Source code", format!("{REPOSITORY}/tree/v{version}")),
-        ("License", format!("{REPOSITORY}/blob/v{version}/LICENSE")),
-        ("Credits", format!("{REPOSITORY}/blob/v{version}/NOTICE")),
+        ("Source code", REPOSITORY.to_owned()),
+        ("License", format!("{REPOSITORY}/blob/main/LICENSE")),
+        ("Credits", format!("{REPOSITORY}/blob/main/NOTICE")),
     ]
 }
 
@@ -82,7 +82,7 @@ pub const RELEASE_NOTES_KEY: &str = "ACReleaseNotesURL";
 
 pub fn last_freeze() -> String {
     format!(
-        "Ardia {}\n{}",
+        "Nitrous {}\n{}",
         crate::cli::current_app_version(),
         ardia_profile::report::last_freeze_text().unwrap_or_else(|| NO_FREEZES.to_owned())
     )
@@ -1904,7 +1904,7 @@ mod tests {
                     url: Some("https://shop.example/item?utm_source=mail&id=7".into()),
                     frame: None,
                 })
-                .expect("a Little Ardia window")
+                .expect("a Little Nitrous window")
                 .window
                 .expect("its id");
             let host: Arc<dyn UiHost> = app.clone();
@@ -1918,7 +1918,7 @@ mod tests {
                     cx,
                 )
             })
-            .expect("Little Ardia opens");
+            .expect("Little Nitrous opens");
             settle(&app, cx);
             assert_eq!(app.focused_window().as_ref(), Some(&little));
             menu(&app, cx, "copyUrl");
@@ -1927,7 +1927,7 @@ mod tests {
             let state = app.store().snapshot();
             let toasts: Vec<&str> = state
                 .window(little.as_str())
-                .expect("Little Ardia")
+                .expect("Little Nitrous")
                 .chrome
                 .toasts
                 .iter()

@@ -137,7 +137,7 @@ pub fn still_deferred(fs: &dyn Durable, data_dir: &Path) -> io::Result<bool> {
         LegacyDoc::Doc(_) => {}
         LegacyDoc::Unsupported => {
             return Err(io::Error::other(
-                "sync.json is from a newer version of Ardia",
+                "sync.json is from a newer version of Nitrous",
             ));
         }
         LegacyDoc::Unreadable => {
@@ -476,7 +476,7 @@ fn open_sealed(keys: &SyncKeys, sealed: Option<&str>) -> Result<Option<String>, 
 }
 
 fn over_journal(bytes: u64) -> String {
-    format!("the old sync journal is {bytes} bytes, over the {MAX_LEGACY_JOURNAL} Ardia reads")
+    format!("the old sync journal is {bytes} bytes, over the {MAX_LEGACY_JOURNAL} Nitrous reads")
 }
 
 fn each_part(
@@ -1141,7 +1141,7 @@ pub fn plan(
     }
     let doc = match legacy {
         LegacyDoc::Unsupported => {
-            return Err("sync.json is from a newer version of Ardia".into());
+            return Err("sync.json is from a newer version of Nitrous".into());
         }
         LegacyDoc::Unreadable => {
             if let (Some(head), Some(bytes)) = (head, bytes.as_deref())
@@ -1535,7 +1535,7 @@ fn oversized_legacy(fs: &dyn Durable, data_dir: &Path) -> Option<String> {
         let size = size_on_disk(&data_dir.join(&name));
         if size > MAX_READ {
             return Some(format!(
-                "{name} is {size} bytes, over the {MAX_READ} Ardia reads"
+                "{name} is {size} bytes, over the {MAX_READ} Nitrous reads"
             ));
         }
     }
@@ -1800,7 +1800,7 @@ pub fn stop_unmigrated(
         if !marked && !stubbed {
             counts::add_for(consent, STOPS_UNRECORDED_BESIDE_OLD_FILES, 1);
             log::warn!(
-                "[sync] sync is off, but that couldn't be recorded beside its old files, so an older Ardia may read them again: {problem}"
+                "[sync] sync is off, but that couldn't be recorded beside its old files, so an older Nitrous may read them again: {problem}"
             );
         }
     }
@@ -1862,7 +1862,7 @@ pub fn current_doc(fs: &dyn Durable, data_dir: &Path) -> Result<Option<SyncDoc>,
         read_legacy_doc(fs, data_dir).map_err(|problem| OpenError::Io(problem.to_string()))?;
     if legacy == LegacyDoc::Unsupported {
         return Err(OpenError::Damaged(
-            "sync.json is from a newer version of Ardia".into(),
+            "sync.json is from a newer version of Nitrous".into(),
         ));
     }
     if still_deferred(fs, data_dir).map_err(|problem| OpenError::Io(problem.to_string()))?

@@ -50,7 +50,7 @@ fn stuck(grown: &Grown) -> Arc<SyncEngine> {
     let status = stuck.status();
     assert_eq!(status.state, SyncState::Stalled);
     let error = status.error.unwrap();
-    assert!(error.contains("grown past what Ardia loads"), "{error}");
+    assert!(error.contains("grown past what Nitrous loads"), "{error}");
     assert!(error.contains("snapshot.nns is"), "{error}");
     assert!(!stuck.enabled());
     stuck
@@ -249,7 +249,7 @@ fn of_two_engines_past_the_same_state_only_the_first_replaces_it() {
     };
     ready(&first).unwrap();
     let refused = ready(&second).unwrap_err();
-    assert!(refused.contains("another copy of Ardia"), "{refused}");
+    assert!(refused.contains("another copy of Nitrous"), "{refused}");
     assert!(second.turn_on(&path(&grown.folder)).is_err());
     let handle = first.inner.lock().writer.handle().cloned().unwrap();
     assert!(!handle.lock().closed());

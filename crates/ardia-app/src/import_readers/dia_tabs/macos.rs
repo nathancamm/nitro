@@ -58,7 +58,7 @@ fn ask(command: &mut std::process::Command, timeout: Duration) -> Result<String,
     };
     if answer.stdout.len() > SCRIPT_OUTPUT_BYTES {
         return Err(DiaError::Unreadable(
-            "Dia listed more tabs than Ardia can read".into(),
+            "Dia listed more tabs than Nitrous can read".into(),
         ));
     }
     if answer.status.success() {

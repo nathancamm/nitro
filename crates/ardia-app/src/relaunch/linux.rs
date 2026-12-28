@@ -75,7 +75,7 @@ mod tests {
         std::fs::create_dir_all(&lib).unwrap();
         let binary = lib.join("ardia");
         let launcher = lib.join("ardia-launch");
-        let image = dir.path().join("Ardia [nightly] $(name).AppImage");
+        let image = dir.path().join("Nitrous [nightly] $(name).AppImage");
         let executable = |path: &Path| {
             std::fs::write(path, []).unwrap();
             std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();

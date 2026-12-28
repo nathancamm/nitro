@@ -59,11 +59,13 @@ impl DataLeft {
             Self::Nothing | Self::StillOnDisk => None,
             Self::UntilRestart | Self::Unanswered => Some((
                 ToastKind::Info,
-                format!("Some data of “{name}” will be deleted when you restart Ardia"),
+                format!("Some data of “{name}” will be deleted when you restart Nitrous"),
             )),
             Self::Refused => Some((
                 ToastKind::Error,
-                format!("Ardia couldn't delete the data of “{name}”. It's still on this computer"),
+                format!(
+                    "Nitrous couldn't delete the data of “{name}”. It's still on this computer"
+                ),
             )),
         }
     }
@@ -262,7 +264,7 @@ impl AppCoordinator {
                     me.notify(
                         ToastKind::Error,
                         format!(
-                            "Ardia couldn't save that “{name}” was deleted. It keeps trying, and “{name}” comes back if you quit before that works"
+                            "Nitrous couldn't save that “{name}” was deleted. It keeps trying, and “{name}” comes back if you quit before that works"
                         ),
                     );
                 }

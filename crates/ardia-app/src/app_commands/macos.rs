@@ -80,7 +80,7 @@ pub mod native {
         NSString::from_str(text)
     }
 
-    pub fn about_credits(version: &str) -> Option<Retained<NSMutableAttributedString>> {
+    pub fn about_credits() -> Option<Retained<NSMutableAttributedString>> {
         use objc2::AnyThread;
         use objc2_app_kit::NSTextAlignment;
         unsafe {
@@ -111,9 +111,7 @@ pub mod native {
                     credits.appendAttributedString(&part);
                 }
             };
-            for (index, (title, url)) in
-                crate::app_commands::about_links(version).iter().enumerate()
-            {
+            for (index, (title, url)) in crate::app_commands::about_links().iter().enumerate() {
                 if index > 0 {
                     append("  ·  ", &plain);
                 }
@@ -127,7 +125,7 @@ pub mod native {
 
     pub fn show_about() {
         let version = crate::cli::current_app_version();
-        let Some(credits) = about_credits(&version) else {
+        let Some(credits) = about_credits() else {
             return;
         };
         unsafe {
@@ -149,7 +147,7 @@ pub mod native {
 
         #[test]
         fn every_line_of_the_about_credits_is_centered_on_this_architecture() {
-            let credits = super::about_credits("0.9.0").expect("credits");
+            let credits = super::about_credits().expect("credits");
             let text = super::ns("NSParagraphStyle");
             let length = credits.length();
             assert!(length > 0);

@@ -324,7 +324,7 @@ mod tests {
         let data_a = tempfile::tempdir().unwrap();
         let data_b = tempfile::tempdir().unwrap();
         let sync_dir = tempfile::tempdir().unwrap();
-        let folder = sync_dir.path().join("Ardia Sync");
+        let folder = sync_dir.path().join("Nitrous Sync");
         let folder_str = folder.to_string_lossy().into_owned();
         let (store_a, engine_a) = test_engine(data_a.path(), "Sender");
         let (store_b, engine_b) = test_engine(data_b.path(), "Receiver");
@@ -531,7 +531,7 @@ mod tests {
     fn a_new_watch_starts_a_sync_cycle_long_before_the_regular_one() {
         let data = tempfile::tempdir().unwrap();
         let place = tempfile::tempdir().unwrap();
-        let folder = place.path().join("Ardia Sync");
+        let folder = place.path().join("Nitrous Sync");
         let (_store, engine) = test_engine(data.path(), "Watcher");
         engine.turn_on(&folder.to_string_lossy()).unwrap();
         engine.run_cycle_now(false, false);

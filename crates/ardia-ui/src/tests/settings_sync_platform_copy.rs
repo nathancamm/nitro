@@ -50,7 +50,7 @@ fn assert_clean(rendered: &Rendered) {
     assert!(!rendered.detail.contains(" \\"), "{}", rendered.detail);
     for label in &rendered.labels {
         assert_eq!(mac_only_words_in(label), Vec::<&str>::new(), "{label}");
-        assert!(!label.contains(" \\Ardia Sync"), "{label}");
+        assert!(!label.contains(" \\Nitrous Sync"), "{label}");
     }
 }
 
@@ -69,7 +69,7 @@ fn sync_settings_without_a_folder_offer_a_folder_and_no_icloud(cx: &mut TestAppC
 
 #[gpui::test]
 fn sync_settings_ignore_a_stale_icloud_default_on_windows_and_linux(cx: &mut TestAppContext) {
-    let stale = "Library/Mobile Documents/com~apple~CloudDocs\\Ardia Sync".to_owned();
+    let stale = "Library/Mobile Documents/com~apple~CloudDocs\\Nitrous Sync".to_owned();
     let rendered = render(
         cx,
         SyncAnswer::Folder(Some(FolderInfo {
@@ -94,7 +94,7 @@ fn sync_settings_name_a_chosen_folder(cx: &mut TestAppContext) {
     let rendered = render(
         cx,
         SyncAnswer::Folder(Some(FolderInfo {
-            path: "/tmp/sync-test/Ardia Sync".into(),
+            path: "/tmp/sync-test/Nitrous Sync".into(),
             default_path: String::new(),
             exists: true,
             writable: true,
@@ -105,7 +105,7 @@ fn sync_settings_name_a_chosen_folder(cx: &mut TestAppContext) {
     assert!(!rendered.choose);
     assert_eq!(
         rendered.detail,
-        "End-to-end encrypted through /tmp/sync-test/Ardia Sync."
+        "End-to-end encrypted through /tmp/sync-test/Nitrous Sync."
     );
 }
 

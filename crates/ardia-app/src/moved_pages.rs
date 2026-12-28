@@ -21,7 +21,7 @@ impl MovedPages {
         for page in self.0 {
             page.run(|(window, tab)| {
                 if app.moved_outside(window, tab) {
-                    log::info!("{tab} moved to a window that isn't Ardia's, so its tab closes");
+                    log::info!("{tab} moved to a window that isn't Nitrous's, so its tab closes");
                     app.on_tab_will_close(tab);
                 }
             });

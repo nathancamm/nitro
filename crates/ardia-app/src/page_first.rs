@@ -187,7 +187,7 @@ mod tests {
             .iter()
             .find(|id| app.engine_window(id) == Some(made))
             .cloned()
-            .expect("Ardia adopts the engine's window")
+            .expect("Nitrous adopts the engine's window")
     }
 
     fn opens_chrome(app: &AppCoordinator, window: &WindowId) -> bool {

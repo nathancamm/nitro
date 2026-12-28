@@ -78,7 +78,7 @@ fn the_switcher_holds_a_viewless_pages_keys_and_hands_the_picked_page_the_keyboa
     ));
     assert!(
         crate::sidebar::tab_switcher::holds_keys_in(gpui_window),
-        "the Windows key hook must leave the keyboard with Ardia while the switcher waits for Ctrl to come up"
+        "the Windows key hook must leave the keyboard with Nitrous while the switcher waits for Ctrl to come up"
     );
     let asks = asks_after(&browser, cx, |browser, cx| browser.keys(cx, "enter"));
     assert!(!crate::sidebar::tab_switcher::is_open(

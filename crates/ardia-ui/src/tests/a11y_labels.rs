@@ -200,7 +200,7 @@ fn launch_failed_offers_restart_only_with_a_relaunch_target(cx: &mut TestAppCont
             );
             spoken(cx, window)
         };
-        let restart = |node: &Spoken| node.role == Role::Button && node.label == "Restart Ardia";
+        let restart = |node: &Spoken| node.role == Role::Button && node.label == "Restart Nitrous";
 
         let crashed = show(cx, PageGone::Crashed);
         assert!(browser.bounds(cx, "sad-tab").is_some());
@@ -217,7 +217,11 @@ fn launch_failed_offers_restart_only_with_a_relaunch_target(cx: &mut TestAppCont
 
         let ready = show(cx, PageGone::LaunchFailed { can_restart: true });
         assert!(find(&ready, Role::Button, "Try Again").presses);
-        press(cx, window, find(&ready, Role::Button, "Restart Ardia").node);
+        press(
+            cx,
+            window,
+            find(&ready, Role::Button, "Restart Nitrous").node,
+        );
         assert!(browser.host.take_calls().contains(&HostCall::AppCommand {
             window: browser.window.clone(),
             command: RESTART_ARDIA.into(),

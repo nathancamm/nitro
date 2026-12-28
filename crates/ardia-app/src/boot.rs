@@ -55,7 +55,7 @@ pub fn run(args: impl IntoIterator<Item = OsString>) -> i32 {
     match launch(config) {
         Ok(code) => code,
         Err(problem) => {
-            log::error!("Ardia couldn't start: {problem:#}");
+            log::error!("Nitrous couldn't start: {problem:#}");
             1
         }
     }

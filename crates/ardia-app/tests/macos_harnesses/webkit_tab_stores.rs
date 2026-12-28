@@ -1320,14 +1320,14 @@ mod macos {
         let says_later = || {
             h.state().windows.values().any(|window| {
                 let mut toasts = window.chrome.toasts.iter();
-                toasts.any(|toast| toast.message.contains("when you restart Ardia"))
+                toasts.any(|toast| toast.message.contains("when you restart Nitrous"))
             })
         };
         autoreleasepool(|_| h.act(Action::DeleteProfile { profile: work }));
         if held {
             settles(&h, 15, says_later);
             run.check(
-                "a store that is still open stays, and Ardia says its data goes at the next launch",
+                "a store that is still open stays, and Nitrous says its data goes at the next launch",
                 says_later() && saved(),
             );
             drop(web);

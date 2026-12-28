@@ -12,7 +12,7 @@ use crate::{AFTER_EDIT_MS, EngineStatus, Inner, SyncEngine};
 
 const STOP_CRASHED: &str =
     "Sync couldn't be turned off because of an unexpected problem. Try again.";
-const CYCLE_CRASHED: &str = "Sync ran into an unexpected problem. Ardia tries again by itself.";
+const CYCLE_CRASHED: &str = "Sync ran into an unexpected problem. Nitrous tries again by itself.";
 
 pub(crate) struct Claimed<'a>(&'a AtomicBool);
 

@@ -190,7 +190,7 @@ mod tests {
     #[test]
     fn every_method_that_asks_the_user_waits_long_enough_for_a_person_to_answer() {
         let asking: Vec<&SocketMethod> = methods()
-            .filter(|m| m.description.contains("Ardia asks"))
+            .filter(|m| m.description.contains("Nitrous asks"))
             .collect();
         assert!(
             asking.len() >= 4,

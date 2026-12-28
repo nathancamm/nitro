@@ -12,7 +12,7 @@ mod tests {
     #[test]
     fn hands_web_and_mail_links_to_the_desktop() {
         for link in [
-            "mailto:?subject=Ardia&body=https%3A%2F%2Fardia.dev",
+            "mailto:?subject=Nitrous&body=https%3A%2F%2Fardia.dev",
             "https://ardia.dev/download",
             " http://example.com/ ",
         ] {

@@ -285,7 +285,7 @@ mod tests {
     fn actions_drive_the_engine_without_appkit() {
         let data = tempfile::tempdir().unwrap();
         let folder = tempfile::tempdir().unwrap();
-        let sync = folder.path().join("Ardia Sync");
+        let sync = folder.path().join("Nitrous Sync");
         let engine = make(data.path());
         let stale_tab = SyncAction::OpenRemoteTab {
             window: ardia_state::WindowId::new("w"),

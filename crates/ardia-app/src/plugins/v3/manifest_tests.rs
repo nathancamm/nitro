@@ -79,7 +79,7 @@ fn a_new_name_or_description_needs_a_fresh_review() {
     };
     let approved = shaped("Notes", "Keeps notes");
     let renamed = shaped("Your Bank", "Keeps notes");
-    let redescribed = shaped("Notes", "Official Ardia helper");
+    let redescribed = shaped("Notes", "Official Nitrous helper");
     assert_ne!(approved.capability_hash(), renamed.capability_hash());
     assert_ne!(approved.capability_hash(), redescribed.capability_hash());
     assert_ne!(

@@ -11,7 +11,7 @@ pub(in crate::ipc) fn claim_first_instance<T>(
                 if exists() {
                     return Err(std::io::Error::new(
                         std::io::ErrorKind::AddrInUse,
-                        "another Ardia is serving this control pipe",
+                        "another Nitrous is serving this control pipe",
                     ));
                 }
                 refused = Some(problem);

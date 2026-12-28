@@ -63,7 +63,7 @@ fn source_at_path(source: &str) -> Option<ImportSource> {
 }
 
 fn not_yet(source: &str) -> String {
-    format!("Ardia can't import from {source:?} yet")
+    format!("Nitrous can't import from {source:?} yet")
 }
 
 pub fn resolve_source(source: &str, home: Option<&Path>) -> Result<ImportSource, String> {

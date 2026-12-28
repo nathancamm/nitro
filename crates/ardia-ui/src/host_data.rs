@@ -714,7 +714,7 @@ pub enum LeftOutReason {
 impl LeftOutReason {
     pub fn words(self) -> &'static str {
         match self {
-            LeftOutReason::Installed => "already in Ardia",
+            LeftOutReason::Installed => "already in Nitrous",
             LeftOutReason::ManifestV2 => "uses Manifest V2, which Chrome no longer runs",
             LeftOutReason::Unpacked => "loaded unpacked in developer mode",
             LeftOutReason::Policy => "installed by your organization's policy",
@@ -1112,10 +1112,10 @@ mod tests {
         assert_eq!(
             folder_label_on(
                 mac,
-                "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync",
+                "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync",
                 Some("/Users/me")
             ),
-            "iCloud Drive › Ardia Sync"
+            "iCloud Drive › Nitrous Sync"
         );
         for platform in [
             crate::platform_copy::Platform::Windows,
@@ -1123,7 +1123,7 @@ mod tests {
         ] {
             let label = folder_label_on(
                 platform,
-                "Library/Mobile Documents/com~apple~CloudDocs\\Ardia Sync",
+                "Library/Mobile Documents/com~apple~CloudDocs\\Nitrous Sync",
                 Some("/home/me"),
             );
             assert!(
@@ -1144,22 +1144,28 @@ mod tests {
         let home = Some("C:\\Users\\me");
         for (path, label) in [
             (
-                "C:\\Users\\me\\OneDrive\\Ardia Sync",
-                "OneDrive › Ardia Sync",
+                "C:\\Users\\me\\OneDrive\\Nitrous Sync",
+                "OneDrive › Nitrous Sync",
             ),
             (
-                "C:\\Users\\me\\OneDrive - Contoso\\Ardia Sync",
-                "OneDrive - Contoso › Ardia Sync",
+                "C:\\Users\\me\\OneDrive - Contoso\\Nitrous Sync",
+                "OneDrive - Contoso › Nitrous Sync",
             ),
             ("C:\\Users\\me\\Dropbox\\Sync", "Dropbox › Sync"),
-            ("c:\\users\\ME\\Custom\\Ardia Sync", "~\\Custom\\Ardia Sync"),
             (
-                "C:\\Users\\me\\iCloudDrive\\Ardia Sync",
-                "iCloud Drive › Ardia Sync",
+                "c:\\users\\ME\\Custom\\Nitrous Sync",
+                "~\\Custom\\Nitrous Sync",
             ),
-            ("G:\\My Drive\\Ardia Sync", "Google Drive › Ardia Sync"),
-            ("D:\\Sync\\Ardia Sync", "D:\\Sync\\Ardia Sync"),
-            ("C:\\Users\\meg\\Ardia Sync", "C:\\Users\\meg\\Ardia Sync"),
+            (
+                "C:\\Users\\me\\iCloudDrive\\Nitrous Sync",
+                "iCloud Drive › Nitrous Sync",
+            ),
+            ("G:\\My Drive\\Nitrous Sync", "Google Drive › Nitrous Sync"),
+            ("D:\\Sync\\Nitrous Sync", "D:\\Sync\\Nitrous Sync"),
+            (
+                "C:\\Users\\meg\\Nitrous Sync",
+                "C:\\Users\\meg\\Nitrous Sync",
+            ),
         ] {
             assert_eq!(folder_label_on(windows, path, home), label);
         }

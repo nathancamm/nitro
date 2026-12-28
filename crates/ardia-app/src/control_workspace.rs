@@ -466,7 +466,7 @@ impl crate::coordinator::AppCoordinator {
         let Some(engine) = self.engine() else {
             return done(Err(ControlError::new(
                 "failed",
-                "Ardia couldn't read its processes: the engine isn't running.",
+                "Nitrous couldn't read its processes: the engine isn't running.",
             )));
         };
         let reply = engine.call_service("ac_tasks_list", "", "{}");
@@ -474,14 +474,17 @@ impl crate::coordinator::AppCoordinator {
         self.spawn(async move {
             let tasks = reply.await;
             let Some(me) = me.upgrade() else {
-                return done(Err(ControlError::new("failed", "Ardia is shutting down.")));
+                return done(Err(ControlError::new(
+                    "failed",
+                    "Nitrous is shutting down.",
+                )));
             };
             let tasks = match tasks {
                 Ok(tasks) => tasks,
                 Err(problem) => {
                     return done(Err(ControlError::new(
                         "failed",
-                        format!("Ardia couldn't read its processes: {problem}"),
+                        format!("Nitrous couldn't read its processes: {problem}"),
                     )));
                 }
             };
@@ -498,7 +501,10 @@ impl crate::coordinator::AppCoordinator {
                             );
                             me.sample_usage(ask, true, done)
                         }),
-                        None => done(Err(ControlError::new("failed", "Ardia is shutting down."))),
+                        None => done(Err(ControlError::new(
+                            "failed",
+                            "Nitrous is shutting down.",
+                        ))),
                     },
                 );
                 if !started {

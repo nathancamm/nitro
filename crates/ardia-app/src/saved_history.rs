@@ -13,8 +13,8 @@ use serde_json::{Value, json};
 
 use crate::coordinator::AppCoordinator;
 
-pub const HISTORY_FOLDER: &str = "Ardia Tab History";
-pub const CLEARED_MARKER: &str = "Ardia Tab History Cleared";
+pub const HISTORY_FOLDER: &str = "Nitrous Tab History";
+pub const CLEARED_MARKER: &str = "Nitrous Tab History Cleared";
 pub const MAX_SAVED_HISTORY_BYTES: u64 = 32 * 1024 * 1024;
 pub const LAUNCH_HISTORY_RESTORED: &str = "launch_history_restored";
 pub const LAUNCH_HISTORY_MISSING: &str = "launch_history_missing";
@@ -201,7 +201,7 @@ impl AppCoordinator {
                 Some(profile) => Ok(profile),
                 None if me.upgrade().is_none_or(|app| app.is_shutting_down()) => {
                     log::info!(
-                        "Ardia is quitting: cleared closed tabs stay in an unopened profile"
+                        "Nitrous is quitting: cleared closed tabs stay in an unopened profile"
                     );
                     return;
                 }

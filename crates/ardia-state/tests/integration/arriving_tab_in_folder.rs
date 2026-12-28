@@ -117,7 +117,7 @@ impl Scene {
                 frame: None,
             })
             .window
-            .expect("a Little Ardia window");
+            .expect("a Little Nitrous window");
         let page = self.w.active(&little);
         self.w.act(Action::PromoteLittleArdia { window: little });
         check_invariants(&self.w.state);

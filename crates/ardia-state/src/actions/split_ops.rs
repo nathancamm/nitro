@@ -198,7 +198,7 @@ impl Tx<'_> {
             .window(window.as_str())
             .is_none_or(|w| w.kind == WindowKind::LittleArdia)
         {
-            return Err(ActionError::Invalid("Little Ardia shows no split"));
+            return Err(ActionError::Invalid("Little Nitrous shows no split"));
         }
         if self.s.split_of(tab.as_str()).is_some() {
             return Err(ActionError::Invalid("the link is already split"));

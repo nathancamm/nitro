@@ -214,7 +214,7 @@ fn an_installer_that_wouldnt_start_is_told_once_on_the_next_launch() {
     assert_eq!(latest().id, failed.id, "it is told once");
     assert!(
         failed.expires_at.unwrap() - failed.created_at >= 10_000,
-        "it is still there once Ardia's window has opened and been looked at"
+        "it is still there once Nitrous's window has opened and been looked at"
     );
 
     let updates = data.path().join("Updates");

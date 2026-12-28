@@ -600,7 +600,7 @@ fn vanished_folder_recreate_and_returning_folder_guards() {
         m
     };
 
-    let folder = root.path().join("Ardia Sync");
+    let folder = root.path().join("Nitrous Sync");
     let a = vanish("Recreating A", &folder, 2);
     let view = a.engine.published();
     assert_eq!(view.status.state, SyncState::Offline);
@@ -666,7 +666,7 @@ fn vault_creation_write_and_read_safety_guards() {
     assert_eq!(vault.write("app", "{}").err(), missing_err);
     assert!(!vault.chain_exists() && vault.read("app", &[]).err() == missing_err);
 
-    let (_, nested) = vault_at(&sub("nested").join("Ardia Sync"), 9);
+    let (_, nested) = vault_at(&sub("nested").join("Nitrous Sync"), 9);
     nested.create_chain_in_new_folder().unwrap();
     assert!(nested.chain_exists() && nested.create_chain_in_new_folder() == exists_err);
 
@@ -1245,7 +1245,7 @@ fn only_the_mac_defaults_to_an_icloud_drive_sync_folder() {
         );
         let machine = mac("Default Folder");
         machine.engine.set_policy(policy);
-        let chosen = home.path().join("Dropbox").join("Ardia Sync");
+        let chosen = home.path().join("Dropbox").join("Nitrous Sync");
         let info = machine.engine.folder_info(Some(&pstr(&chosen)));
         assert!(!info.in_icloud && !info.path.is_empty(), "{policy:?}");
         assert!(!info.path.contains("com~apple~CloudDocs"), "{policy:?}");

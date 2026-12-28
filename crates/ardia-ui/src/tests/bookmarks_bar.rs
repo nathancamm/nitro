@@ -1428,11 +1428,11 @@ fn export_toasts_reveal_the_written_file() {
     let command = format!(
         "{}{}",
         crate::popovers::toast::REVEAL_ACTION,
-        "/tmp/Ardia Bookmarks.html"
+        "/tmp/Nitrous Bookmarks.html"
     );
     assert_eq!(
         crate::popovers::toast::reveal_target(&command),
-        Some("/tmp/Ardia Bookmarks.html")
+        Some("/tmp/Nitrous Bookmarks.html")
     );
     assert_eq!(crate::popovers::toast::reveal_target("reveal:"), None);
     assert_eq!(crate::popovers::toast::reveal_target("undoClearTabs"), None);

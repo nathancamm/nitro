@@ -774,7 +774,7 @@ fn a_claim_and_lease_hold_through_a_wall_clock_that_stepped_back() {
     assert!(!programs::is_leased(&folder));
     assert!(
         lease_path.exists(),
-        "a sweep only reads leases, since the ardia command writes its own without Ardia's lock"
+        "a sweep only reads leases, since the ardia command writes its own without Nitrous's lock"
     );
 }
 

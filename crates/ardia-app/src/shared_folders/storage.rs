@@ -56,7 +56,7 @@ pub fn load_folders(data_dir: &Path) -> std::io::Result<HashMap<(String, String)
     {
         return Err(Error::new(
             ErrorKind::Unsupported,
-            "a newer version of Ardia wrote it",
+            "a newer version of Nitrous wrote it",
         ));
     }
     let mut out = HashMap::new();

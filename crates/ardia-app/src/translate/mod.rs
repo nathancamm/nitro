@@ -338,7 +338,7 @@ pub fn other_languages(
     out
 }
 
-pub const TRANSLATE_WORLD: &str = "Ardia Translate";
+pub const TRANSLATE_WORLD: &str = "Nitrous Translate";
 
 async fn open_world(
     engine: &dyn ardia_engine::BrowserEngine,

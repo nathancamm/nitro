@@ -64,7 +64,7 @@ pub const fn support_for(capability: PluginCapability, platform: Platform) -> Ca
                 reason: "Mobile sandboxes restrict arbitrary host filesystem access",
             },
             PluginCapability::ArdiaData => CapabilitySupport::Unsupported {
-                reason: "Desktop Ardia data directory layout is desktop-only",
+                reason: "Desktop Nitrous data directory layout is desktop-only",
             },
             PluginCapability::Engine => CapabilitySupport::Unsupported {
                 reason: "Desktop engine services are unavailable on mobile",

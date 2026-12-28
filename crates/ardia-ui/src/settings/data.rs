@@ -820,7 +820,7 @@ pub use crate::platform_copy::{
     DAILY_COUNT_SHORT, KEPT_ON_THIS_COMPUTER as KEPT_ON_THIS_MAC, RESET_BODY, SHARING_FOOTNOTE,
     VIEW_DATA_DETAIL,
 };
-pub const LOCAL_SUMMARY: &str = "Ardia keeps the last 7 days of what it records here (at most 8 MB), whether sharing is on or off, so a problem report can include what led up to it.";
+pub const LOCAL_SUMMARY: &str = "Nitrous keeps the last 7 days of what it records here (at most 8 MB), whether sharing is on or off, so a problem report can include what led up to it.";
 pub const VIEW_DATA: &str = "View My Data";
 pub const EXPORT_FAILED: &str = "Couldn't save your data";
 pub const NO_ID: &str = "No anonymous ID yet";
@@ -940,7 +940,7 @@ pub struct ControlApprovals {
     pub doorbell: bool,
 }
 
-pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Ardia asks before it can control Ardia. The ones you allowed for 30 minutes or always are listed here.";
+pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Nitrous asks before it can control Nitrous. The ones you allowed for 30 minutes or always are listed here.";
 
 pub fn control_approvals_of(value: &Value) -> ControlApprovals {
     ControlApprovals {
@@ -1285,8 +1285,8 @@ mod tests {
             .flat_map(|(_, items)| items.iter())
             .find(|item| item.contains("ardia command hook to decide"))
             .expect("the hook decisions line");
-        assert!(line.contains("how many answers Ardia used, how many answers it refused"));
-        assert!(!line.contains("of those Ardia refused"));
+        assert!(line.contains("how many answers Nitrous used, how many answers it refused"));
+        assert!(!line.contains("of those Nitrous refused"));
     }
 
     #[test]

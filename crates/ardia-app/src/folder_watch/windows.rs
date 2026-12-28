@@ -267,7 +267,7 @@ impl Drop for Pump {
                     folders.remove(&key);
                 }
                 Err(problem) => {
-                    log::error!("[watch] folders stay open until Ardia ends: {problem}");
+                    log::error!("[watch] folders stay open until Nitrous ends: {problem}");
                     std::mem::forget(std::mem::take(&mut *folders));
                 }
             }

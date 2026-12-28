@@ -109,7 +109,7 @@ impl H {
 
     fn open_gh(cx: &mut TestAppContext, extra: &[(&str, &str)], typed: &str) -> Self {
         let b = Self::open(cx);
-        b.visit(cx, ARDIA_GH, "Ardia on GitHub");
+        b.visit(cx, ARDIA_GH, "Nitrous on GitHub");
         for &(url, title) in extra {
             b.visit(cx, url, title);
         }
@@ -408,7 +408,7 @@ fn the_browser_window_mounts_lays_out_and_closes(cx: &mut TestAppContext) {
     let options = crate::window::window_options(crate::window::WindowSpec {
         bounds: Bounds::default(),
         class: crate::window::WindowClass::Main,
-        title: "Ardia",
+        title: "Nitrous",
         lights: point(px(18.), px(23.)),
         min: gpui::size(px(500.), px(400.)),
         background: true,
@@ -560,7 +560,7 @@ fn copy_url_translates_page_clean_link_and_multiple_link_notices(cx: &mut TestAp
 fn rebound_copy_url_follows_the_highlight_to_an_open_tab(cx: &mut TestAppContext) {
     let b = H::open(cx);
     let first = b.active();
-    b.visit(cx, ARDIA_GH, "Ardia on GitHub");
+    b.visit(cx, ARDIA_GH, "Nitrous on GitHub");
     b.new_tab(cx, ARDIA_GH);
     b.activate(cx, &first);
     b.rebind(cx, "copyUrl", "⇧⌘E");
@@ -887,7 +887,7 @@ fn tab_fills_a_title_match_and_leaves_the_url_editable(cx: &mut TestAppContext) 
 fn tab_fills_the_highlighted_open_tab_without_switching(cx: &mut TestAppContext) {
     let b = H::open(cx);
     let first = b.active();
-    b.visit(cx, ARDIA_GH, "Ardia on GitHub");
+    b.visit(cx, ARDIA_GH, "Nitrous on GitHub");
     b.new_tab(cx, "https://github.com/");
     let target = b.new_tab(cx, ARDIA_GH);
     b.activate(cx, &first);
@@ -2061,7 +2061,7 @@ fn a_close_key_that_seems_to_repeat_in_a_page_leaves_the_download_question(
                 },
             )
         });
-        assert!(taken, "Ardia takes the shortcut before the page");
+        assert!(taken, "Nitrous takes the shortcut before the page");
         cx.run_until_parked();
     };
     press(cx, gpui::NativeRepeat::No);

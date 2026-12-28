@@ -147,7 +147,7 @@ impl PluginCapability {
             Self::TabViewport => "Tab Viewport",
             Self::Process => "Subprocesses",
             Self::Fs => "Filesystem",
-            Self::ArdiaData => "Ardia Data",
+            Self::ArdiaData => "Nitrous Data",
             Self::Engine => "Engine Services",
             Self::Cdp => "CDP DevTools",
             Self::Worker => "Background Workers",

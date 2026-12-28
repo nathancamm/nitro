@@ -2983,7 +2983,7 @@ fn popups_window_focus_and_extension_install_prompts() {
     h.app.set_ardia_or_its_web_app_in_front(|| true);
     assert_eq!(shown(true), 0, "that link once the app is back in front");
     for (opener, disposition, why) in [
-        (listed_page, "foreground_tab", "a page Ardia lists"),
+        (listed_page, "foreground_tab", "a page Nitrous lists"),
         (popup, "foreground_tab", "a popup window"),
         (devtools, "foreground_tab", "a page that isn't on the web"),
         (app_page, "background_tab", "an app's background tab"),
@@ -3057,7 +3057,7 @@ fn popups_window_focus_and_extension_install_prompts() {
         assert_eq!(
             focus_count(&h, made_win),
             usize::from(ours_in_front),
-            "a new window for an app's link, Ardia or its app in front: {ours_in_front}"
+            "a new window for an app's link, Nitrous or its app in front: {ours_in_front}"
         );
     }
     insert(app_page, "foreground_tab");

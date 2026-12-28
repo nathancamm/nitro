@@ -436,7 +436,7 @@ mod tests {
             );
             assert!(
                 crate::little_ardia::handles_command(&format!("openSettings:{section}")),
-                "{section} does nothing in Little Ardia"
+                "{section} does nothing in Little Nitrous"
             );
         }
         assert_eq!(

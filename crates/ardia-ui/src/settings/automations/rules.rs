@@ -31,7 +31,7 @@ use crate::primitives::tokens::space;
 pub const ANY_APP: &str = "any";
 pub const OTHER_APP: &str = "other";
 pub const GONE_PROFILE: &str = "A deleted profile";
-pub const UNSAVED: &str = "Ardia couldn't save the rule. Your changes are still here; try again.";
+pub const UNSAVED: &str = "Nitrous couldn't save the rule. Your changes are still here; try again.";
 const LABEL_WIDTH: f32 = 52.;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -287,7 +287,7 @@ pub fn saved_config(
         }
         None => {
             if config.rules.len() >= MAX_RULES {
-                return Err("That's the most rules Ardia keeps. Remove one first.".into());
+                return Err("That's the most rules Nitrous keeps. Remove one first.".into());
             }
             config
                 .add(Rule {
@@ -299,7 +299,7 @@ pub fn saved_config(
                 })
                 .map_err(|refused| {
                     if refused == "full" {
-                        "That's the most rules Ardia keeps. Remove one first.".to_owned()
+                        "That's the most rules Nitrous keeps. Remove one first.".to_owned()
                     } else {
                         UNSAVED.to_owned()
                     }

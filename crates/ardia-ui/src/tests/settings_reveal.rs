@@ -251,8 +251,8 @@ fn syncing() -> crate::host_data::SyncStatus {
     use crate::host_data::SyncStatus;
     use crate::sync_api::{FolderInfo, SyncEngineView, SyncState, SyncedDevice};
     let folder = FolderInfo {
-        path: "/tmp/sync-test/Ardia Sync".into(),
-        default_path: "/tmp/sync-test/Ardia Sync".into(),
+        path: "/tmp/sync-test/Nitrous Sync".into(),
+        default_path: "/tmp/sync-test/Nitrous Sync".into(),
         icloud_available: true,
         exists: true,
         writable: true,

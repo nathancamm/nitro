@@ -85,7 +85,7 @@ fn typing_and_the_address_bars_own_keys_are_never_offered(cx: &mut TestAppContex
         repeat: false,
     };
     with_native_key(new_tab, || browser.keys(cx, "cmd-t"));
-    assert_eq!(asked(&browser), [], "Ardia's own New Tab comes first");
+    assert_eq!(asked(&browser), [], "Nitrous's own New Tab comes first");
 }
 
 #[gpui::test]

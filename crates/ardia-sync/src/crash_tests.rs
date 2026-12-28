@@ -949,7 +949,7 @@ fn stop_races_unconfirmed_flushes_and_stubborn_keys() {
 #[test]
 fn waiting_chain_cleanups_protect_active_data_and_clean_old_setups() {
     let move_away_stop_return = |rig: &Rig| {
-        let folder = rig.folder.path().join("Ardia Sync");
+        let folder = rig.folder.path().join("Nitrous Sync");
         let away = rig.folder.path().join("moved away");
         let path = rig.m.turn_on_dir(&folder);
         let (words, old_chain) = (rig.m.words(), rig.chain_in(&folder));

@@ -354,7 +354,7 @@ fn delete_in_engine(c: &AppCoordinator, groups: Vec<(ProfileId, Vec<String>)>, d
         let icons_cleared = AppCoordinator::unlisted_icons_cleared(me).await;
         if let Some(problem) = kept {
             return done(Err(failed(format!(
-                "Ardia hid those pages, but the history database didn't delete them, so they may come back after a restart: {problem}"
+                "Nitrous hid those pages, but the history database didn't delete them, so they may come back after a restart: {problem}"
             ))));
         }
         if !icons_cleared {

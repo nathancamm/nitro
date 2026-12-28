@@ -452,7 +452,7 @@ fn nothing_moves_into_a_little_ardia_window() {
             url: Some("https://little.example/".into()),
             frame: None,
         });
-        let window = little.window.expect("Little Ardia");
+        let window = little.window.expect("Little Nitrous");
         let mut moves = Vec::new();
         for tab in [&t.pages[0], &t.pages[1], &open] {
             let tabs = vec![tab.clone()];

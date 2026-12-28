@@ -44,7 +44,7 @@ pub use platform::read_allowed_browsers;
 
 pub const COMMAND: &str = "settings:extras:";
 pub const SETUP_CODE_HINT: &str = "Paste the code from the demo on ardia.dev to bring over the layout, look and pinned apps you picked there.";
-pub const FULL_CONTROL_SUMMARY: &str = "Can fully control Ardia";
+pub const FULL_CONTROL_SUMMARY: &str = "Can fully control Nitrous";
 pub const CONTROL_PLUGIN: &str = "cli";
 pub const NO_ACCESS_SYMBOL: &str = "checkmark.shield";
 pub const NO_ACCESS_LINE: &str = "No special access: it only keeps its own data";
@@ -884,10 +884,10 @@ pub fn how_to_add_text(folder: Option<&str>) -> String {
             "Put a plugin's folder in {folder}, then turn it on here. With the ardia command installed, you can also run ardia plugins install <folder>.",
             &[("folder", folder)],
         ),
-        None => {
-            crate::i18n::t("Put a plugin's folder in Ardia's plugins folder, then turn it on here.")
-                .to_owned()
-        }
+        None => crate::i18n::t(
+            "Put a plugin's folder in Nitrous's plugins folder, then turn it on here.",
+        )
+        .to_owned(),
     }
 }
 
@@ -1311,14 +1311,14 @@ pub fn handed_over_note(effective: &str, plugins: &[ManagerPlugin]) -> Option<St
         return None;
     }
     if effective == "none" {
-        return Some("Your password manager extension handles logins in this profile, so Ardia doesn't offer to save them.".to_owned());
+        return Some("Your password manager extension handles logins in this profile, so Nitrous doesn't offer to save them.".to_owned());
     }
     let title = plugins
         .iter()
         .find(|p| format!("plugin:{}", p.name) == effective)
         .map_or("Another password manager", |p| p.title.as_str());
     Some(format!(
-        "{title} handles logins in this profile, so Ardia doesn't offer to save them. Logins already saved in Ardia still fill."
+        "{title} handles logins in this profile, so Nitrous doesn't offer to save them. Logins already saved in Nitrous still fill."
     ))
 }
 
@@ -1353,12 +1353,12 @@ pub fn unavailable_note(
     let plugin = plugin?;
     Some(if plugin.installed {
         format!(
-            "{} is off, so this profile uses Ardia until you turn it back on in Plugins or pick another password manager.",
+            "{} is off, so this profile uses Nitrous until you turn it back on in Plugins or pick another password manager.",
             plugin.title
         )
     } else {
         format!(
-            "{} isn't installed, so this profile uses Ardia. Pick another password manager, or install it again.",
+            "{} isn't installed, so this profile uses Nitrous. Pick another password manager, or install it again.",
             plugin.title
         )
     })
@@ -1373,7 +1373,7 @@ pub fn manager_options(
     let off_plugin = stored
         .filter(|stored| *stored != effective && choice_plugin(stored).is_some())
         .map(str::to_owned);
-    let mut options = vec![("ardia".to_owned(), "Ardia".to_owned(), false)];
+    let mut options = vec![("ardia".to_owned(), "Nitrous".to_owned(), false)];
     options.extend(
         plugins
             .iter()
@@ -2102,7 +2102,7 @@ mod tests {
         OfficialPlugin {
             name: "cli".into(),
             title: "Command Line".into(),
-            blurb: "Drive Ardia".into(),
+            blurb: "Drive Nitrous".into(),
             icon: "terminal.fill".into(),
             state,
             version: Some("0.6.0".into()),
@@ -2399,7 +2399,7 @@ mod tests {
         assert_eq!(
             titles,
             vec![
-                "Ardia",
+                "Nitrous",
                 "Vault",
                 "Gone (not installed)",
                 "None (an extension handles logins)"
@@ -2417,7 +2417,7 @@ mod tests {
             )
             .as_deref(),
             Some(
-                "Gone is off, so this profile uses Ardia until you turn it back on in Plugins or pick another password manager."
+                "Gone is off, so this profile uses Nitrous until you turn it back on in Plugins or pick another password manager."
             )
         );
         assert_eq!(handed_over_note("ardia", &plugins), None);
@@ -2498,7 +2498,7 @@ mod tests {
         };
         assert_eq!(
             plugin_row_line(&detail),
-            "Official · Can fully control Ardia · Does things · Running"
+            "Official · Can fully control Nitrous · Does things · Running"
         );
         assert_eq!(status_of(&detail, false), "Running");
         let broken = PluginDetail {

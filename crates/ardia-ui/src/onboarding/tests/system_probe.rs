@@ -27,7 +27,7 @@ fn continuing_before_the_system_probe_lands_keeps_the_dock_choice(cx: &mut TestA
     assert_eq!(
         dock_choices(&host),
         vec![true],
-        "the worker probes again and decides whether the Dock can take Ardia"
+        "the worker probes again and decides whether the Dock can take Nitrous"
     );
     cx.run_until_parked();
     handle

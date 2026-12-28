@@ -61,7 +61,7 @@ fn err(code: &'static str, message: impl Into<String>) -> OpError {
 }
 
 fn fail(message: impl std::fmt::Display) -> OpError {
-    err("failed", format!("Ardia didn't do that: {message}"))
+    err("failed", format!("Nitrous didn't do that: {message}"))
 }
 
 fn quoted(text: &str) -> String {
@@ -924,7 +924,7 @@ impl<'a> Runner<'a> {
             if window.is_none_or(|w| eligible_kind(&state, w.as_str()) != Some("normal")) {
                 return Err(err(
                     "bad_request",
-                    format!("Tab {id} is in Little Ardia, which holds one tab."),
+                    format!("Tab {id} is in Little Nitrous, which holds one tab."),
                 ));
             }
         }

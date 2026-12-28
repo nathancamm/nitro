@@ -96,7 +96,7 @@ pub mod desktop {
         );
         let set = run(command, false, out_of_time()).is_some();
         if !set {
-            log::warn!("[system] xdg-settings couldn't set Ardia as the default browser");
+            log::warn!("[system] xdg-settings couldn't set Nitrous as the default browser");
         }
         set
     }

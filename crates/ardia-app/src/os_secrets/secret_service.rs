@@ -38,11 +38,11 @@ pub enum Failure {
 impl Failure {
     pub fn message(&self) -> String {
         match self {
-            Failure::NoService(_) => "No Secret Service is running, so Ardia can't keep secrets. Start GNOME Keyring, KWallet or another Secret Service, then try again.".into(),
+            Failure::NoService(_) => "No Secret Service is running, so Nitrous can't keep secrets. Start GNOME Keyring, KWallet or another Secret Service, then try again.".into(),
             Failure::Locked => "The keyring stayed locked. Unlock it, then try again.".into(),
-            Failure::TooLarge => "The keyring holds a secret too large for Ardia to read.".into(),
+            Failure::TooLarge => "The keyring holds a secret too large for Nitrous to read.".into(),
             Failure::Lost(detail) => {
-                format!("The keyring dropped Ardia's connection, so try again: {detail}")
+                format!("The keyring dropped Nitrous's connection, so try again: {detail}")
             }
             Failure::Failed(detail) => format!("The keyring refused: {detail}"),
         }
@@ -585,7 +585,7 @@ mod tests {
     #[test]
     fn a_chromium_keyring_item_is_found_by_its_application() {
         let application: &'static str = Box::leak(unique("ardia-test-app").into_boxed_str());
-        let product: &'static str = Box::leak(unique("Ardia Test").into_boxed_str());
+        let product: &'static str = Box::leak(unique("Nitrous Test").into_boxed_str());
         let storage = chromium::SafeStorage {
             application,
             product,
@@ -597,7 +597,7 @@ mod tests {
             let collection = service.default_collection().await.map_err(failure_of)?;
             collection
                 .create_item(
-                    "Ardia Test Safe Storage",
+                    "Nitrous Test Safe Storage",
                     &[
                         ("application", application),
                         ("xdg:schema", chromium::SCHEMA_V2),

@@ -132,7 +132,7 @@ fn the_import_headings_read_in_simplified_chinese() {
         &lines,
         &[
             "选择要导入的个人资料",
-            "第一个会并入你选中的 Ardia 个人资料，其余会分别创建为新的个人资料。",
+            "第一个会并入你选中的 Nitrous 个人资料，其余会分别创建为新的个人资料。",
         ],
         &[PROFILES_TITLE, PROFILES_NOTE],
     );

@@ -14,7 +14,7 @@ const LONG_LOCK: Lock = no_access;
 struct Computer(tempfile::TempDir);
 
 fn name_on_disk(folder: &str) -> String {
-    folder.replace("Profile ", "Ardia ")
+    folder.replace("Profile ", "Nitrous ")
 }
 
 fn listing(profiles: &[(&str, &str)]) -> Value {
@@ -79,7 +79,7 @@ impl Computer {
     }
 
     fn uses(&self, id: &str) {
-        fs::create_dir_all(self.path("Chromium").join(format!("Ardia {id}"))).unwrap();
+        fs::create_dir_all(self.path("Chromium").join(format!("Nitrous {id}"))).unwrap();
     }
 
     fn open(&self) -> BrowserStore {

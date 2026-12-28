@@ -2223,7 +2223,7 @@ pub fn history_saved_by(deadline: std::time::Instant) -> ardia_state::settled::S
 pub fn flush_history() {
     capture_history();
     if !history_saved_by(std::time::Instant::now() + std::time::Duration::from_secs(2)).succeeded {
-        log::warn!("[webkit] tab history was still saving when Ardia moved on");
+        log::warn!("[webkit] tab history was still saving when Nitrous moved on");
     }
 }
 
@@ -4638,7 +4638,7 @@ mod history_tests {
         let name = folder.file_name().unwrap().to_owned();
         let target = elsewhere.path().join(&name);
         std::fs::create_dir_all(&target).unwrap();
-        std::fs::write(target.join("VICTIM"), "not Ardia's").unwrap();
+        std::fs::write(target.join("VICTIM"), "not Nitrous's").unwrap();
         std::os::unix::fs::symlink(elsewhere.path(), folder.parent().unwrap()).unwrap();
         clear_default(None);
         history_saved_by(soon());

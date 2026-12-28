@@ -105,7 +105,7 @@ fn ctrl_enter_in_little_ardia_adds_www_and_com_on_every_os(cx: &mut TestAppConte
         use_field_keys_of(platform, cx);
         press(cx, window.into(), "apple", "ctrl-enter");
         let state = host.store().snapshot();
-        let page = state.tab(tab.as_str()).expect("the Little Ardia page");
+        let page = state.tab(tab.as_str()).expect("the Little Nitrous page");
         assert_eq!(page.url, "https://www.apple.com", "{platform:?}");
     }
 }

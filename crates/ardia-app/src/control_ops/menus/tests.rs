@@ -105,7 +105,7 @@ fn the_bar_lists_commands_actions_and_one_row_for_each_built_menu() {
         Some(&json!("dynamic@list@Move to Window"))
     );
     assert!(find_row(&rows, "dynamic@list@History").is_some());
-    assert!(find_row(&rows, &reference(&["Ardia", "Services"], "dynamic@menu")).is_some());
+    assert!(find_row(&rows, &reference(&["Nitrous", "Services"], "dynamic@menu")).is_some());
     let shown = Value::Array(rows.clone()).to_string();
     assert!(!shown.contains("probe"), "the probe entries never show");
     let mut all = Vec::new();
@@ -179,7 +179,7 @@ fn run_bar_runs_a_command_row_through_run_and_refuses_the_rest() {
     .expect_err("dynamic rows don't run");
     assert_eq!(refused.code, "refused");
     assert!(refused.message.contains("built from open windows"));
-    let quit = find_row(&rows, &reference(&["Ardia", "Quit Ardia"], "cmd:quit")).expect("Quit");
+    let quit = find_row(&rows, &reference(&["Nitrous", "Quit Nitrous"], "cmd:quit")).expect("Quit");
     assert_eq!(
         code(json!({ "path": quit["path"], "ref": quit["ref"] })),
         "refused"

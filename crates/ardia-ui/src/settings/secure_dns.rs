@@ -247,9 +247,9 @@ pub(super) fn section(view: &SettingsWindowView, row: &'static rows::Row) -> Any
         let description = if config.managed {
             "This setting is managed by your organization or parental controls."
         } else if view.system.webkit {
-            "Applies to Chromium tabs in all profiles and private windows. WebKit and Ardia’s own requests use system DNS."
+            "Applies to Chromium tabs in all profiles and private windows. WebKit and Nitrous’s own requests use system DNS."
         } else {
-            "Applies to Chromium tabs in all profiles and private windows. Ardia’s own requests use system DNS."
+            "Applies to Chromium tabs in all profiles and private windows. Nitrous’s own requests use system DNS."
         };
         let emit = view.emit.clone();
         main = main.description(description).child(

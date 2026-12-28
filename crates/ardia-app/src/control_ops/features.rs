@@ -289,7 +289,7 @@ mod tests {
     fn the_sync_copy_is_what_settings_renders() {
         let rendered = ardia_ui::settings::sync_sheets::platform_copy();
         assert_eq!(sync_copy(None), rendered);
-        let copy = sync_copy(Some("/home/me/Ardia Sync"));
+        let copy = sync_copy(Some("/home/me/Nitrous Sync"));
         assert_eq!(&copy[..rendered.len()], rendered.as_slice());
         assert!(
             copy.last()

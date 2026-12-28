@@ -437,7 +437,7 @@ mod tests {
         );
         let window = app
             .command_window(&app.store().snapshot())
-            .expect("the window Ardia acts on");
+            .expect("the window Nitrous acts on");
         for (id, color) in [("work", ProfileColor::Green), ("play", ProfileColor::Plum)] {
             act(
                 &app,

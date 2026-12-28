@@ -117,7 +117,7 @@ impl AppCoordinator {
             self.window_for_offer(&offer)
         };
         let Some((engine_window, window)) = target else {
-            log::info!("the engine offered a tab while no Ardia window takes tabs");
+            log::info!("the engine offered a tab while no Nitrous window takes tabs");
             refuse("no window");
             return;
         };
@@ -150,7 +150,7 @@ impl AppCoordinator {
                 }
                 if new_tab_page {
                     log::info!(
-                        "{tab}, Chromium's New Tab page, is joining {window} as Ardia's New Tab"
+                        "{tab}, Chromium's New Tab page, is joining {window} as Nitrous's New Tab"
                     );
                 } else {
                     log::info!("{tab}, which Chromium opened on its own, is joining {window}");
@@ -316,7 +316,7 @@ mod tests {
                 ..Case::default()
             },
             Case {
-                name: "no web app covers Ardia",
+                name: "no web app covers Nitrous",
                 behind_the_web_app: false,
                 ..Case::default()
             },
@@ -329,7 +329,7 @@ mod tests {
                 ..Case::default()
             },
             Case {
-                name: "a link in an app that came from an Ardia tab",
+                name: "a link in an app that came from an Nitrous tab",
                 comes_forward: true,
                 offer: |offer, pages, _| TabOffer {
                     opener: Some(pages.moved_to_an_app),
@@ -339,7 +339,7 @@ mod tests {
                 ..Case::default()
             },
             Case {
-                name: "a link clicked in the page Ardia shows",
+                name: "a link clicked in the page Nitrous shows",
                 peeks: true,
                 offer: |offer, pages, _| TabOffer {
                     opener: Some(pages.shown),
@@ -349,7 +349,7 @@ mod tests {
                 ..Case::default()
             },
             Case {
-                name: "a page in Ardia opened it by itself",
+                name: "a page in Nitrous opened it by itself",
                 offer: |offer, pages, _| TabOffer {
                     opener: Some(pages.moved_to_an_app),
                     user_gesture: false,

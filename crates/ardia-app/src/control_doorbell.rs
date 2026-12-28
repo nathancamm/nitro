@@ -32,10 +32,10 @@ pub const QUIET_AFTER_REFUSAL: f64 = 30.0;
 pub const REFUSED_TOOL_SECONDS: f64 = 60.0;
 pub const TICK: Duration = Duration::from_secs(1);
 pub const APPROVALS_RECHECK: Duration = Duration::from_secs(15);
-pub const TITLE: &str = "A program wants to control Ardia";
+pub const TITLE: &str = "A program wants to control Nitrous";
 pub const WHAT_IT_CAN_DO: &str = "It could open, read and change your tabs and pages, with your logins, as the ardia command can.";
 pub const ONLY_ONCE: &str =
-    "Ardia can't recognize this program next time, so it can only be allowed once.";
+    "Nitrous can't recognize this program next time, so it can only be allowed once.";
 pub const REMEMBER_CHOICES: &[(&str, Outcome)] = &[
     ("Allow Once", Outcome::Once),
     ("Allow for 30 Minutes", Outcome::HalfHour),

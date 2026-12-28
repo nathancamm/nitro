@@ -217,7 +217,7 @@ impl Desk {
         if self.person_uses_ardia.get() && (control || self.switcher_open()) {
             assert!(
                 !self.browser.host.page_has_keyboard(),
-                "Ardia waits for a key and the page hears it after {recent:?}"
+                "Nitrous waits for a key and the page hears it after {recent:?}"
             );
         }
     }

@@ -43,7 +43,7 @@ pub(super) fn build_menu_paths() -> MenuLayout {
         path.pop();
     }
     let bar = dia_menu_bar(&MenuContext {
-        app_name: "Ardia".to_owned(),
+        app_name: "Nitrous".to_owned(),
         ..MenuContext::default()
     });
     let mut out = HashMap::new();

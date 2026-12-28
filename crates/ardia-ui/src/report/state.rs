@@ -140,14 +140,14 @@ fn sentence(value: String) -> String {
 
 pub fn failure_message(class: FailureClass, status: u16, json: &Value) -> String {
     match class {
-        FailureClass::Offline => "Couldn't reach Ardia's report server. Check your connection; your draft is kept.".into(),
-        FailureClass::Storage => "Ardia's report server couldn't store this right now. Your draft is kept; try again in a minute.".into(),
-        FailureClass::Server => "Ardia's report server ran into a problem. Your draft is kept; try again in a minute.".into(),
-        FailureClass::RateLimited => "Ardia's report server has had too many reports from your network. Your draft is kept; try again in an hour.".into(),
+        FailureClass::Offline => "Couldn't reach Nitrous's report server. Check your connection; your draft is kept.".into(),
+        FailureClass::Storage => "Nitrous's report server couldn't store this right now. Your draft is kept; try again in a minute.".into(),
+        FailureClass::Server => "Nitrous's report server ran into a problem. Your draft is kept; try again in a minute.".into(),
+        FailureClass::RateLimited => "Nitrous's report server has had too many reports from your network. Your draft is kept; try again in an hour.".into(),
         FailureClass::Expired => "This report waited too long to finish sending. Your draft is kept; Try Again sends it fresh.".into(),
         FailureClass::Rejected => {
             let reason = text(json, "message").or_else(|| text(json, "error")).unwrap_or_else(|| format!("error {status}"));
-            sentence(format!("Ardia's report server couldn't accept this report ({reason}). Your draft is kept"))
+            sentence(format!("Nitrous's report server couldn't accept this report ({reason}). Your draft is kept"))
         }
     }
 }
@@ -280,7 +280,7 @@ pub struct SentReport {
     pub watch_turns_off: bool,
 }
 
-pub const RECORD_FAILED: &str = "Ardia couldn't record this window.";
+pub const RECORD_FAILED: &str = "Nitrous couldn't record this window.";
 pub const RECORDING_SAVE_FAILED: &str = "The recording couldn't be saved.";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -487,7 +487,7 @@ mod tests {
         assert_eq!(failure_class(500, &json!({})), FailureClass::Server);
         assert_eq!(
             failure_message(FailureClass::Rejected, 422, &json!({"message": "Too long"})),
-            "Ardia's report server couldn't accept this report (Too long). Your draft is kept."
+            "Nitrous's report server couldn't accept this report (Too long). Your draft is kept."
         );
     }
 

@@ -335,7 +335,7 @@ mod tests {
         assert_eq!(
             returns.closed(&id("w1"), t0()),
             Closed::Kept,
-            "Open in Ardia moved its tab"
+            "Open in Nitrous moved its tab"
         );
         assert!(!returns.has_return(&id("w1")));
     }
@@ -488,7 +488,7 @@ mod tests {
         app.pump();
         assert!(
             app.store().snapshot().window(little.as_str()).is_none(),
-            "Little Ardia closes when its page hands off to another app"
+            "Little Nitrous closes when its page hands off to another app"
         );
     }
 }

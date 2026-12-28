@@ -1109,7 +1109,7 @@ fn linux_non_utf8_rescan_failed_root_and_reanchoring() {
 
 #[test]
 fn metadata_only_changes_never_wake_a_changed_paths_watcher() {
-    let (_dir, folder) = tmp_sub("Ardia Sync");
+    let (_dir, folder) = tmp_sub("Nitrous Sync");
     let folder = fs::canonicalize(folder).unwrap();
     let (watcher, rx) = changed_paths_channel(std::slice::from_ref(&folder));
     let file = folder.join("one.nns");
@@ -1159,7 +1159,7 @@ fn woke_for(rx: &mpsc::Receiver<Vec<String>>, path: &Path) -> bool {
 
 #[test]
 fn attribute_only_modifications_never_wake_a_changed_paths_watcher() {
-    let (_dir, folder) = tmp_sub("Ardia Sync");
+    let (_dir, folder) = tmp_sub("Nitrous Sync");
     let folder = fs::canonicalize(folder).unwrap();
     let file = folder.join("one.nns");
     fs::write(&file, b"first").unwrap();

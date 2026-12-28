@@ -126,7 +126,7 @@ impl Loaded {
     fn read(path: &Path) -> Result<Self, String> {
         let saved =
             state_files::read_saved_object::<Stored>(path, MAX_GRANTS_BYTES).map_err(|error| {
-                format!("Ardia couldn't read plugin access, so nothing was changed: {error}")
+                format!("Nitrous couldn't read plugin access, so nothing was changed: {error}")
             })?;
         let damaged_on_disk = saved == Saved::Damaged;
         let plugins = match saved {
@@ -203,7 +203,7 @@ impl GrantBook {
         self.loaded()?;
         self.loaded
             .get_mut()
-            .ok_or_else(|| "Ardia couldn't read plugin access".to_owned())
+            .ok_or_else(|| "Nitrous couldn't read plugin access".to_owned())
     }
 
     pub fn retry_failed_read(&self) {
@@ -364,7 +364,7 @@ impl GrantBook {
         written.map_err(|error| {
             log::warn!(target: "ardia_app::plugins::v3", "couldn't save plugin grants: {error}");
             ardia_telemetry::plugins_v3::failed(ardia_telemetry::plugins_v3::Failure::Grant);
-            format!("Ardia couldn't save plugin access ({error}), so the change won't last past a restart")
+            format!("Nitrous couldn't save plugin access ({error}), so the change won't last past a restart")
         })
     }
 }
@@ -422,7 +422,7 @@ pub fn access_items(manifest: &ManifestV3) -> Vec<AccessItem> {
     flagged(
         caps.has(Capability::ArdiaData),
         Blast::Filesystem,
-        "Ardia's internal data and config folders (profiles, sessions, history, favicons)",
+        "Nitrous's internal data and config folders (profiles, sessions, history, favicons)",
     );
     flagged(
         caps.has(Capability::FullAccess),
@@ -507,7 +507,7 @@ pub fn access_items(manifest: &ManifestV3) -> Vec<AccessItem> {
     items
 }
 
-pub const CONTROLS_ARDIA_LINE: &str = "Ardia control: the ardia command and programs you let in can use every tab and page, your signed-in sites, and uploads and downloads";
+pub const CONTROLS_ARDIA_LINE: &str = "Nitrous control: the ardia command and programs you let in can use every tab and page, your signed-in sites, and uploads and downloads";
 pub const FULL_ACCESS_LINE: &str = "Full access: enabled plugins can read and write files, run programs, and control tabs, private windows, and settings";
 pub const PRIVATE_WINDOWS_LINE: &str =
     "Private Windows: its panels and tab events reach private windows";
@@ -614,10 +614,10 @@ pub fn page_items(manifest: &ManifestV3) -> Vec<AccessItem> {
         items.push(AccessItem {
             blast: Blast::ChromeOverrides,
             detail: if sites.is_empty() {
-                "restyles Ardia's colors, glass and corners".to_owned()
+                "restyles Nitrous's colors, glass and corners".to_owned()
             } else {
                 format!(
-                    "restyles Ardia's colors, glass and corners, with its own look on {}",
+                    "restyles Nitrous's colors, glass and corners, with its own look on {}",
                     listed(&sites, 6)
                 )
             },

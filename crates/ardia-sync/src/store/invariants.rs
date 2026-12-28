@@ -145,7 +145,7 @@ pub fn bounded_applying(head: &Head, max_batches_per_prefix: usize) -> Result<()
         return Err(Broken::new(
             10,
             format!(
-                "next compacted snapshot length {bytes} exceeds the {MAX_LOADED_STATE} Ardia loads"
+                "next compacted snapshot length {bytes} exceeds the {MAX_LOADED_STATE} Nitrous loads"
             ),
         ));
     }
@@ -367,7 +367,7 @@ pub fn check_growth_bound(samples: &[GrowthSample], limits: &GrowthLimits) -> Re
             return Err(Broken::new(
                 10,
                 format!(
-                    "cycle {} snapshot_bytes {} exceeded the {MAX_LOADED_STATE} Ardia loads",
+                    "cycle {} snapshot_bytes {} exceeded the {MAX_LOADED_STATE} Nitrous loads",
                     sample.cycle, sample.snapshot_bytes
                 ),
             ));

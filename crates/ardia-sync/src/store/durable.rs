@@ -224,7 +224,7 @@ impl FileLock {
             Ok(()) => Ok(Self { file }),
             Err(std::fs::TryLockError::WouldBlock) => Err(io::Error::new(
                 io::ErrorKind::WouldBlock,
-                "another Ardia holds this sync store",
+                "another Nitrous holds this sync store",
             )),
             Err(std::fs::TryLockError::Error(problem)) => Err(problem),
         }

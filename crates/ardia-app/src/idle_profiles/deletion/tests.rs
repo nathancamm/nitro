@@ -422,7 +422,7 @@ fn a_container_whose_deletion_fails_once_goes_at_the_next_launch() {
         service: DELETE_CONTAINER.into(),
         message: "busy".into(),
     };
-    let still_here = "Ardia couldn't delete the data of “Personal”. It's still on this computer";
+    let still_here = "Nitrous couldn't delete the data of “Personal”. It's still on this computer";
     for (answer, toasts) in [
         (Ok(json!({})), Vec::new()),
         (Err(refused), vec![still_here.to_owned()]),
@@ -432,7 +432,7 @@ fn a_container_whose_deletion_fails_once_goes_at_the_next_launch() {
         ),
         (
             Err(EngineError::Cancelled),
-            vec!["Some data of “Personal” will be deleted when you restart Ardia".to_owned()],
+            vec!["Some data of “Personal” will be deleted when you restart Nitrous".to_owned()],
         ),
     ] {
         for shared in [false, true] {
@@ -792,7 +792,7 @@ fn a_noted_folder_with_an_at_sign_is_asked_for_by_its_whole_name() {
 fn a_kill_or_a_busy_webkit_keeps_a_deleted_profiles_store_until_the_next_launch_at_most() {
     let _scope = ControlScope::isolated();
     let everyone = ["", "side", "work"];
-    let waits = "Some data of “side” will be deleted when you restart Ardia";
+    let waits = "Some data of “side” will be deleted when you restart Nitrous";
     for shared in [false, true] {
         let (mut kept, mut gone, mut waited) = (0, 0, 0);
         for busy in 0..=STORE_PAUSES.len() + 1 {
@@ -941,7 +941,7 @@ fn a_note_kept_for_a_newer_builds_part_asks_nothing_and_says_nothing_at_the_next
 #[test]
 fn a_failed_save_deletes_nothing_says_so_once_and_tries_again() {
     let _scope = ControlScope::isolated();
-    let told = "Ardia couldn't save that “side” was deleted. It keeps trying, and “side” comes back if you quit before that works";
+    let told = "Nitrous couldn't save that “side” was deleted. It keeps trying, and “side” comes back if you quit before that works";
     for shared in [false, true] {
         for works_later in [false, true] {
             let computer = Computer::new(shared);
@@ -1028,7 +1028,8 @@ fn a_failed_windows_container_deletion_checks_its_physical_profile_folder() {
     assert_eq!(
         run.toasts(),
         vec![
-            "Ardia couldn't delete the data of “Personal”. It's still on this computer".to_owned()
+            "Nitrous couldn't delete the data of “Personal”. It's still on this computer"
+                .to_owned()
         ]
     );
     run.die();

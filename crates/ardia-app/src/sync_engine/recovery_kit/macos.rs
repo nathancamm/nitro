@@ -325,7 +325,7 @@ fn draw(words: &[String], date: &str, device: &str, page: NSSize) {
     ) else {
         return;
     };
-    at.text("Ardia Recovery Kit", &title, &ink, None, None, 4.0);
+    at.text("Nitrous Recovery Kit", &title, &ink, None, None, 4.0);
     at.text(
         &format!("Created {date} on {device}"),
         &small,
@@ -441,7 +441,7 @@ pub fn pdf(words: &[String], date: &str, device: &str) -> Vec<u8> {
         if consumer.is_null() {
             return Vec::new();
         }
-        let title = ns("Ardia Recovery Kit");
+        let title = ns("Nitrous Recovery Kit");
         let info = dictionary(&[kCGPDFContextTitle], &[Retained::as_ptr(&title).cast()]);
         let page = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(612.0, 792.0));
         let context = CGPDFContextCreate(

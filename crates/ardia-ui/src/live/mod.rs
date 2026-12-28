@@ -167,30 +167,32 @@ pub fn request_failure(
     responsible_other: bool,
 ) -> Option<String> {
     let hint = if responsible_other {
-        " macOS may have checked the app that opened Ardia instead of Ardia: quit Ardia, open it from the Dock or Finder, then connect again."
+        " macOS may have checked the app that opened Nitrous instead of Nitrous: quit Nitrous, open it from the Dock or Finder, then connect again."
     } else {
         ""
     };
     match access {
         CalendarAccess::FullAccess | CalendarAccess::Fixture => None,
         CalendarAccess::Restricted => Some(format!(
-            "Calendar access is restricted on this Mac, by Screen Time or your organization. If you can change it, allow Ardia in {CALENDARS_PRIVACY}."
+            "Calendar access is restricted on this Mac, by Screen Time or your organization. If you can change it, allow Nitrous in {CALENDARS_PRIVACY}."
         )),
         CalendarAccess::WriteOnly => Some(format!(
-            "Ardia can only add events to your calendars. Choose Full Access for Ardia in {CALENDARS_PRIVACY}."
+            "Nitrous can only add events to your calendars. Choose Full Access for Nitrous in {CALENDARS_PRIVACY}."
         )),
         CalendarAccess::Denied => Some(format!(
-            "Ardia isn't allowed to read your calendars. Turn on Ardia in {CALENDARS_PRIVACY}."
+            "Nitrous isn't allowed to read your calendars. Turn on Nitrous in {CALENDARS_PRIVACY}."
         )),
         CalendarAccess::NotDetermined => Some(match request_error {
             Some(error) => format!(
-                "macOS couldn't give Ardia calendar access ({error}). Check {CALENDARS_PRIVACY}.{hint}"
+                "macOS couldn't give Nitrous calendar access ({error}). Check {CALENDARS_PRIVACY}.{hint}"
             ),
             None if responsible_other => {
-                format!("macOS didn't ask Ardia for calendar access.{hint}")
+                format!("macOS didn't ask Nitrous for calendar access.{hint}")
             }
             None => {
-                format!("macOS didn't ask for calendar access. Allow Ardia in {CALENDARS_PRIVACY}.")
+                format!(
+                    "macOS didn't ask for calendar access. Allow Nitrous in {CALENDARS_PRIVACY}."
+                )
             }
         }),
     }
