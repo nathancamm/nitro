@@ -254,7 +254,7 @@ fn urls_switches_and_launch_services_noise_are_sorted() {
     if OsKind::current().is_mac() {
         assert_eq!(
             config.data_dir,
-            PathBuf::from("/Users/x/Library/Application Support/Ardia GPUI")
+            PathBuf::from("/Users/x/Library/Application Support/Nitro")
         );
     }
     assert_eq!(
@@ -271,7 +271,7 @@ fn urls_switches_and_launch_services_noise_are_sorted() {
     assert_eq!(mac_data_folder(Some("../escape")), DEV_DATA_FOLDER);
     assert_eq!(mac_data_folder(Some("a/b")), DEV_DATA_FOLDER);
     let options = config.launch_options();
-    assert_eq!(options.mock_keychain, !team_signed());
+    assert!(options.mock_keychain);
     assert!(
         options
             .to_args()
@@ -684,7 +684,7 @@ fn an_installed_linux_launch_keeps_the_earlier_linux_apps_chromium_profile_in_pl
         kept(choice(true, false, false, Some(earlier.as_path()))),
         Some(earlier.clone())
     );
-    let chosen = home_path.join(".local/share/ardia-gpui/Chromium");
+    let chosen = home_path.join(".local/share/nitro/Chromium");
     assert_eq!(
         kept(choice(true, false, false, Some(chosen.as_path()))),
         None
@@ -750,10 +750,7 @@ fn an_installed_linux_launch_keeps_the_earlier_linux_apps_chromium_profile_in_pl
         assert_eq!(installed.kept_engine_dir, Some(earlier.clone()));
         assert_eq!(installed.chromium_data_dir(), earlier);
         assert_eq!(installed.launch_options().user_data_dir, earlier);
-        assert_eq!(
-            installed.data_dir,
-            home_path.join(".local/share/ardia-gpui")
-        );
+        assert_eq!(installed.data_dir, home_path.join(".local/share/nitro"));
     } else {
         assert_eq!(installed.kept_engine_dir, None);
     }

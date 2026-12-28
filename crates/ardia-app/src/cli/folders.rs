@@ -23,7 +23,7 @@ pub fn resolved_folder(path: &Path) -> PathBuf {
     }
 }
 
-pub const DEV_DATA_FOLDER: &str = "Ardia GPUI";
+pub const DEV_DATA_FOLDER: &str = ardia_platform::brand::DATA_FOLDER;
 
 pub fn mac_data_folder(bundle_id: Option<&str>) -> String {
     let usable = |id: &&str| {
@@ -46,7 +46,7 @@ pub fn default_data_dir(home: Option<&Path>, env: &dyn Fn(&str) -> Option<String
     platform::default_data_dir(&home, env)
 }
 
-pub const LINUX_WEBUI_FOLDER: &str = "ardia";
+pub const LINUX_WEBUI_FOLDER: &str = ardia_platform::brand::LINUX_ID;
 pub const ENGINE_STATE_FILE: &str = "Local State";
 
 pub fn linux_webui_profile(

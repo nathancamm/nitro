@@ -3,6 +3,7 @@
 #[cfg_attr(windows, path = "windows/mod.rs")]
 mod native;
 
+pub mod brand;
 #[cfg(any(test, feature = "test-hooks"))]
 pub mod conformance;
 #[cfg(any(test, feature = "test-hooks"))]

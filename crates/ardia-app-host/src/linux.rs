@@ -102,7 +102,7 @@ mod tests {
     #[test]
     fn a_migrated_linux_profile_keeps_its_folder_when_a_launch_carries_arguments() {
         let temp = tempfile::tempdir().unwrap();
-        let earlier = temp.path().join(".config/ardia");
+        let earlier = temp.path().join(".config/nitro");
         std::fs::create_dir_all(&earlier).unwrap();
         std::fs::write(earlier.join("Local State"), "{}").unwrap();
         let home = temp.path().to_str().unwrap().to_owned();

@@ -8,7 +8,7 @@ pub(crate) fn cache_root(named: impl Fn(&str) -> Option<PathBuf>) -> Option<Path
         Some(
             named("XDG_CACHE_HOME")
                 .or_else(|| named("HOME").map(|home| home.join(".cache")))?
-                .join("ardia-gpui"),
+                .join(ardia_platform::brand::LINUX_ID),
         )
     }
 }

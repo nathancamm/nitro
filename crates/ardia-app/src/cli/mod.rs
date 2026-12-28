@@ -106,7 +106,7 @@ fn port(value: &str) -> Option<u16> {
     value.trim().parse::<u16>().ok().filter(|port| *port > 0)
 }
 
-pub const DEV_BUNDLE_ID: &str = "dev.ardia.browser";
+pub const DEV_BUNDLE_ID: &str = ardia_platform::brand::BUNDLE_ID;
 pub const RELEASE_BUNDLE_ID: &str = "com.ardia.browser";
 
 pub fn test_hooks_allowed_for(scratch: bool, debug: bool, bundle_id: Option<&str>) -> bool {
@@ -439,7 +439,9 @@ impl LaunchConfig {
         options.test_hooks = test_hooks;
         options.program = self.program.clone();
         options.scratch_data_dir = self.scratch;
-        options.mock_keychain = self.scratch || !team_signed();
+        options.mock_keychain = self.scratch
+            || !team_signed()
+            || !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM;
         options.background = self.background;
         options.allow_audio = self.engine_flags.allow_audio;
         options.allow_occlusion = self.engine_flags.allow_occlusion;
