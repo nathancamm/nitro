@@ -1209,10 +1209,10 @@ pub fn spinner(side: f32, color: Hsla) -> impl IntoElement {
         .flex_none()
         .size(px(side))
         .text_color(color)
-        .with_timed_transformation(TimedTransformation::rotation(
-            period,
-            Transformation::default(),
-        ))
+        .with_timed_transformation(
+            TimedTransformation::rotation(period, Transformation::default())
+                .with_max_fps(ardia_theme::motion::INDICATOR_MAX_FPS),
+        )
 }
 
 pub fn progress_ring(side: f32, fraction: f32, track: Hsla, color: Hsla) -> impl IntoElement {

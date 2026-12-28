@@ -71,6 +71,7 @@ mod hover_card_reload;
 mod hover_flicker;
 mod icon_rows;
 mod import_steps;
+mod indicator_rate;
 pub(crate) mod interactive_motion;
 mod keyboard_owner;
 mod list_perf;
