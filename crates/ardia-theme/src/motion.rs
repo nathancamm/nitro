@@ -11,6 +11,7 @@ pub const SCROLL_EDGE_FADE_MS: u64 = 100;
 pub const PROFILE_SETTLE_MS: u64 = 250;
 pub const COMMAND_BAR_OPEN_MS: u64 = 140;
 pub const SPINNER_PERIOD_MS: u64 = 940;
+pub const INDICATOR_MAX_FPS: f32 = 20.0;
 pub const CALENDAR_REFRESH_PERIOD_MS: u64 = 1880;
 pub const FAST_MS: u64 = 100;
 pub const BASE_MS: u64 = 150;

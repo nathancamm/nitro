@@ -59,7 +59,8 @@ impl Element for IconElement {
                         placed,
                         glyph.image,
                         0,
-                        TimedTransformation::rotation(turn, Transformation::default()),
+                        TimedTransformation::rotation(turn, Transformation::default())
+                            .with_max_fps(ardia_theme::motion::INDICATOR_MAX_FPS),
                         self.color,
                         cx,
                     ),

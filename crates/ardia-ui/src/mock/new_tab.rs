@@ -24,9 +24,40 @@ pub(super) struct NewTabHooks {
     pub(super) held_activation: Option<Option<(WindowId, TabId)>>,
     #[cfg(test)]
     pub(super) loads_pinned_addresses: bool,
+    pub(super) painted_glow: Option<Vec<Arc<gpui::RenderImage>>>,
 }
 
 impl MockUiHost {
+    pub(super) fn glow_frame(&self) -> Option<crate::ntp::power_up::PowerUpFrame> {
+        #[cfg(test)]
+        if let Some(painted) = &mut self.recorded.lock().new_tab_hooks.painted_glow {
+            let image = Arc::new(gpui::RenderImage::new(smallvec::smallvec![
+                image::Frame::new(image::RgbaImage::new(2, 2))
+            ]));
+            painted.push(Arc::clone(&image));
+            return Some(crate::ntp::power_up::PowerUpFrame {
+                page: Some(image),
+                ..Default::default()
+            });
+        }
+        None
+    }
+
+    #[cfg(test)]
+    pub(crate) fn paint_glow(&self) {
+        self.recorded.lock().new_tab_hooks.painted_glow = Some(Vec::new());
+    }
+
+    #[cfg(test)]
+    pub(crate) fn painted_glow(&self) -> Vec<Arc<gpui::RenderImage>> {
+        self.recorded
+            .lock()
+            .new_tab_hooks
+            .painted_glow
+            .clone()
+            .unwrap_or_default()
+    }
+
     #[cfg(test)]
     pub(crate) fn take_new_tabs(&self) -> Vec<(WindowId, ardia_state::NewTab)> {
         std::mem::take(&mut self.recorded.lock().new_tab_hooks.new_tabs)

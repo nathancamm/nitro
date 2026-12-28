@@ -353,7 +353,10 @@ fn note_glow_built(seconds_left: f64) {
 fn power_up(c: &Chrome, tab: &Tab, page: Rect, bar: Rect) -> Option<AnyElement> {
     let palette = &c.look.theme.power_up_palette;
     let seconds = intro_seconds(&tab.id, fresh(tab));
-    if palette.is_empty() || seconds >= f64::from(power_up::PAGE_SECONDS) {
+    if palette.is_empty()
+        || seconds >= f64::from(power_up::PAGE_SECONDS)
+        || motion_clock::still()
+    {
         return None;
     }
     note_glow_built(f64::from(power_up::PAGE_SECONDS) - seconds);

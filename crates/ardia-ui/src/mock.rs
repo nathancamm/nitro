@@ -28,6 +28,7 @@ use crate::host_data::{
     ExtensionPopupView, HostSignal, HostTopics, ImportProgress, ImportStage, StageState,
     SyncStatus,
 };
+use crate::ntp::power_up::{PowerUpFrame, PowerUpRequest};
 use crate::pages::reader::ReaderStatus;
 use crate::window::icon_reads::{IconKey, note_icon_read};
 use crate::window::lost_screen::{Sighting, WindowSight};
@@ -2284,6 +2285,10 @@ impl UiHost for MockUiHost {
             loaded: true,
             items: Arc::new(self.recorded.lock().extensions.clone()),
         }
+    }
+
+    fn power_up_frame(&self, _: &PowerUpRequest) -> Option<PowerUpFrame> {
+        self.glow_frame()
     }
 
     fn extension_new_tab_page(&self, _window_id: &WindowId, tab_id: &TabId) -> Option<String> {

@@ -3,11 +3,12 @@ use std::sync::Arc;
 use crate::scale::px;
 use ardia_state::TabId;
 use gpui::{
-    App, ElementId, IntoElement, ObjectFit, ParentElement, RenderImage, RenderOnce, SharedString,
-    Styled, StyledImage, Window, div, img, prelude::*,
+    AnyElement, App, IntoElement, ObjectFit, ParentElement, RenderImage, SharedString,
+    StyleRefinement, Styled, StyledImage, Window, div, img, prelude::*,
 };
 
 use crate::host::UiHost;
+use crate::primitives::ambient;
 use crate::window::layout::Rect;
 
 pub const PAGE_SECONDS: f32 = 3.75;
@@ -53,7 +54,7 @@ struct Shown {
     images: Vec<Arc<RenderImage>>,
 }
 
-#[derive(IntoElement)]
+#[derive(Clone)]
 pub struct PowerUpLayer {
     tab: TabId,
     request: PowerUpRequest,
@@ -70,63 +71,75 @@ impl PowerUpLayer {
     }
 }
 
-impl RenderOnce for PowerUpLayer {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let shown = window.use_keyed_state(
-            ElementId::Name(SharedString::from(format!(
-                "power-up:{}",
-                self.tab.as_str()
-            ))),
-            cx,
-            |_, _| Shown::default(),
-        );
-        let frame = self.host.power_up_frame(&self.request).unwrap_or_default();
-        let current: Vec<Arc<RenderImage>> = frame
-            .page
-            .iter()
-            .chain(frame.halo.iter())
-            .cloned()
-            .collect();
-        let stale: Vec<Arc<RenderImage>> = shown.update(cx, |shown, _| {
-            let old = std::mem::take(&mut shown.images);
-            shown.images = current.clone();
-            old.into_iter()
-                .filter(|image| !current.iter().any(|c| Arc::ptr_eq(c, image)))
-                .collect()
-        });
-        for image in stale {
-            let _ = window.drop_image(image);
-        }
-        if !frame.done {
-            window.request_animation_frame();
-        }
-        let halo = self.request.halo_frame();
-        div()
-            .absolute()
-            .inset_0()
-            .when_some(frame.page, |this, page| {
-                this.child(
-                    img(page)
-                        .absolute()
-                        .left_0()
-                        .top_0()
-                        .w(px(self.request.page[0]))
-                        .h(px(self.request.page[1]))
-                        .object_fit(ObjectFit::Fill),
-                )
-            })
-            .when_some(frame.halo, |this, image| {
-                this.child(
-                    img(image)
-                        .absolute()
-                        .left(px(halo.x))
-                        .top(px(halo.y))
-                        .w(px(halo.w))
-                        .h(px(halo.h))
-                        .object_fit(ObjectFit::Fill),
-                )
-            })
+impl PartialEq for PowerUpLayer {
+    fn eq(&self, other: &Self) -> bool {
+        self.tab == other.tab
+            && self.request == other.request
+            && Arc::ptr_eq(&self.host, &other.host)
     }
+}
+
+impl IntoElement for PowerUpLayer {
+    type Element = ambient::Isolated<PowerUpLayer>;
+
+    fn into_element(self) -> Self::Element {
+        let id = SharedString::from(format!("power-up:{}", self.tab.as_str()));
+        let style = StyleRefinement::default().absolute().inset_0();
+        ambient::isolated(id, style, self, draw_layer)
+    }
+}
+
+fn draw_layer(layer: &PowerUpLayer, window: &mut Window, cx: &mut App) -> AnyElement {
+    let shown = window.use_keyed_state("power-up-shown", cx, |_, _| Shown::default());
+    let frame = layer
+        .host
+        .power_up_frame(&layer.request)
+        .unwrap_or_default();
+    let current: Vec<Arc<RenderImage>> = frame
+        .page
+        .iter()
+        .chain(frame.halo.iter())
+        .cloned()
+        .collect();
+    let stale: Vec<Arc<RenderImage>> = shown.update(cx, |shown, _| {
+        let old = std::mem::take(&mut shown.images);
+        shown.images = current.clone();
+        old.into_iter()
+            .filter(|image| !current.iter().any(|c| Arc::ptr_eq(c, image)))
+            .collect()
+    });
+    for image in stale {
+        let _ = window.drop_image(image);
+    }
+    if !frame.done {
+        window.request_animation_frame();
+    }
+    let halo = layer.request.halo_frame();
+    div()
+        .size_full()
+        .when_some(frame.page, |this, page| {
+            this.child(
+                img(page)
+                    .absolute()
+                    .left_0()
+                    .top_0()
+                    .w(px(layer.request.page[0]))
+                    .h(px(layer.request.page[1]))
+                    .object_fit(ObjectFit::Fill),
+            )
+        })
+        .when_some(frame.halo, |this, image| {
+            this.child(
+                img(image)
+                    .absolute()
+                    .left(px(halo.x))
+                    .top(px(halo.y))
+                    .w(px(halo.w))
+                    .h(px(halo.h))
+                    .object_fit(ObjectFit::Fill),
+            )
+        })
+        .into_any_element()
 }
 
 #[cfg(test)]
