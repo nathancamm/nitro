@@ -310,6 +310,15 @@ elif [[ -z "${BREAKPAD_DUMP_LOCATION:-}" ]]; then
   done
 fi
 
+features_asked_for() {
+  local argument
+  for argument in "$@"; do
+    [[ "$argument" == -- ]] && break
+    [[ "$argument" == --enable-features=* || "$argument" == -enable-features=* ]] && printf ',%s' "${argument#*=}"
+  done
+  printf ,
+}
+
 wayland_socket='^[0123456789]+$'
 wayland_session() {
   [[ -n "${WAYLAND_DISPLAY:-}" || "${WAYLAND_SOCKET:-}" =~ $wayland_socket ]] || return 1
@@ -317,6 +326,8 @@ wayland_session() {
 }
 
 if [[ -f "$here/libardia_app.so" ]]; then
+  hang_watcher='[,*[:space:]]EnableHangWatcher(OnGpuProcess)?[,.:<[:space:]]'
+  [[ "$(features_asked_for "$@")" =~ $hang_watcher ]] || set -- --disable-features=EnableHangWatcher,EnableHangWatcherOnGpuProcess "$@"
   platform_chosen=""
   for argument in "$@"; do
     [[ "$argument" == -- ]] && break
