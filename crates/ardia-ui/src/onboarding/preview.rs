@@ -365,7 +365,7 @@ impl OnboardingWindowView {
         let ink = self.ink();
         let extras = &self.flow.extras;
         let system = self.system();
-        let set_default = extras.set_default.unwrap_or(true);
+        let set_default = extras.set_default.unwrap_or(false);
         let trial = !self.flow.redo && extras.trial.unwrap_or(false);
         let default_on = system.is_default || set_default;
         let dock = system.in_dock || (extras.dock.unwrap_or(true) && system.dock_available);

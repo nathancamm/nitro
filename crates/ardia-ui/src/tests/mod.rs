@@ -101,6 +101,7 @@ mod new_tab_toolbar_menus;
 mod ntp_placement;
 mod omnibox_groups;
 mod omnibox_hooks;
+mod onboarding_default;
 mod onboarding_keys;
 mod onboarding_swipe;
 mod open_in_group;

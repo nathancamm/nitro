@@ -909,7 +909,7 @@ impl OnboardingWindowView {
 
     pub(crate) fn apply_system(&mut self) -> Vec<String> {
         let extras = &self.flow.extras;
-        let set_default = extras.set_default.unwrap_or(true);
+        let set_default = extras.set_default.unwrap_or(false);
         let trial = !self.flow.redo && extras.trial.unwrap_or(false);
         let dock = extras.dock.unwrap_or(true);
         let system = self.system();
