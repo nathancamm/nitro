@@ -9,7 +9,7 @@ use crate::coordinator::AppCoordinator;
 const MANAGER: &str = "org.gnome.SessionManager";
 const MANAGER_PATH: &str = "/org/gnome/SessionManager";
 const CLIENT: &str = "org.gnome.SessionManager.ClientPrivate";
-const APP_ID: &str = "ardia";
+const APP_ID: &str = ardia_platform::brand::LINUX_ID;
 const ROOM_FOR_EVERY_PROGRAMS_SIGNALS: usize = 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
