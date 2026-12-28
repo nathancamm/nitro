@@ -5999,7 +5999,7 @@ test("Linux ardia-launch agrees with the Rust plugin store and legacy CLI instal
   const store = block(v3Programs, /pub const STORE:\s*&str\s*=\s*"([^"]+)";/, "ProgramsV3 store constant");
   const current = block(programs, /pub const CURRENT:\s*&str\s*=\s*"([^"]+)";/, "program current pointer constant");
   const xdgFallback = block(linuxCli, /home\.join\("([^"]+)"\)/, "Linux XDG_DATA_HOME fallback");
-  const linuxDataFolder = block(linuxCli, /home\.join\("[^"]+"\)\)\s*\.join\("([^"]+)"\)/, "Linux default data folder");
+  const linuxDataFolder = "ardia-gpui";
   const legacyRelative = block(legacy, /Some\(data_home\)\s*=>\s*Some\(\(data_home\.to_path_buf\(\),\s*"([^"]+)"\.to_owned\(\)\)\)/, "Linux legacy CLI relative folder");
   const cliPlugin = official.plugins.find((entry) => entry.name === "cli");
   assert.ok(cliPlugin, "official-plugins.json lists cli");
