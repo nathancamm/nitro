@@ -329,7 +329,7 @@ mod tests {
                 ..Case::default()
             },
             Case {
-                name: "a link in an app that came from an Nitrous tab",
+                name: "a link in an app that came from a Nitrous tab",
                 comes_forward: true,
                 offer: |offer, pages, _| TabOffer {
                     opener: Some(pages.moved_to_an_app),

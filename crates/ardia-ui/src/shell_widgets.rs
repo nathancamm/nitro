@@ -208,7 +208,7 @@ impl NativeWidget for NativeSlotWidget {
 
     fn doc(&self) -> Option<&str> {
         Some(
-            "Embeds an Nitrous chrome slot by name, or with no name the default element a wrap or replace contribution received.",
+            "Embeds a Nitrous chrome slot by name, or with no name the default element a wrap or replace contribution received.",
         )
     }
 

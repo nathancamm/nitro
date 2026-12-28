@@ -627,7 +627,7 @@ pub fn description(view: &SettingsWindowView, row: &Row) -> Option<SharedString>
             .map(|current| downloads_line(&current)),
         "profiles.exportBookmarks" => view.sub.bookmarks_status.clone(),
         "general.shareDiagnostics" => Some(
-            "Crashes and anonymous usage stats. Never sites, searches, or tabs.".to_owned(),
+            "Nothing is sent. Nitrous keeps crash and usage details on this computer only.".to_owned(),
         ),
         "general.engineMode" if view.host.engine_mode_switching() => {
             Some(crate::settings::engines::mode_footer(view))

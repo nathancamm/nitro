@@ -454,7 +454,7 @@ fn settings_answer_like_the_old_socket() {
         ),
         err(
             "bad_request",
-            "settings.set: newTabUrl: a New Tab page is an http or https address, about:blank, an extension page or an Nitrous page"
+            "settings.set: newTabUrl: a New Tab page is an http or https address, about:blank, an extension page or a Nitrous page"
         )
     );
 }

@@ -904,9 +904,8 @@ pub(crate) fn grouped_thousands(n: u64) -> String {
 }
 
 pub fn whats_sent_intro() -> String {
-    format!(
-        "Only while “{SHARING_TOGGLE}” is on, except what’s under “Even with sharing off” and “{KEPT_ON_THIS_MAC}”."
-    )
+    "Nitrous sends none of this. The list comes from Ardia, the browser Nitrous is based on."
+        .to_owned()
 }
 
 pub fn whats_sent_groups() -> Vec<(&'static str, &'static [String])> {

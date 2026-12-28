@@ -20,7 +20,7 @@ pub const IDC_DEV_TOOLS_CONSOLE: i32 = 40005;
 pub const IDC_DEV_TOOLS_INSPECT: i32 = 40023;
 pub const NO_FREEZES: &str = "No freezes since Nitrous started.";
 pub const REPOSITORY: &str = "https://github.com/nathancamm/nitrous";
-pub const ABOUT_NOTICE: &str = "Nitrous is a modified version of Nitrous, © 2026 Mantra Patel. It is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. Its source is at the link below. It's built on Chromium and uBlock Origin, each under its own license.";
+pub const ABOUT_NOTICE: &str = "Nitrous is a modified version of Ardia, © 2026 Mantra Patel. It is free software under the GNU General Public License v3, with ABSOLUTELY NO WARRANTY. Its source is at the link below. It's built on Chromium and uBlock Origin, each under its own license.";
 
 pub const JUMP_TO_SELECTION_SCRIPT: &str = r#"(() => {
   const focused = () => {

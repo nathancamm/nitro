@@ -6,9 +6,9 @@ import sys
 CRATES = ('app', 'browsing-core', 'import-readers', 'omnibox', 'platform', 'state', 'sync', 'ui', 'webkit')
 SKIPPED = re.compile(
     r'brand\.rs$|/child_cpu/|/cli/(?:folders|windows)|/installed_apps/|/linux_update_kind|/notifications_toast|/omnibox/labels\.rs$'
-    r'|/plugins/official/fetch|/system_probe/windows|/webui_import|/windows_updates|/fixtures/')
-KEEPS_THE_BARE_NAME = re.compile(r'/adopt/|/cli/|/control_protocol\.rs$|/hosted_desktop/|/idle_profiles/deletion/tests')
-KEPT_PHRASE = re.compile(r'Ardia (?:GPUI|Helper|Dev\b|Browser|Find|Share Staging|put back)|belongs? to Ardia|beside (?:any )?Ardia')
+    r'|/system_probe/windows|/webui_import|/windows_updates|/fixtures/')
+KEEPS_THE_BARE_NAME = re.compile(r'/adopt/|/cli/|/control_protocol\.rs$|/hosted_desktop/|/idle_profiles/deletion/tests|/plugins/official/fetch')
+KEPT_PHRASE = re.compile(r'Ardia (?:GPUI|Helper|Dev\b|Browser|Find|Share Staging|put back)|belongs? to Ardia|modified version of Ardia|comes from Ardia|beside (?:any )?Ardia')
 WORD = re.compile(r'(?<![A-Za-z0-9_./\\$@-])Ardia(?![A-Za-z0-9_/\\=({-]|\.[A-Za-z])')
 IN_A_SHOWN_PATH = re.compile(r'(?<=[/\\])Ardia(?= (?:Sync|Bookmarks)\b)')
 LITERAL = re.compile(r'r(#*)".*?"\1|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.[^\']*)\'|//[^\n]*', re.S)
@@ -16,7 +16,8 @@ LITERAL = re.compile(r'r(#*)".*?"\1|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.[^\']*)\'|
 
 def reworded(text):
     kept = [match.span() for match in KEPT_PHRASE.finditer(text)]
-    return WORD.sub(lambda m: m[0] if any(a <= m.start() < b for a, b in kept) else 'Nitrous', text)
+    named = WORD.sub(lambda m: m[0] if any(a <= m.start() < b for a, b in kept) else 'Nitrous', text)
+    return re.sub(r'\b([Aa])n (?=Nitrous\b)', r'\1 ', named)
 
 
 def rust(source, keeps_the_bare_name):

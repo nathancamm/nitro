@@ -317,28 +317,22 @@ pub const fn recovery_kit_moving_text(platform: Platform) -> &'static str {
 
 pub const fn daily_count_short(platform: Platform) -> &'static str {
     match platform {
-        Platform::Mac => {
-            "Either way, Nitrous sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID."
-        }
-        Platform::Windows => {
-            "Either way, Nitrous sends one anonymous “opened today” count a day, with its version, that it runs on Windows, and no OS version or persistent ID."
-        }
-        Platform::Linux => {
-            "Either way, Nitrous sends one anonymous “opened today” count a day, with its version, that it runs on Linux, and no OS version or persistent ID."
-        }
+        Platform::Mac => "Either way, Nitrous sends nothing from this Mac.",
+        Platform::Windows => "Either way, Nitrous sends nothing from this PC.",
+        Platform::Linux => "Either way, Nitrous sends nothing from this computer.",
     }
 }
 
 pub const fn sharing_footnote(platform: Platform) -> &'static str {
     match platform {
         Platform::Mac => {
-            "Sent to ardia.dev with a random ID made on this Mac, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync."
+            "Nitrous sends none of this anywhere. It stays on this Mac, and this setting doesn't sync."
         }
         Platform::Windows => {
-            "Sent to ardia.dev with a random ID made on this PC, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync."
+            "Nitrous sends none of this anywhere. It stays on this PC, and this setting doesn't sync."
         }
         Platform::Linux => {
-            "Sent to ardia.dev with a random ID made on this computer, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync."
+            "Nitrous sends none of this anywhere. It stays on this computer, and this setting doesn't sync."
         }
     }
 }
@@ -766,8 +760,8 @@ mod tests {
             copy(Platform::Mac),
             [
                 "Kept on this Mac",
-                "Either way, Nitrous sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID.",
-                "Sent to ardia.dev with a random ID made on this Mac, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync.",
+                "Either way, Nitrous sends nothing from this Mac.",
+                "Nitrous sends none of this anywhere. It stays on this Mac, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in Finder.",
                 "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this Mac is deleted.",
             ]
@@ -776,8 +770,8 @@ mod tests {
             copy(Platform::Windows),
             [
                 "Kept on this PC",
-                "Either way, Nitrous sends one anonymous “opened today” count a day, with its version, that it runs on Windows, and no OS version or persistent ID.",
-                "Sent to ardia.dev with a random ID made on this PC, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync.",
+                "Either way, Nitrous sends nothing from this PC.",
+                "Nitrous sends none of this anywhere. It stays on this PC, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in File Explorer.",
                 "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this PC is deleted.",
             ]
@@ -786,8 +780,8 @@ mod tests {
             copy(Platform::Linux),
             [
                 "Kept on this computer",
-                "Either way, Nitrous sends one anonymous “opened today” count a day, with its version, that it runs on Linux, and no OS version or persistent ID.",
-                "Sent to ardia.dev with a random ID made on this computer, and kept on our own servers. No third parties. Turning this off stops it at once and deletes anything waiting to be sent. This setting doesn't sync.",
+                "Either way, Nitrous sends nothing from this computer.",
+                "Nitrous sends none of this anywhere. It stays on this computer, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in Files.",
                 "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this computer is deleted.",
             ]
