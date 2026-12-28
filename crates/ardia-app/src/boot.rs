@@ -44,9 +44,11 @@ pub fn run(args: impl IntoIterator<Item = OsString>) -> i32 {
             return code;
         }
     };
-    if let Some(refusal) =
+    let refusal = cli::ardia_folder_refusal(&config, &|name| std::env::var(name).ok());
+    if let Some(refusal) = refusal.or_else(|| {
         cli::pipe_refusal(&config.switches, config.launch_options().mock_keychain)
-    {
+            .map(str::to_owned)
+    }) {
         eprintln!("{refusal}");
         return 2;
     }

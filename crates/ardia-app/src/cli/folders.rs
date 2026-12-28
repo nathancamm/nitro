@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::{DEV_BUNDLE_ID, platform, same_folder};
+use super::{DEV_BUNDLE_ID, LaunchConfig, platform, same_folder};
 
 pub fn resolved_folder(path: &Path) -> PathBuf {
     if let Ok(real) = std::fs::canonicalize(path) {
@@ -84,3 +84,49 @@ pub fn kept_engine_dir_for(
         _ => Some(earlier),
     }
 }
+
+fn ardia_folders(home: Option<&Path>, env: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let roots = |named: &str, usual: &str| {
+        let named = env(named).filter(|dir| dir.starts_with('/'));
+        let usual = home.map(|home| home.join(usual));
+        [named.map(PathBuf::from), usual].into_iter().flatten()
+    };
+    let support = home.map(|home| home.join("Library/Application Support"));
+    let mac = support
+        .iter()
+        .flat_map(|dir| ["com.ardia.browser", "Ardia", "Ardia GPUI"].map(|name| dir.join(name)));
+    let data = roots("XDG_DATA_HOME", ".local/share")
+        .flat_map(|dir| ["ardia-gpui", "ardia"].map(|name| dir.join(name)));
+    let config = roots("XDG_CONFIG_HOME", ".config").map(|dir| dir.join("ardia"));
+    mac.chain(data).chain(config).collect()
+}
+
+pub fn ardia_folder_refusal(
+    config: &LaunchConfig,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Option<String> {
+    let theirs = ardia_folders(platform::home(env).as_deref(), env);
+    let engine = config.chromium_data_dir();
+    [
+        Some(&config.data_dir),
+        Some(&engine),
+        config.named_engine_dir.as_ref(),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|folder| {
+        resolved_folder(folder)
+            .ancestors()
+            .any(|at| theirs.iter().any(|ardia| same_folder(at, ardia)))
+    })
+    .map(|folder| {
+        format!(
+            "{} won't open {}: it belongs to Ardia",
+            ardia_platform::brand::NAME,
+            folder.display()
+        )
+    })
+}
+
+#[cfg(all(test, unix))]
+mod tests;

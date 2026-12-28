@@ -14,8 +14,9 @@ pub(crate) mod unix;
 mod urls;
 
 pub use folders::{
-    DEV_DATA_FOLDER, ENGINE_STATE_FILE, EngineFolderChoice, LINUX_WEBUI_FOLDER, default_data_dir,
-    kept_engine_dir_for, linux_webui_profile, mac_data_folder, resolved_folder,
+    DEV_DATA_FOLDER, ENGINE_STATE_FILE, EngineFolderChoice, LINUX_WEBUI_FOLDER,
+    ardia_folder_refusal, default_data_dir, kept_engine_dir_for, linux_webui_profile,
+    mac_data_folder, resolved_folder,
 };
 pub use platform::*;
 use urls::open_url_arg;
