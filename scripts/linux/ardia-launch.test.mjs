@@ -594,3 +594,34 @@ test("pages crash without their memory in a core dump, and the app is told what 
   assert.equal(started("not a number"), "not a number, told nothing");
   assert.equal(started(null), ", told nothing");
 });
+
+test("a folder full of AppArmor profiles is searched with a few programs, not one per file", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ardia-launch-profiles-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const folder = join(root, "etc/apparmor.d");
+  mkdirSync(join(folder, "abstractions"), { recursive: true });
+  for (let i = 0; i < 60; i++) writeFileSync(join(folder, `app-${i}`), `profile app-${i} /usr/bin/app-${i} {\n  userns,\n}\n`);
+  const grep = spawnSync("bash", ["-c", "command -v grep"], { encoding: "utf8" }).stdout.trim();
+  executable(join(root, "bin/grep"), `printf x >> "${root}/greps"\nfor option; do case $option in -d|--null) exit 2;; esac; done\nexec ${grep} "$@"`);
+  const check = /apparmor_grants_userns\(\) \{\n[\s\S]*?\n\}\n/.exec(readFileSync(LAUNCHER, "utf8"))[0].replaceAll("/etc/apparmor.d", folder);
+  const browser = join(root, "ardia");
+  writeFileSync(browser, "");
+  const granted = () => {
+    writeFileSync(join(root, "greps"), "");
+    const ran = spawnSync("bash", ["--norc", "-uc", `browser=$1\nreadlink() { printf '%s\\n' "$3"; }\n${check}apparmor_grants_userns`, "check", browser], { env: { HOME: root, PATH: `${join(root, "bin")}:${process.env.PATH}` }, encoding: "utf8" });
+    assert.equal(ran.stderr, "");
+    assert.ok(readFileSync(join(root, "greps"), "utf8").length <= 2, "at most two searches");
+    return ran.status === 0;
+  };
+  const profile = (name, path, rule) => writeFileSync(join(folder, "zz last"), `abi <abi/4.0>,\nprofile ${name} ${path} flags=(unconfined) {\n${rule}\n}\n`);
+
+  assert.equal(granted(), false);
+  for (const name of ["ardia", "nitro"]) {
+    profile(name, browser, "  userns,");
+    assert.equal(granted(), true, name);
+    profile(name, browser, "  # userns,");
+    assert.equal(granted(), false, `${name} without the rule`);
+    profile(name, `${browser}-other`, "  userns,");
+    assert.equal(granted(), false, `${name} for another program`);
+  }
+});

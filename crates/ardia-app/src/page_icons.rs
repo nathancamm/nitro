@@ -6,6 +6,7 @@ use ardia_engine::Services;
 use ardia_engine::recent::Recent;
 use ardia_state::ProfileId;
 use ardia_theme::IconTheme;
+use ardia_ui::window::icon_reads::{IconKey, note_icon_read};
 use base64::Engine as _;
 use gpui::RenderImage;
 use parking_lot::Mutex;
@@ -289,6 +290,7 @@ impl AppCoordinator {
             return None;
         }
         let key = page_icon_key(profile, url);
+        note_icon_read(IconKey::of_page(&key));
         {
             let mut bridge = self.bridge.lock();
             if let Some(found) = bridge.page_icons.get(&key) {
@@ -401,11 +403,12 @@ impl AppCoordinator {
             .collect();
         let replaced = self.forget_other_page_icon(listed);
         let unanswered = self.forget_unanswered_page_icons(&listed.profile_id, &pages, None);
-        if replaced {
-            self.refresh_favicon_windows();
-        } else if unanswered {
-            self.touch(listed.window_id.clone());
-            self.wake();
+        if replaced || unanswered {
+            self.icons_changed(
+                pages
+                    .iter()
+                    .map(|page| IconKey::of_page(&page_icon_key(&listed.profile_id, page))),
+            );
         }
     }
 
@@ -422,12 +425,14 @@ impl AppCoordinator {
         if prepared.is_empty() {
             return;
         }
+        let mut answered = Vec::new();
         {
             let mut bridge = self.bridge.lock();
             if bridge.profile_generation(profile) != generation {
                 return;
             }
             for icon in prepared {
+                answered.push(IconKey::of_page(&icon.key));
                 if matches!(bridge.page_icons.get(&icon.key), Some(None)) {
                     bridge.remember_page_icon(Arc::clone(&icon.key), icon.entry);
                     if let Some(Some(stored)) = bridge.page_icons.get_mut(&icon.key) {
@@ -436,7 +441,7 @@ impl AppCoordinator {
                 }
             }
         }
-        self.refresh_favicon_windows();
+        self.icons_changed(answered);
     }
 
     fn look_up_page_icons(&self) {
@@ -680,15 +685,46 @@ mod tests {
             &profile,
             generation,
             vec![PreparedPageIcon {
-                key,
+                key: key.clone(),
                 address: None,
                 entry: Some(colorful),
             }],
         );
-        let little = ardia_state::WindowId::new(ardia_ui::little_search::WINDOW_ID);
-        assert!(coordinator.pump().repaint.contains(&little));
+        assert_eq!(coordinator.pump().icons, [IconKey::of_page(&key)]);
         assert_eq!(coordinator.bridge.lock().icons.revision(), remote);
         assert_ne!(coordinator.favicon_revision(), before);
+    }
+
+    #[test]
+    fn a_reply_for_a_page_icon_that_was_trimmed_meanwhile_still_redraws_its_rows() {
+        let store = Arc::new(ardia_state::BrowserStore::in_memory(
+            ardia_ui::mock::fresh_state(),
+            ardia_state::ids::IdGen::with_launch("page-icons"),
+        ));
+        let coordinator = AppCoordinator::new(
+            store,
+            Arc::new(ardia_engine::MockBrowserEngine::started()),
+            crate::coordinator::CoordinatorConfig::default(),
+        );
+        let profile = ProfileId::default_profile();
+        let key = page_icon_key(&profile, "https://not-open.example/");
+        let generation = {
+            let mut bridge = coordinator.bridge.lock();
+            bridge.cache_page_icon(key.clone(), None);
+            bridge.profile_generation(&profile)
+        };
+        coordinator.trim_cold_caches(false);
+        assert!(!coordinator.bridge.lock().page_icons.contains_key(&key));
+        coordinator.apply_prepared_page_icons(
+            &profile,
+            generation,
+            vec![PreparedPageIcon {
+                key: key.clone(),
+                address: None,
+                entry: Some(page_icon_fixture([255, 0, 0, 255], [0, 0, 255, 255])),
+            }],
+        );
+        assert_eq!(coordinator.pump().icons, [IconKey::of_page(&key)]);
     }
 
     fn page_icon_fixture(left: [u8; 4], right: [u8; 4]) -> favicons::IconEntry {

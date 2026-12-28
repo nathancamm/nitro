@@ -9,6 +9,7 @@ use ardia_theme::tokens::{self, space};
 use ardia_ui::look::system_dark;
 use ardia_ui::primitives::theme_bridge::hsla;
 use ardia_ui::primitives::tokens::typography::TextRole;
+use ardia_ui::window::icon_reads::redraw_readers;
 use ardia_ui::{OpenWindowTarget, UiHost, UtilityWindowKind};
 use gpui::{
     AnyWindowHandle, App, AppContext as _, Bounds, Context, ExternalWindowHandle, IntoElement,
@@ -263,6 +264,9 @@ impl Shell {
             return true;
         }
         let report = self.coordinator.pump();
+        if !redraw_readers(&report.icons, cx) {
+            self.coordinator.refresh_favicon_windows();
+        }
         let opened = self.apply_effects(cx);
         self.check_windows_ran_out(cx);
         let hidden =
@@ -270,11 +274,14 @@ impl Shell {
         for window in report.refresh {
             if let Some(handle) = self.browser_or_little_search(&window) {
                 let repaint = report.repaint.contains(&window);
+                let page = report.page.contains(&window);
                 if let Some(browser) = handle.downcast::<ardia_ui::BrowserWindowView>() {
                     let _ = browser.update(cx, |view, window, cx| {
                         view.sync_store(window, cx);
                         if repaint {
                             window.refresh();
+                        } else if page {
+                            view.redraw_page(cx);
                         }
                         if hidden {
                             crate::hidden_frames::request_frame(window);

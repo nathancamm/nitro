@@ -615,6 +615,7 @@ pub struct PendingFrameDemand {
     pub dirty: bool,
     pub next_frame_callbacks: usize,
     pub scene_animation: bool,
+    pub scene_animation_interval: Option<Duration>,
     pub needs_present: bool,
     pub layout_nodes_last_frame: usize,
 }
@@ -5219,6 +5220,7 @@ impl Window {
             dirty: self.invalidator.is_dirty(),
             next_frame_callbacks: self.next_frame_callbacks.borrow().len(),
             scene_animation: self.scene_animation_interval.get().is_some(),
+            scene_animation_interval: self.scene_animation_interval.get(),
             needs_present: self.needs_present.get(),
             layout_nodes_last_frame: self
                 .layout_engine

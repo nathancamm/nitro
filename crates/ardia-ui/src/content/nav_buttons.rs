@@ -131,15 +131,15 @@ fn stop_glyph(color: Hsla, morph: Pose, reduce_motion: bool) -> impl IntoElement
         .text_color(color.opacity(morph.opacity))
         .when(!reduce_motion, |mark| {
             let pose = |scale: f32, alpha| {
-                let side = morph.scale * scale;
-                Transformation::scale(size(side, side)).with_alpha(alpha)
+                Transformation::scale(size(scale, scale) * morph.scale).with_alpha(alpha)
             };
             mark.with_timed_transformation(
                 gpui::TimedTransformation::new(BREATHE_PERIOD)
                     .from(pose(BREATHE_SCALE.0, BREATHE_OPACITY.0))
                     .to(pose(BREATHE_SCALE.1, BREATHE_OPACITY.1))
                     .with_easing(gpui::Easing::EaseInOut)
-                    .alternate(),
+                    .alternate()
+                    .with_max_fps(ardia_theme::motion::INDICATOR_MAX_FPS),
             )
         });
     div()
