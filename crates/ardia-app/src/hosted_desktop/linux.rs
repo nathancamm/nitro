@@ -30,7 +30,8 @@ mod tests {
     use crate::cli::same_folder;
     use crate::hosted_desktop::launch_config_with;
 
-    const LAUNCHER: &str = include_str!("../../../../scripts/linux/ardia-launch");
+    const LAUNCHER: &str = include_str!("../../../../nitro/linux/nitro-launch");
+    const UPSTREAM: &str = include_str!("../../../../scripts/linux/ardia-launch");
     const ENGINE: &str =
         "#!/usr/bin/env bash\nprintf '%s\\0' \"$BREAKPAD_DUMP_LOCATION\" \"$0\" \"$@\"\n";
 
@@ -51,16 +52,21 @@ mod tests {
                 std::fs::create_dir_all(machine.path(folder)).unwrap();
             }
             std::fs::create_dir_all(machine.path(".local/share")).unwrap();
-            let installed = machine.path(".local/share/ardia-gpui");
+            let installed = machine.path(".local/share/nitro");
             std::os::unix::fs::symlink(machine.path("everyday"), installed).unwrap();
             if keeps_the_earlier_profile {
+                std::fs::create_dir_all(machine.path(".local/share/ardia-gpui")).unwrap();
                 std::fs::create_dir_all(machine.path(".config/ardia")).unwrap();
                 std::fs::write(machine.path(".config/ardia/Local State"), "{}").unwrap();
             }
             std::fs::write(machine.path("lib/libardia_app.so"), "").unwrap();
             let settings = format!("{}/", machine.path("proc").display());
-            let launcher = LAUNCHER.replace("/proc/sys/", &settings);
-            for (name, body) in [("ardia-launch", launcher.as_str()), ("ardia", ENGINE)] {
+            let upstream = UPSTREAM.replace("/proc/sys/", &settings);
+            for (name, body) in [
+                ("ardia-launch", LAUNCHER),
+                ("ardia-launch-upstream", upstream.as_str()),
+                ("ardia", ENGINE),
+            ] {
                 let file = machine.path("lib").join(name);
                 crate::control_peer::linux_tests::programs::write(&file, body);
             }
@@ -75,13 +81,7 @@ mod tests {
             text.replace("ROOT", self.root.path().to_str().unwrap())
         }
 
-        fn is_everyday(&self, folder: &Path) -> bool {
-            ["everyday/Chromium", ".config/ardia"]
-                .iter()
-                .any(|everyday| same_folder(folder, &self.path(everyday)))
-        }
-
-        fn launch(&self, args: &[String], data_dir: Option<&str>) -> (PathBuf, PathBuf) {
+        fn launch(&self, args: &[String], data_dir: Option<&str>) -> Option<(PathBuf, PathBuf)> {
             let mut launch = std::process::Command::new(self.path("lib/ardia-launch"));
             launch.args(args).env_clear().env("HOME", self.root.path());
             launch.env("PATH", std::env::var_os("PATH").unwrap());
@@ -90,6 +90,9 @@ mod tests {
             let output = crate::spawn::spawn(&mut launch)
                 .and_then(Child::wait_with_output)
                 .unwrap();
+            if output.status.code() == Some(2) && output.stdout.is_empty() {
+                return None;
+            }
             assert!(output.status.success(), "{args:?} {output:?}");
             let mut said = output
                 .stdout
@@ -99,19 +102,15 @@ mod tests {
             let mut seen: Vec<OsString> = said.collect();
             seen.pop();
             let home = self.root.path().to_str().unwrap();
-            let env = |name: &str| match name {
-                "HOME" => Some(home.to_owned()),
-                "ARDIA_DATA_DIR" => data_dir.map(str::to_owned),
-                _ => None,
-            };
+            let env = |name: &str| (name == "HOME").then(|| home.to_owned());
             let config = launch_config_with(seen, &env, super::ENGINE_READS_ENV_DATA_DIR);
-            (crashes, config.chromium_data_dir())
+            Some((crashes, config.chromium_data_dir()))
         }
     }
 
     const DATA_DIRS: [Option<&str>; 4] =
         [None, Some(""), Some("ROOT/everyday"), Some("ROOT/scratch")];
-    const DATA_SWITCHES: [&[&str]; 9] = [
+    const DATA_SWITCHES: [&[&str]; 10] = [
         &[],
         &["--data-dir=ROOT/other"],
         &["--data-dir", "ROOT/other"],
@@ -121,6 +120,7 @@ mod tests {
         &["--data-dir"],
         &["-data-dir=ROOT/other"],
         &[" --data-dir=ROOT/other "],
+        &["--data-dir=ROOT/.local/share/ardia-gpui"],
     ];
     const PROFILE_SWITCHES: [&[&str]; 7] = [
         &[],
@@ -139,38 +139,36 @@ mod tests {
     ];
 
     fn check(machine: &Machine, data_dir: Option<&str>, switches: [&[&str]; 3]) {
-        let [data, _, mode] = switches;
         let data_dir = data_dir.map(|dir| machine.named(dir));
         let args: Vec<String> = switches.concat().iter().map(|a| machine.named(a)).collect();
-        let (crashes, profile) = machine.launch(&args, data_dir.as_deref());
-        let said = format!("{data_dir:?} {args:?}: {crashes:?} for {profile:?}");
-        let hosts_the_app = !mode.iter().any(|switch| switch.starts_with("--"));
-        let read_by_the_app = crashes.file_name() == Some(OsStr::new(LINUX_FOLDER));
-        assert!(hosts_the_app || !read_by_the_app, "{said}");
-        let first = |name: &str| data.first().is_some_and(|switch| switch.starts_with(name));
-        let named = data
-            .last()
-            .and_then(|text| text.trim().split('=').next_back());
-        let named = named.filter(|text| text.starts_with("ROOT"));
-        let two_folders = data_dir.as_deref().is_some_and(|env| {
-            let named = named.map(|named| machine.named(named));
-            !env.is_empty() && named.is_some_and(|named| !same_folder(env.as_ref(), named.as_ref()))
+        let refused = switches.concat().iter().any(|switch| {
+            let unfinished = *switch == "--data-dir" || switch.ends_with('=');
+            unfinished || switch.contains("/ardia") || switch.ends_with("=webui")
         });
-        let unfinished = data == ["--data-dir"] || data == ["--data-dir="];
-        if hosts_the_app && !two_folders && !unfinished {
-            assert!(read_by_the_app, "{said}");
+        let started = machine.launch(&args, data_dir.as_deref());
+        let said = format!("{data_dir:?} {args:?}: {started:?}");
+        assert_eq!(started.is_none(), refused, "{said}");
+        let Some((crashes, profile)) = started else {
+            return;
+        };
+        let hosts_the_app = !switches[2].contains(&"--headless");
+        let read_by_the_app = crashes.file_name() == Some(OsStr::new(LINUX_FOLDER));
+        assert_eq!(read_by_the_app, hosts_the_app, "{said}");
+        if hosts_the_app {
+            let database = linux_database(&profile, Some(&crashes), same_folder);
+            assert!(database.is_some(), "{said}");
         }
-        if read_by_the_app {
-            let folder = crashes.parent().unwrap();
-            let app_reads_it = linux_database(&profile, Some(&crashes), same_folder).is_some();
-            let only_the_engine_reads_the_name = first("-data-dir") || first(" ");
-            assert!(app_reads_it || only_the_engine_reads_the_name, "{said}");
-            assert!(app_reads_it || !machine.is_everyday(folder), "{said}");
+        for ardia in [".config/ardia", ".local/share/ardia-gpui"] {
+            let ardia = machine.path(ardia);
+            assert!(
+                !crashes.starts_with(&ardia) && !profile.starts_with(&ardia),
+                "{said}"
+            );
         }
     }
 
     #[test]
-    fn the_launcher_and_the_app_agree_on_the_crash_folder_for_every_way_to_name_one() {
+    fn nitros_launcher_and_the_app_agree_on_the_crash_folder_and_never_open_ardias() {
         let machines = [Machine::new(false), Machine::new(true)];
         let mut cases = Vec::new();
         for machine in &machines {
