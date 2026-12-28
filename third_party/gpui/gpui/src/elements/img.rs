@@ -102,14 +102,14 @@ const RESOURCE_MEMO_SLOTS: usize = 128;
 const RESOURCE_MEMO_PROBES: usize = 4;
 
 struct PathInternTable {
-    slots: [Option<(u64, Weak<Path>)>; PATH_INTERN_SLOTS],
+    slots: Box<[Option<(u64, Weak<Path>)>; PATH_INTERN_SLOTS]>,
     evict: usize,
 }
 
 impl PathInternTable {
     fn new() -> Self {
         Self {
-            slots: std::array::from_fn(|_| None),
+            slots: Box::new(std::array::from_fn(|_| None)),
             evict: 0,
         }
     }
@@ -304,7 +304,7 @@ struct FrameResourceMemo {
     header: ResourceMemoHeader,
     generation: u64,
     evict: usize,
-    slots: [Option<ResourceMemoEntry>; RESOURCE_MEMO_SLOTS],
+    slots: Box<[Option<ResourceMemoEntry>; RESOURCE_MEMO_SLOTS]>,
 }
 
 impl FrameResourceMemo {
@@ -313,7 +313,7 @@ impl FrameResourceMemo {
             header: ResourceMemoHeader::empty(),
             generation: 1,
             evict: 0,
-            slots: std::array::from_fn(|_| None),
+            slots: Box::new(std::array::from_fn(|_| None)),
         }
     }
 
@@ -324,7 +324,7 @@ impl FrameResourceMemo {
         {
             self.generation = self.generation.wrapping_add(1);
             if self.generation == 0 {
-                for slot in &mut self.slots {
+                for slot in self.slots.iter_mut() {
                     *slot = None;
                 }
                 self.generation = 1;
@@ -346,7 +346,7 @@ struct FramePaintTrackMemo {
     header: ResourceMemoHeader,
     generation: u64,
     evict: usize,
-    slots: [Option<PaintTrackEntry>; RESOURCE_MEMO_SLOTS],
+    slots: Box<[Option<PaintTrackEntry>; RESOURCE_MEMO_SLOTS]>,
 }
 
 impl FramePaintTrackMemo {
@@ -355,7 +355,7 @@ impl FramePaintTrackMemo {
             header: ResourceMemoHeader::empty(),
             generation: 1,
             evict: 0,
-            slots: std::array::from_fn(|_| None),
+            slots: Box::new(std::array::from_fn(|_| None)),
         }
     }
 
@@ -366,7 +366,7 @@ impl FramePaintTrackMemo {
         {
             self.generation = self.generation.wrapping_add(1);
             if self.generation == 0 {
-                for slot in &mut self.slots {
+                for slot in self.slots.iter_mut() {
                     *slot = None;
                 }
                 self.generation = 1;
@@ -1756,6 +1756,14 @@ mod tests {
     use smallvec::SmallVec;
 
     const TEST_IMG_ID: &str = "test-img";
+
+    #[test]
+    fn image_tables_stay_out_of_the_block_every_thread_gets() {
+        let inline = size_of::<PathInternTable>()
+            + size_of::<FrameResourceMemo>()
+            + size_of::<FramePaintTrackMemo>();
+        assert!(inline < 512, "{inline} bytes on every thread");
+    }
 
     fn test_image(frame_count: usize) -> Arc<RenderImage> {
         let frame = Frame::new(ImageBuffer::from_pixel(1, 1, Rgba([0, 0, 0, 0])));

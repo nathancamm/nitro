@@ -2,7 +2,7 @@ use std::sync::{Arc, OnceLock};
 
 use ardia_theme::RgbaColor;
 use ardia_theme::winter_icon::{WinterIconPalette, WinterIconThemeKey, WinterMarkLayer};
-use gpui::{Image, ImageFormat};
+use gpui::{Image, ImageFormat, SMOOTH_SVG_SCALE_FACTOR};
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{ColorType, ImageEncoder, RgbaImage};
 use parking_lot::Mutex;
@@ -64,7 +64,7 @@ pub fn trim_caches(aggressive: bool) -> usize {
 }
 
 type SvgCache = Mutex<RingCache<WinterIconThemeKey, Arc<Image>>>;
-type MarkCache = Mutex<RingCache<(WinterIconThemeKey, WinterMarkLayer), Arc<Image>>>;
+type MarkCache = Mutex<RingCache<(WinterIconThemeKey, WinterMarkLayer, u32), Arc<Image>>>;
 type PngCache = Mutex<RingCache<(WinterIconThemeKey, u32), Arc<Vec<u8>>>>;
 
 fn svg_cache() -> &'static SvgCache {
@@ -94,13 +94,18 @@ pub fn themed_app_icon_svg(accent: RgbaColor, dark: bool) -> Arc<Image> {
     image
 }
 
-pub fn themed_mark_layer_svg(accent: RgbaColor, dark: bool, layer: WinterMarkLayer) -> Arc<Image> {
-    let key = (WinterIconThemeKey::from_rgba(accent, dark), layer);
+pub fn themed_mark_layer_svg(
+    accent: RgbaColor,
+    dark: bool,
+    layer: WinterMarkLayer,
+    pixels: u32,
+) -> Arc<Image> {
+    let key = (WinterIconThemeKey::from_rgba(accent, dark), layer, pixels);
     if let Some(cached) = mark_cache().lock().get(&key) {
         return cached;
     }
-    let svg =
-        WinterIconPalette::from_theme(key.0.accent(), key.0.dark).render_mark_layer_svg(layer);
+    let svg = WinterIconPalette::from_theme(key.0.accent(), key.0.dark)
+        .render_mark_layer_svg(layer, pixels as f32 / SMOOTH_SVG_SCALE_FACTOR);
     let image = Arc::new(Image::from_bytes(ImageFormat::Svg, svg.into_bytes()));
     mark_cache().lock().insert(key, Arc::clone(&image));
     image
@@ -348,7 +353,7 @@ mod tests {
             WinterMarkLayer::Back,
             WinterMarkLayer::Front,
         ] {
-            let svg = palette.render_mark_layer_svg(layer);
+            let svg = palette.render_mark_layer_svg(layer, 128.0);
             let rendered = rasterize_svg_rgba(&svg, 128).expect("layer renders");
             let opaque = rendered.pixels().filter(|pixel| pixel[3] > 200).count();
             let soft = rendered

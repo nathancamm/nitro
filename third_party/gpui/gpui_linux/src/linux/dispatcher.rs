@@ -26,12 +26,17 @@ pub(crate) struct LinuxDispatcher {
 }
 
 const MIN_THREADS: usize = 2;
+const MAX_THREADS: usize = 8;
+
+fn worker_count(cores: usize) -> usize {
+    cores.clamp(MIN_THREADS, MAX_THREADS)
+}
 
 impl LinuxDispatcher {
     pub fn new(main_sender: PriorityQueueCalloopSender<RunnableVariant>) -> Self {
         let (background_sender, background_receiver) = PriorityQueueReceiver::new();
         let thread_count =
-            std::thread::available_parallelism().map_or(MIN_THREADS, |i| i.get().max(MIN_THREADS));
+            std::thread::available_parallelism().map_or(MIN_THREADS, |i| worker_count(i.get()));
 
         let mut background_threads = (0..thread_count)
             .map(|i| {
@@ -310,6 +315,11 @@ impl<T> calloop::EventSource for PriorityQueueCalloopReceiver<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn many_cores_share_eight_workers_and_one_core_still_gets_two() {
+        assert_eq!([1, 2, 6, 8, 32].map(worker_count), [2, 2, 6, 8, 8]);
+    }
 
     #[test]
     fn calloop_works() {

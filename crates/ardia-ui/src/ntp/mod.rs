@@ -28,6 +28,7 @@ use crate::window::chrome::Chrome;
 use crate::window::layout::Rect;
 
 pub const MARK_SIZE: f32 = 100.0;
+const RESIZING_MARK_PIXELS: u32 = 512;
 pub const MARK_ABOVE_BAR: f32 = 84.1;
 pub const DIA_OFFSET: f32 = 1.0;
 pub const CENTRE_LIFT: f32 = 158.0;
@@ -76,11 +77,20 @@ impl From<MarkLayer> for WinterMarkLayer {
 }
 
 pub fn mark_layer(color: ProfileColor, layer: MarkLayer) -> Arc<Image> {
-    themed_mark_layer(color.spec().swatch, false, layer)
+    themed_mark_layer(color.spec().swatch, false, layer, RESIZING_MARK_PIXELS)
 }
 
-pub fn themed_mark_layer(accent: RgbaColor, dark: bool, layer: MarkLayer) -> Arc<Image> {
-    crate::winter_icon::themed_mark_layer_svg(accent, dark, layer.into())
+pub fn themed_mark_layer(
+    accent: RgbaColor,
+    dark: bool,
+    layer: MarkLayer,
+    pixels: u32,
+) -> Arc<Image> {
+    crate::winter_icon::themed_mark_layer_svg(accent, dark, layer.into(), pixels)
+}
+
+fn mark_pixels(device: f32) -> u32 {
+    (f32::from(px(MARK_SIZE)) * device).round().max(1.0) as u32
 }
 
 pub fn mark_color(family: ThemeFamily, incognito: bool) -> ProfileColor {
@@ -243,7 +253,7 @@ struct Mark {
 
 #[derive(Default)]
 struct MarkFrames {
-    pending: Option<WinterIconThemeKey>,
+    pending: Option<(WinterIconThemeKey, u32)>,
     shown: Option<[Arc<gpui::RenderImage>; 3]>,
 }
 
@@ -264,14 +274,18 @@ impl RenderOnce for Mark {
             cx,
             |_, _| MarkFrames::default(),
         );
-        let current = WinterIconThemeKey::from_rgba(self.accent, self.dark);
+        let current = (
+            WinterIconThemeKey::from_rgba(self.accent, self.dark),
+            mark_pixels(window.scale_factor()),
+        );
         let pending = frames.read(cx).pending.filter(|key| *key != current);
-        for key in pending.into_iter().chain([current]) {
+        for (key, pixels) in pending.into_iter().chain([current]) {
             let layers = MarkLayer::PAINT_ORDER.map(|layer| {
-                themed_mark_layer(key.accent(), key.dark, layer).use_render_image(window, cx)
+                themed_mark_layer(key.accent(), key.dark, layer, pixels)
+                    .use_render_image(window, cx)
             });
             let [Some(sun), Some(back), Some(front)] = layers else {
-                frames.update(cx, |state, _| state.pending = Some(key));
+                frames.update(cx, |state, _| state.pending = Some((key, pixels)));
                 break;
             };
             frames.update(cx, |state, _| {
@@ -579,10 +593,53 @@ mod tests {
                 assert!(image.bytes().starts_with(b"<svg "), "{color:?} {layer:?}");
             }
         }
-        let custom_light = themed_mark_layer(RgbaColor::hex(0x4E9F72), false, MarkLayer::Front);
-        let custom_dark = themed_mark_layer(RgbaColor::hex(0x4E9F72), true, MarkLayer::Front);
+        let custom_light =
+            themed_mark_layer(RgbaColor::hex(0x4E9F72), false, MarkLayer::Front, 200);
+        let custom_dark = themed_mark_layer(RgbaColor::hex(0x4E9F72), true, MarkLayer::Front, 200);
         assert_ne!(custom_light.bytes(), custom_dark.bytes());
         assert!(!mark_image().bytes().is_empty());
+    }
+
+    #[gpui::test]
+    fn the_mark_is_rendered_at_the_pixels_it_covers(cx: &mut gpui::TestAppContext) {
+        struct Probe;
+        impl gpui::Render for Probe {
+            fn render(
+                &mut self,
+                _: &mut gpui::Window,
+                _: &mut gpui::Context<Self>,
+            ) -> impl IntoElement {
+                div().size_full().child(Mark {
+                    tab: TabId::new("ntp-mark-pixels"),
+                    fresh: false,
+                    accent: RgbaColor::hex(0x3A6B91),
+                    dark: false,
+                    at: Rect::new(20.0, 20.0, MARK_SIZE, MARK_ABOVE_BAR),
+                })
+            }
+        }
+        let handle = cx.add_window(|_, _| Probe);
+        let mut visual = gpui::VisualTestContext::from_window(handle.into(), cx);
+        for (device, pixels) in [(2.0, 200), (1.0, 100), (1.25, 125)] {
+            visual.simulate_scale_factor_change(device);
+            visual.run_until_parked();
+            visual.update(|window, _| {
+                let sizes: Vec<_> = window
+                    .rendered_scene()
+                    .flatten_groups()
+                    .polychrome_sprites
+                    .iter()
+                    .map(|sprite| (sprite.tile.bounds.size, sprite.bounds.size))
+                    .collect();
+                let side = gpui::DevicePixels(pixels);
+                let shown = gpui::ScaledPixels::from(pixels as f32);
+                assert_eq!(
+                    sizes,
+                    [(gpui::size(side, side), gpui::size(shown, shown)); 3],
+                    "at {device}x"
+                );
+            });
+        }
     }
 
     #[test]

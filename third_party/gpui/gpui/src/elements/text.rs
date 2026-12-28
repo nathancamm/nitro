@@ -3209,7 +3209,7 @@ impl PaintedLineCache {
 }
 
 thread_local! {
-    static PAINTED_LINE_CACHE: RefCell<PaintedLineCache> = RefCell::new(PaintedLineCache::new());
+    static PAINTED_LINE_CACHE: Box<RefCell<PaintedLineCache>> = Box::new(RefCell::new(PaintedLineCache::new()));
 }
 
 #[inline]
@@ -4186,6 +4186,14 @@ impl Element for InteractiveText {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_painted_line_cache_stays_out_of_the_block_every_thread_gets() {
+        fn inline<T>(_: &'static std::thread::LocalKey<T>) -> usize {
+            size_of::<T>()
+        }
+        assert_eq!(inline(&PAINTED_LINE_CACHE), size_of::<usize>());
+    }
 
     #[test]
     fn test_into_element_for() {

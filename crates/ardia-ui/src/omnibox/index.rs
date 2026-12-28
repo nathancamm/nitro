@@ -310,14 +310,6 @@ impl CommandPanel {
     }
 
     pub(crate) fn warm_index(&mut self, state: &BrowserState, window: &WindowId, cx: &gpui::App) {
-        static PREWARM: std::sync::Once = std::sync::Once::new();
-        PREWARM.call_once(|| {
-            cx.background_executor()
-                .spawn_with_priority(gpui::Priority::Low, async {
-                    let _ = super::Bangs::bundled();
-                })
-                .detach();
-        });
         if let Some(indexed) = self.indexed(state, window, false, cx)
             && self.open
         {

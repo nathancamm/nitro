@@ -375,7 +375,7 @@ impl WinterIconPalette {
         )
     }
 
-    pub fn render_mark_layer_svg(&self, layer: WinterMarkLayer) -> String {
+    pub fn render_mark_layer_svg(&self, layer: WinterMarkLayer, side: f32) -> String {
         let (layer_defs, layer_body) = match layer {
             WinterMarkLayer::Sun => (self.sun_defs(), self.sun_elements()),
             WinterMarkLayer::Back => (self.back_defs(), self.back_elements()),
@@ -384,12 +384,13 @@ impl WinterIconPalette {
         let filter_defs = self.filter_defs(false);
         format!(
             concat!(
-                r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewbox}" width="256" height="256" fill="none">"##,
+                r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{viewbox}" width="{side}" height="{side}" fill="none">"##,
                 r##"<defs>{layer_defs}{filter_defs}</defs>"##,
                 r##"{layer_body}"##,
                 r##"</svg>"##,
             ),
             viewbox = MARK_VIEWBOX,
+            side = side,
             layer_defs = layer_defs,
             filter_defs = filter_defs,
             layer_body = layer_body,
@@ -627,9 +628,9 @@ mod tests {
     #[test]
     fn mark_layer_svgs_align_to_ntp_bounds_for_all_three_layers() {
         let palette = WinterIconPalette::from_theme(ProfileColor::Blue.spec().swatch, false);
-        let sun = palette.render_mark_layer_svg(WinterMarkLayer::Sun);
-        let back = palette.render_mark_layer_svg(WinterMarkLayer::Back);
-        let front = palette.render_mark_layer_svg(WinterMarkLayer::Front);
+        let sun = palette.render_mark_layer_svg(WinterMarkLayer::Sun, 256.0);
+        let back = palette.render_mark_layer_svg(WinterMarkLayer::Back, 256.0);
+        let front = palette.render_mark_layer_svg(WinterMarkLayer::Front, 256.0);
 
         for svg in [&sun, &back, &front] {
             assert!(svg.starts_with("<svg "));

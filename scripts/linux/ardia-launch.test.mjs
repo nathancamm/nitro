@@ -11,6 +11,16 @@ const LAUNCHER = fileURLToPath(new URL("./ardia-launch", import.meta.url));
 const AS_ROOT = process.geteuid() === 0;
 const HANDS_OVER = { skip: AS_ROOT && "root never hands over" };
 const HANG_WATCHER_OFF = "--disable-features=EnableHangWatcher,EnableHangWatcherOnGpuProcess";
+const LOADING_ON = `--enable-features=${[
+  "OptimisticDnsForTcp:use_stale_connectors/true",
+  "EnableIntermediateDnsResults",
+  "AdjustIPv6FallbackTime:fallback_time/100ms",
+  "IPv6FallbackBasedOnRTT:IPv6FallbackRTTMultiplier/1.1/IPv6FallbackMin/50ms/IPv6FallbackMax/1500ms",
+  "BackForwardCacheCCNSIgnoreUnchangedCookies",
+  "AsyncBeforeUnload:AsyncBeforeUnloadTimeout/500ms",
+  "InitialDelayForBrokenAlternativeService:InitialDelayForBrokenAlternativeServiceParam/10s",
+  "MaxDelayForBrokenAlternativeService:MaxDelayForBrokenAlternativeServiceParam/30m",
+]}`;
 
 function executable(path, body) {
   mkdirSync(join(path, ".."), { recursive: true });
@@ -49,7 +59,7 @@ function launch(t, args, { command = "data", env = {}, folder = null, installed 
   if (variables.ARDIA_CLI_HOME) variables.ARDIA_CLI_HOME = join(root, variables.ARDIA_CLI_HOME);
   const result = spawnSync(join(runtime, "ardia-launch"), args.map((arg) => arg.replaceAll("ROOT", root)), { cwd: root, env: variables, encoding: "utf8" });
   assert.equal(result.status, status, result.stderr);
-  return result.stdout.trimEnd().replaceAll(root, "ROOT").split("\n").filter((line) => showFeatures || !line.endsWith(` ${HANG_WATCHER_OFF}`));
+  return result.stdout.trimEnd().replaceAll(root, "ROOT").split("\n").filter((line) => showFeatures || ![HANG_WATCHER_OFF, LOADING_ON].some((ours) => line.endsWith(` ${ours}`)));
 }
 
 function earlierProfile(config = "home/.config") {
@@ -397,20 +407,20 @@ test("the packaged browser inherits both desktop activation variables for extern
   }
 });
 
-test("the GPUI browser starts without Chromium's hang watcher and keeps every feature list the user passes", (t) => {
+test("the GPUI browser starts with Chrome's loading features, without the hang watcher, and with the user's own feature lists last", (t) => {
   const app = { appLibrary: true, showFeatures: true };
   const lists = ["--disable-features=Mine", "--enable-features=Yours,EnableHangWatcherExtra"];
-  assert.deepEqual(launch(t, [...lists, "https://example.com"], app), ["--ozone-platform=x11", HANG_WATCHER_OFF, ...lists, "https://example.com"].map((arg) => `browser ${arg}`));
-  assert.deepEqual(launch(t, ["--no-sandbox"], app).slice(2), [`browser ${HANG_WATCHER_OFF}`, "browser --no-sandbox"]);
-  assert.deepEqual(launch(t, [], { ...app, flatpak: true, env: { FLATPAK_ID: "dev.ardia.Ardia" } }), ["cobalt --ozone-platform=x11", `cobalt ${HANG_WATCHER_OFF}`]);
-  assert.deepEqual(launch(t, ["--", "--enable-features=EnableHangWatcher"], app), ["browser --ozone-platform=x11", `browser ${HANG_WATCHER_OFF}`, "browser --", "browser --enable-features=EnableHangWatcher"]);
+  assert.deepEqual(launch(t, [...lists, "https://example.com"], app), ["--ozone-platform=x11", LOADING_ON, HANG_WATCHER_OFF, ...lists, "https://example.com"].map((arg) => `browser ${arg}`));
+  assert.deepEqual(launch(t, ["--no-sandbox"], app).slice(2), [`browser ${LOADING_ON}`, `browser ${HANG_WATCHER_OFF}`, "browser --no-sandbox"]);
+  assert.deepEqual(launch(t, [], { ...app, flatpak: true, env: { FLATPAK_ID: "dev.ardia.Ardia" } }), ["cobalt --ozone-platform=x11", `cobalt ${LOADING_ON}`, `cobalt ${HANG_WATCHER_OFF}`]);
+  assert.deepEqual(launch(t, ["--", "--enable-features=EnableHangWatcher"], app), ["browser --ozone-platform=x11", `browser ${LOADING_ON}`, `browser ${HANG_WATCHER_OFF}`, "browser --", "browser --enable-features=EnableHangWatcher"]);
   assert.deepEqual(launch(t, ["https://example.com"], { showFeatures: true }), ["browser https://example.com"]);
 });
 
 test("a hang watcher the user turns on stays on, because Chromium lets a disabled feature win over an enabled one", (t) => {
   for (const list of ["EnableHangWatcher", "Other,EnableHangWatcher", "Other, *EnableHangWatcher<Trial", "EnableHangWatcher:period/5s", "EnableHangWatcherOnGpuProcess"]) {
     for (const name of ["--enable-features", "-enable-features"]) {
-      assert.deepEqual(launch(t, [`${name}=${list}`], { appLibrary: true, showFeatures: true }), ["browser --ozone-platform=x11", `browser ${name}=${list}`], list);
+      assert.deepEqual(launch(t, [`${name}=${list}`], { appLibrary: true, showFeatures: true }), ["browser --ozone-platform=x11", `browser ${LOADING_ON}`, `browser ${name}=${list}`], list);
     }
   }
 });

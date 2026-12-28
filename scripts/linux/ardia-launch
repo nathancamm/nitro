@@ -328,6 +328,12 @@ wayland_session() {
 if [[ -f "$here/libardia_app.so" ]]; then
   hang_watcher='[,*[:space:]]EnableHangWatcher(OnGpuProcess)?[,.:<[:space:]]'
   [[ "$(features_asked_for "$@")" =~ $hang_watcher ]] || set -- --disable-features=EnableHangWatcher,EnableHangWatcherOnGpuProcess "$@"
+  loading_features=OptimisticDnsForTcp:use_stale_connectors/true,EnableIntermediateDnsResults,AdjustIPv6FallbackTime:fallback_time/100ms
+  loading_features+=,IPv6FallbackBasedOnRTT:IPv6FallbackRTTMultiplier/1.1/IPv6FallbackMin/50ms/IPv6FallbackMax/1500ms
+  loading_features+=,BackForwardCacheCCNSIgnoreUnchangedCookies,AsyncBeforeUnload:AsyncBeforeUnloadTimeout/500ms
+  loading_features+=,InitialDelayForBrokenAlternativeService:InitialDelayForBrokenAlternativeServiceParam/10s
+  loading_features+=,MaxDelayForBrokenAlternativeService:MaxDelayForBrokenAlternativeServiceParam/30m
+  set -- "--enable-features=$loading_features" "$@"
   platform_chosen=""
   for argument in "$@"; do
     [[ "$argument" == -- ]] && break
