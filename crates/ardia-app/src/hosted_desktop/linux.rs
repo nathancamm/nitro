@@ -141,8 +141,11 @@ mod tests {
     fn check(machine: &Machine, data_dir: Option<&str>, switches: [&[&str]; 3]) {
         let data_dir = data_dir.map(|dir| machine.named(dir));
         let args: Vec<String> = switches.concat().iter().map(|a| machine.named(a)).collect();
-        let refused = switches.concat().iter().any(|switch| {
-            let unfinished = *switch == "--data-dir" || switch.ends_with('=');
+        let given = switches.concat();
+        let refused = given.iter().enumerate().any(|(at, switch)| {
+            let names_no_folder = |next: &&str| next.starts_with('-') || next.contains("://");
+            let unfinished = switch.ends_with('=')
+                || *switch == "--data-dir" && given.get(at + 1).is_none_or(names_no_folder);
             unfinished || switch.contains("/ardia") || switch.ends_with("=webui")
         });
         let started = machine.launch(&args, data_dir.as_deref());
