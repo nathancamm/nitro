@@ -55,7 +55,7 @@ fn a_viewless_little_ardia_hands_its_page_the_keyboard_when_it_opens(cx: &mut Te
     assert_eq!(
         host.page_focus_asks(),
         vec![tab],
-        "an engine that serves no page views never attaches one, so Little Ardia asks it for page focus once"
+        "an engine that serves no page views never attaches one, so Little Nitrous asks it for page focus once"
     );
 }
 

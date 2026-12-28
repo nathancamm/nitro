@@ -50,7 +50,7 @@ pub const PROFILES_TITLE: &str = "Choose profiles to import";
 pub const INCOMPLETE_TITLE: &str = "Import incomplete";
 pub const INCOMPLETE_SUBTITLE: &str = "Some of your data didn't come over.";
 pub const PROFILES_NOTE: &str =
-    "The first goes into your selected Ardia profile; each other one becomes a new profile.";
+    "The first goes into your selected Nitrous profile; each other one becomes a new profile.";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Stage {
@@ -393,7 +393,7 @@ impl ImportWindowView {
                 },
             ),
             SAFARI => Some(if problem.contains("Full Disk Access") {
-                "Ardia still doesn't have Full Disk Access. Grant it above, or use the export file below.".to_owned()
+                "Nitrous still doesn't have Full Disk Access. Grant it above, or use the export file below.".to_owned()
             } else {
                 "Couldn't read Safari's data. Try the export file below.".to_owned()
             }),
@@ -1027,8 +1027,8 @@ fn choose_body(view: &ImportWindowView) -> gpui::AnyElement {
 
 const DIA_NOT_SHARED: &str =
     "Custom tab names, colors, spaces and folders stay in Dia: its AppleScript doesn't share them.";
-const DIA_ASKED: &str = "Ardia asks Dia for its open and pinned tabs, opening it in the background if it isn't running.";
-const DIA_READ: &str = "Ardia reads Dia's sidebar from its own files, without opening Dia: spaces, folders, groups, split views and renamed tabs come over as they are.";
+const DIA_ASKED: &str = "Nitrous asks Dia for its open and pinned tabs, opening it in the background if it isn't running.";
+const DIA_READ: &str = "Nitrous reads Dia's sidebar from its own files, without opening Dia: spaces, folders, groups, split views and renamed tabs come over as they are.";
 
 pub fn dia_tabs_note(browser: &ImportBrowser) -> Option<String> {
     let files = browser.profiles.iter().filter(|p| p.dia_sidebar).count();
@@ -1041,7 +1041,7 @@ pub fn dia_tabs_note(browser: &ImportBrowser) -> Option<String> {
         DIA_READ.to_owned()
     } else {
         format!(
-            "{DIA_READ} For a profile last opened in an older Dia, Ardia asks Dia for its open and pinned tabs instead."
+            "{DIA_READ} For a profile last opened in an older Dia, Nitrous asks Dia for its open and pinned tabs instead."
         )
     })
 }
@@ -2054,7 +2054,7 @@ mod tests {
         }
         assert_eq!(
             engine_line(&progress).as_deref(),
-            Some("Arc searches with DuckDuckGo. Ardia kept the search engine you chose.")
+            Some("Arc searches with DuckDuckGo. Nitrous kept the search engine you chose.")
         );
         assert_eq!(kind_look("autofill").0, "Addresses and cards");
     }
@@ -2187,12 +2187,12 @@ mod tests {
             profiles: vec![profile(false)],
             ..Default::default()
         };
-        assert!(dia_tabs_note(&dia).unwrap().starts_with("Ardia asks Dia"));
+        assert!(dia_tabs_note(&dia).unwrap().starts_with("Nitrous asks Dia"));
         dia.profiles = vec![profile(true)];
         assert!(
             dia_tabs_note(&dia)
                 .unwrap()
-                .starts_with("Ardia reads Dia's sidebar")
+                .starts_with("Nitrous reads Dia's sidebar")
         );
         dia.profiles.push(profile(false));
         assert!(dia_tabs_note(&dia).unwrap().ends_with("instead."));

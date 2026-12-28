@@ -173,14 +173,14 @@ fn little_search_draws_the_same_result_height_as_the_command_bar(cx: &mut TestAp
     let main = browser.drawn(cx, "suggestion-0");
     let handle = cx
         .update(|cx| crate::little_search::open(browser.host.clone(), true, cx))
-        .expect("Little Ardia search opens");
+        .expect("Little Nitrous search opens");
     cx.run_until_parked();
     let mut search = gpui::VisualTestContext::from_window(handle, cx);
     search.simulate_input("zzzz-no-such-qqqxv");
     search.run_until_parked();
     let row = search
         .debug_bounds("little-search-row-0")
-        .expect("Little Ardia renders a suggestion");
+        .expect("Little Nitrous renders a suggestion");
     assert_eq!(row.size.height, main.size.height);
     let query = search.debug_bounds("little-search-input").unwrap();
     let title = search.debug_bounds("little-search-title-0").unwrap();

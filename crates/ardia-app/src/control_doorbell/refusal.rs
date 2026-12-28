@@ -14,7 +14,7 @@ fn wait_of(seconds_left: u32) -> String {
 fn tool_paused(tool: &str, seconds_left: u32) -> String {
     let wait = wait_of(seconds_left);
     format!(
-        "You chose Don't Allow for another program run by {tool}. Ardia can ask again in {wait}."
+        "You chose Don't Allow for another program run by {tool}. Nitrous can ask again in {wait}."
     )
 }
 
@@ -22,16 +22,18 @@ fn unanswered(why: Unanswered, seconds_left: u32) -> String {
     let wait = wait_of(seconds_left);
     match why {
         Unanswered::Timeout => format!(
-            "Ardia asked whether this program may control it, and nobody answered in time. Try again in {wait}, and Ardia will ask again."
+            "Nitrous asked whether this program may control it, and nobody answered in time. Try again in {wait}, and Nitrous will ask again."
         ),
         Unanswered::Replaced => format!(
-            "Ardia's question about this program closed before anyone answered. Try again in {wait}, and Ardia will ask again."
+            "Nitrous's question about this program closed before anyone answered. Try again in {wait}, and Nitrous will ask again."
         ),
         Unanswered::Busy => format!(
-            "Ardia is asking something else right now. Try again in {wait}, and Ardia will ask about this program."
+            "Nitrous is asking something else right now. Try again in {wait}, and Nitrous will ask about this program."
         ),
         Unanswered::WindowClosed => {
-            format!("Ardia's window closed before anyone answered. Ardia can ask again in {wait}.")
+            format!(
+                "Nitrous's window closed before anyone answered. Nitrous can ask again in {wait}."
+            )
         }
     }
 }
@@ -42,22 +44,22 @@ pub fn refusal(outcome: Outcome) -> String {
         Outcome::Unanswered { why, seconds_left } => return unanswered(why, seconds_left),
         Outcome::ToolPaused { seconds_left } => return tool_paused("the same tool", seconds_left),
         Outcome::Busy => {
-            "Ardia is asking something else right now. Try again, and Ardia will ask about this program."
+            "Nitrous is asking something else right now. Try again, and Nitrous will ask about this program."
         }
         Outcome::Replaced => {
-            "Ardia's question about this program closed before anyone answered. Try again, and Ardia will ask again."
+            "Nitrous's question about this program closed before anyone answered. Try again, and Nitrous will ask again."
         }
         Outcome::Deny | Outcome::Quiet => {
-            "You chose Don't Allow when Ardia asked whether this program may control it."
+            "You chose Don't Allow when Nitrous asked whether this program may control it."
         }
         Outcome::Unshown => {
-            "Ardia has to ask before this program may control it, and nobody can see the question (no Ardia window is on screen, or Ardia runs in the background)."
+            "Nitrous has to ask before this program may control it, and nobody can see the question (no Nitrous window is on screen, or Nitrous runs in the background)."
         }
         Outcome::Full => {
-            "Too many programs are connected to Ardia or waiting to be let in. Try again in a minute."
+            "Too many programs are connected to Nitrous or waiting to be let in. Try again in a minute."
         }
         Outcome::Stopped => "Control was turned off before anyone answered.",
-        _ => "Ardia didn't let this program control it.",
+        _ => "Nitrous didn't let this program control it.",
     }
     .to_owned()
 }

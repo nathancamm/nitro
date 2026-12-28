@@ -785,7 +785,7 @@ mod tests {
             })
             .ok()
             .and_then(|outcome| outcome.window)
-            .expect("Little Ardia");
+            .expect("Little Nitrous");
         app.dispatch_action(Action::FocusWindow {
             window: little.clone(),
         })
@@ -1016,7 +1016,7 @@ mod tests {
         assert!(relisted_unchanged(&finished, &finished));
         assert!(
             relisted_unchanged(&moved, &finished),
-            "a file Ardia moved keeps its own path, so its row is unchanged"
+            "a file Nitrous moved keeps its own path, so its row is unchanged"
         );
         assert!(!relisted_unchanged(&saved("failed"), &finished));
         let active = saved("downloading");

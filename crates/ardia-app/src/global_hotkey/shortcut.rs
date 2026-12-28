@@ -15,11 +15,11 @@ impl AppCoordinator {
     pub(crate) fn global_shortcut_pressed(&self, role: HotKeyRole, activation: Option<String>) {
         match role {
             HotKeyRole::Little => {
-                log::info!("the Little Ardia shortcut was pressed in another app");
+                log::info!("the Little Nitrous shortcut was pressed in another app");
                 self.open_little_ardia_from_shortcut(activation);
             }
             HotKeyRole::Search => {
-                log::info!("the Search with Little Ardia shortcut was pressed");
+                log::info!("the Search with Little Nitrous shortcut was pressed");
                 self.toggle_little_search_from_shortcut(activation);
             }
         }

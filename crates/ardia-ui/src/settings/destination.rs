@@ -245,7 +245,7 @@ impl SettingsDestination {
                 ..Self::pane(Pane::General)
             },
             "privacy" => SettingsDestination {
-                reveal: Some("general.shareDiagnostics"),
+                reveal: Some("general.crashDetails"),
                 ..Self::pane(Pane::General)
             },
             "engines" => return Self::preferences_on(Preferences::WebEngine, capabilities),
@@ -436,7 +436,7 @@ mod tests {
             );
             assert!(
                 crate::little_ardia::handles_command(&format!("openSettings:{section}")),
-                "{section} does nothing in Little Ardia"
+                "{section} does nothing in Little Nitrous"
             );
         }
         assert_eq!(

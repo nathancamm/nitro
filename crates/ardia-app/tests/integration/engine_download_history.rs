@@ -743,7 +743,11 @@ fn a_download_that_ends_during_a_refused_clear_keeps_its_row_when_its_record_goe
     gate.hold_services(&["ac_downloads_command"]);
     h.engine.forget_downloads_then_refuse(&["none of them"]);
     assert!(!clear_answers(&h, None, false));
-    assert_eq!(gate.held().len(), 1, "Ardia asked for the ended one itself");
+    assert_eq!(
+        gate.held().len(),
+        1,
+        "Nitrous asked for the ended one itself"
+    );
     h.engine.emit(EngineEvent::Download(DownloadEvent::Removed {
         profile: Some("/mock/Default".into()),
         id: guid(6),

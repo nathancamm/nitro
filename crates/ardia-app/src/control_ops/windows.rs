@@ -29,7 +29,7 @@ const FULL_SCREEN_WAIT: Duration = Duration::from_millis(4000);
 const FULL_SCREEN_LIMIT: Duration = Duration::from_secs(6);
 const POLL: Duration = Duration::from_millis(50);
 const COORDINATE: f64 = 100_000.0;
-const UNSEEN: &str = "Ardia would have to ask first, and nobody can see that question here (its window isn't on screen or already shows a dialog, or Ardia runs in the background)";
+const UNSEEN: &str = "Nitrous would have to ask first, and nobody can see that question here (its window isn't on screen or already shows a dialog, or Nitrous runs in the background)";
 
 static FULL_SCREEN_TURNS: PerScope<HashSet<String>> = PerScope::new();
 static CLOSING: PerScope<HashSet<String>> = PerScope::new();
@@ -280,7 +280,7 @@ fn open_little(
     let id = outcome
         .window
         .filter(|id| eligible_kind(&after, id.as_str()) == Some("little"));
-    expect(id.is_some(), "Little Ardia didn't open.")?;
+    expect(id.is_some(), "Little Nitrous didn't open.")?;
     Ok(window_row(
         &after,
         id.map(|w| w.to_string()).unwrap_or_default().as_str(),
@@ -362,7 +362,10 @@ fn ask_and_close(
     finish: Done,
 ) {
     if c.is_shutting_down() {
-        return finish(Err(ControlError::new("failed", "Ardia is shutting down.")));
+        return finish(Err(ControlError::new(
+            "failed",
+            "Nitrous is shutting down.",
+        )));
     }
     let action = Action::CloseWindow { window: w.clone() };
     let (asking, warning) = match c.begin_warning(&action, agreed, true) {
@@ -410,7 +413,7 @@ fn ask_and_close(
         }
         if !answer.confirmed {
             let why = if taken_away {
-                "Ardia couldn't tell whether the client still waits, so it took the question away"
+                "Nitrous couldn't tell whether the client still waits, so it took the question away"
             } else {
                 "closing it was canceled"
             };
@@ -592,7 +595,7 @@ fn set_full_screen(c: &AppCoordinator, connection: u64, params: Value, done: Don
                 return done(Err(ControlError::new(
                     "failed",
                     format!(
-                        "Timed out: macOS hadn't finished window {w}'s full-screen change after {} s; Ardia takes no other full-screen change for it until that one ends.",
+                        "Timed out: macOS hadn't finished window {w}'s full-screen change after {} s; Nitrous takes no other full-screen change for it until that one ends.",
                         FULL_SCREEN_LIMIT.as_secs()
                     ),
                 )));
@@ -669,7 +672,7 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "windows.close", true, Later(close_window) wait Some(super::table::A_PERSON_ANSWERS), "{ok}",
-        "Close a window as its close button does: Ardia asks first when the user set it to (refused when nobody can see the question), and the last window is kept to reopen (its tabs go to recently closed)",
+        "Close a window as its close button does: Nitrous asks first when the user set it to (refused when nobody can see the question), and the last window is kept to reopen (its tabs go to recently closed)",
         window_schema()
     },
     method! {
@@ -701,7 +704,7 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "littleArdia.open", true, Now(open_little), "window",
-        "Open a Little Ardia window",
+        "Open a Little Nitrous window",
         json!({ "type": "object", "properties": {
             "url": { "type": "string", "description": "Its page; a New Tab when left out" },
             "profile": profile_param()
@@ -709,12 +712,12 @@ pub const METHODS: &[SocketMethod] = &[
     },
     method! {
         "littleArdia.close", true, Later(close_little) wait Some(Duration::from_secs(110)), "{ok}",
-        "Close a Little Ardia window; the reply comes once it's closed",
+        "Close a Little Nitrous window; the reply comes once it's closed",
         window_schema()
     },
     method! {
         "littleArdia.toMain", true, Now(little_to_main), "{tab, window}",
-        "Move a Little Ardia's page into a main window as a tab",
+        "Move a Little Nitrous's page into a main window as a tab",
         window_schema()
     },
     method! {

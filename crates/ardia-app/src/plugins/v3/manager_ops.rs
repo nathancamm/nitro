@@ -217,7 +217,7 @@ impl Manager {
         }
         let serial = self.lifecycle.try_lock_until(deadline);
         if serial.is_none() {
-            log::warn!(target: "ardia_app::plugins::v3", "a plugin was still starting when Ardia closed");
+            log::warn!(target: "ardia_app::plugins::v3", "a plugin was still starting when Nitrous closed");
         }
         let all: Vec<Running> = self
             .plugins
@@ -237,7 +237,7 @@ impl Manager {
         }
         let stopped = stops.ended_by(deadline);
         if !stopped {
-            log::warn!(target: "ardia_app::plugins::v3", "a plugin was still stopping when Ardia closed");
+            log::warn!(target: "ardia_app::plugins::v3", "a plugin was still stopping when Nitrous closed");
             #[cfg(test)]
             self.work.gave_up_waiting.store(true, Ordering::Release);
         }

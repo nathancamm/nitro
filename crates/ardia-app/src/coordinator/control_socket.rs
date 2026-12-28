@@ -59,7 +59,7 @@ impl AppCoordinator {
         path: Option<std::path::PathBuf>,
     ) {
         let disabled = path.is_none().then(|| {
-            let note = "Control socket disabled. Restart Ardia without --no-ipc to enable it.";
+            let note = "Control socket disabled. Restart Nitrous without --no-ipc to enable it.";
             log::info!("{note}");
             note.to_owned()
         });

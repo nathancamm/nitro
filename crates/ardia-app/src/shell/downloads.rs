@@ -40,7 +40,7 @@ impl DownloadsQuestion {
             )
         };
         Self {
-            title: format!("Are you sure you want to {verb} Ardia?"),
+            title: format!("Are you sure you want to {verb} Nitrous?"),
             detail,
             leave: leave.to_owned(),
             keep: "Cancel".to_owned(),

@@ -196,7 +196,7 @@ impl Process {
     fn start(folder: &Path) -> Option<Self> {
         let known = PROGRAM.get()?;
         if identity(known.0.clone()).as_ref() != Some(known) {
-            log::warn!("[blocker] Ardia's program changed, so WebKit rules compile in the app");
+            log::warn!("[blocker] Nitrous's program changed, so WebKit rules compile in the app");
             return None;
         }
         Self::run(&known.0, &[folder.into()], PATIENCE)

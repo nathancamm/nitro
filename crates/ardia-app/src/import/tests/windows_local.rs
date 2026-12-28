@@ -77,7 +77,7 @@ fn windows_passwords_and_cookies_open_with_the_key_windows_protects() {
     const PASSWORD: &str =
         "7631300303030303030303030303031f8f89a5ea602d3fc9302dedd863c58dbc0ea467cc0e852030f9080a";
     const COOKIE: &str = "76313005050505050505050505050593abddfd4df81cc9afeaee7fad20f413544b7f6aac76d438dfe9c3d89d39122caad3b3b36f4d5908e7a6ce6184e2596c0adf9fd965d830cc05";
-    let protected = dpapi::protect(&KEY, None, "Ardia test").unwrap();
+    let protected = dpapi::protect(&KEY, None, "Nitrous test").unwrap();
     let sealed = [b"DPAPI".as_slice(), &protected].concat();
     let encrypted_key = base64::engine::general_purpose::STANDARD.encode(sealed);
     let state = json!({ "os_crypt": { "encrypted_key": encrypted_key } }).to_string();

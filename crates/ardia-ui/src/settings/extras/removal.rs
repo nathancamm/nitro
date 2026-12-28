@@ -151,7 +151,7 @@ fn removal_question(detail: &PluginDetail) -> Confirmation {
         message: if detail.official {
             "Its download and its commands on your PATH are removed. Its data and secrets stay, so installing it again picks up where you left off.".to_owned()
         } else {
-            "It's deleted from Ardia's plugins folder along with the access you gave it. Its data stays."
+            "It's deleted from Nitrous's plugins folder along with the access you gave it. Its data stays."
                 .to_owned()
         },
         confirm: "Remove".to_owned(),

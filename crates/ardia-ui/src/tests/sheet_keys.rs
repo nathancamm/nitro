@@ -444,12 +444,12 @@ fn delete_profile_translates_the_question_around_the_profile_name(cx: &mut TestA
         };
         assert_eq!(
             crate::i18n::tr(&ask(crate::settings::DeletedData::OnlyContainers).message),
-            "此个人资料将从 Ardia 中移除，其容器的数据将被删除。其余浏览数据会保留在这台电脑上。此操作无法撤销。"
+            "此个人资料将从 Nitrous 中移除，其容器的数据将被删除。其余浏览数据会保留在这台电脑上。此操作无法撤销。"
         );
         let question = ask(crate::settings::DeletedData::Nothing);
         assert_eq!(
             crate::i18n::tr(&question.message),
-            "此个人资料将从 Ardia 中移除，但其浏览数据会保留在这台电脑上。此操作无法撤销。"
+            "此个人资料将从 Nitrous 中移除，但其浏览数据会保留在这台电脑上。此操作无法撤销。"
         );
         assert_eq!(question.title, "要删除“Debug {name}”吗？");
         let mut answer = handle.with_view(cx, |_, window, cx| {
@@ -474,7 +474,7 @@ fn linux_prompts_keep_the_callers_indices_and_actions_above_long_text(cx: &mut T
     let mut answer = visual.update(|window, cx| {
         window.prompt(
             PromptLevel::Warning,
-            "Allow this app to control Ardia?",
+            "Allow this app to control Nitrous?",
             Some(&"A long description of the application.\n".repeat(80)),
             &[
                 PromptButton::new("Allow Once"),
@@ -534,7 +534,7 @@ fn a_click_beside_a_linux_prompt_leaves_it_open_and_its_keys_working(cx: &mut Te
         let mut answer = visual.update(|window, cx| {
             window.prompt(
                 PromptLevel::Warning,
-                "A program wants to control Ardia",
+                "A program wants to control Nitrous",
                 None,
                 &[
                     PromptButton::new("Allow Once"),

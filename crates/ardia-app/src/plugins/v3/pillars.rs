@@ -32,7 +32,7 @@ pub const DISCONNECTED: &str = "disconnected";
 pub const CHANGED: &str = "changed";
 pub const OVERRIDES: &str = "overrides";
 pub const CHANGED_SINCE_ITS_CHECK: &str =
-    "its files changed after Ardia checked them, so they weren't copied";
+    "its files changed after Nitrous checked them, so they weren't copied";
 pub const PROFILE_RETRY: Duration = Duration::from_secs(2);
 pub const PROFILE_RETRIES: u32 = 30;
 

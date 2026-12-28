@@ -22,11 +22,11 @@ use interrupted::{parked_path, step};
 
 pub const RECEIPTS_FILE: &str = "official.json";
 pub const MAX_RECEIPTS_BYTES: u64 = 64 * 1024;
-pub const NOT_IN_CATALOG: &str = "Ardia's catalog has no official plugin by that name";
-pub const NOT_FOR_PLATFORM: &str = "Ardia's catalog has no download of it for this computer";
-pub const FOLDER_TAKEN: &str = "a plugin folder by that name is already there and isn't Ardia's official copy, so it was left alone";
-pub const TAMPERED_OFFICIAL: &str = "its official copy changed after Ardia installed it, so it won't run; reinstall it from Settings › Plugins";
-pub const NOT_OURS: &str = "isn't an official plugin Ardia installed";
+pub const NOT_IN_CATALOG: &str = "Nitrous's catalog has no official plugin by that name";
+pub const NOT_FOR_PLATFORM: &str = "Nitrous's catalog has no download of it for this computer";
+pub const FOLDER_TAKEN: &str = "a plugin folder by that name is already there and isn't Nitrous's official copy, so it was left alone";
+pub const TAMPERED_OFFICIAL: &str = "its official copy changed after Nitrous installed it, so it won't run; reinstall it from Settings › Plugins";
+pub const NOT_OURS: &str = "isn't an official plugin Nitrous installed";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -64,10 +64,10 @@ fn load_receipts(data_dir: &Path) -> Result<BTreeMap<String, Receipt>, String> {
     ) {
         Ok(text) => text,
         Err(crate::plugins::folders::ReadProblem::Missing) => return Ok(BTreeMap::new()),
-        Err(_) => return Err("Ardia couldn't read its official plugin receipts".to_owned()),
+        Err(_) => return Err("Nitrous couldn't read its official plugin receipts".to_owned()),
     };
     let stored: Stored = serde_json::from_str(&text)
-        .map_err(|error| format!("Ardia's official plugin receipts are unreadable ({error})"))?;
+        .map_err(|error| format!("Nitrous's official plugin receipts are unreadable ({error})"))?;
     Ok(stored
         .plugins
         .into_iter()
@@ -90,7 +90,7 @@ fn write_receipts(data_dir: &Path, plugins: BTreeMap<String, Receipt>) -> Result
         .and_then(|bytes| {
             ardia_fs::durable::replace(&path, &bytes, ardia_fs::durable::Options::PLAIN)
         })
-        .map_err(|error| format!("Ardia couldn't record its official plugin copy ({error})"))
+        .map_err(|error| format!("Nitrous couldn't record its official plugin copy ({error})"))
 }
 
 pub fn forget_receipt(data_dir: &Path, name: &str) -> Result<bool, String> {
@@ -263,7 +263,7 @@ fn install_with_scratch(
     if held.sha != entry.sha256 {
         ardia_telemetry::counts::count("plugin_v3_official_refused");
         return Err(format!(
-            "the download doesn't match the copy Ardia's catalog pins (SHA-256 {}…, not {}…)",
+            "the download doesn't match the copy Nitrous's catalog pins (SHA-256 {}…, not {}…)",
             &held.sha[..12],
             &entry.sha256[..12.min(entry.sha256.len())]
         ));

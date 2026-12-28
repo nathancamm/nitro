@@ -2,8 +2,8 @@ use ardia_state::platform::{Platform, PlatformProfile};
 
 const DELETE_PROFILE_WARNING: &str =
     "All data associated with this Profile will be removed. This action cannot be undone.";
-const DATA_STAYS_WARNING: &str = "This Profile will be removed from Ardia, but its browsing data stays on this computer. This action cannot be undone.";
-const ONLY_CONTAINERS_WARNING: &str = "This Profile will be removed from Ardia, and the data of its containers will be deleted. The rest of its browsing data stays on this computer. This action cannot be undone.";
+const DATA_STAYS_WARNING: &str = "This Profile will be removed from Nitrous, but its browsing data stays on this computer. This action cannot be undone.";
+const ONLY_CONTAINERS_WARNING: &str = "This Profile will be removed from Nitrous, and the data of its containers will be deleted. The rest of its browsing data stays on this computer. This action cannot be undone.";
 const DELETE_PROFILE: &str = "Delete Profile";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

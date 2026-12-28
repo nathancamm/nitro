@@ -37,7 +37,7 @@ impl LittleArdiaWindowView {
         {
             self.find(crate::msg::FindMsg::Close, window, cx);
         } else if self.prompts_drawn {
-            log::debug!("Escape keeps Little Ardia open while a page prompt waits for an answer");
+            log::debug!("Escape keeps Little Nitrous open while a page prompt waits for an answer");
         } else if self.state.fullscreen_tab(self.window_id.as_str()).is_none()
             && !window.is_fullscreen()
             && !self

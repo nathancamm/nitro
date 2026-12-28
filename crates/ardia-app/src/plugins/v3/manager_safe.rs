@@ -74,7 +74,7 @@ impl Manager {
 
     pub(super) fn clear_launches_by(&self, deadline: Instant) -> bool {
         let Some(_serial) = self.launch.file.try_lock_until(deadline) else {
-            log::warn!(target: "ardia_app::plugins::v3", "the crash guard was still saving when Ardia closed");
+            log::warn!(target: "ardia_app::plugins::v3", "the crash guard was still saving when Nitrous closed");
             return false;
         };
         crash_guard::mark_healthy(

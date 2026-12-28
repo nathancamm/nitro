@@ -201,7 +201,7 @@ impl AppCoordinator {
                 Some(profile) => Ok(profile),
                 None if me.upgrade().is_none_or(|app| app.is_shutting_down()) => {
                     log::info!(
-                        "Ardia is quitting: cleared closed tabs stay in an unopened profile"
+                        "Nitrous is quitting: cleared closed tabs stay in an unopened profile"
                     );
                     return;
                 }

@@ -1264,7 +1264,7 @@ fn linux_windows_draw_their_own_frame_unless_the_window_buttons_are_hidden(
     let windows = [
         ("browser", browser.handle.into()),
         ("Settings", settings),
-        ("Little Ardia", little),
+        ("Little Nitrous", little),
     ];
     for (style, wanted) in [
         ("native", own),
@@ -1680,7 +1680,7 @@ fn linux_traffic_light_marks_center_in_settings_and_little_ardia(cx: &mut TestAp
         .expect("little ardia opens");
     cx.run_until_parked();
     assert_centered_light_marks(settings, cx, lights::SETTINGS_CENTER, "Settings");
-    assert_centered_light_marks(little, cx, lights::LITTLE_ARDIA_CENTER, "Little Ardia");
+    assert_centered_light_marks(little, cx, lights::LITTLE_ARDIA_CENTER, "Little Nitrous");
 }
 
 #[gpui::test]

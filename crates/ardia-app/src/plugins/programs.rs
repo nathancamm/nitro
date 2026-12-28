@@ -114,7 +114,7 @@ pub fn places_for(
         }
         (data.join("Programs"), bin)
     } else {
-        os::program_dirs(&data, home.ok_or("Ardia couldn't find your home folder")?)
+        os::program_dirs(&data, home.ok_or("Nitrous couldn't find your home folder")?)
     };
     let mut places = Places::new(store, bin);
     places.confined = Some(data);
@@ -474,7 +474,7 @@ impl Bin {
         }
         if !moved_without_replacing(&claimed, &entry) {
             log::warn!(
-                "a launcher that changed while Ardia removed it was kept as {}",
+                "a launcher that changed while Nitrous removed it was kept as {}",
                 claimed.display()
             );
         }
@@ -751,7 +751,7 @@ fn copy_tree(
             return Err(format!("a name in {here} has control characters"));
         }
         if relative.is_empty() && RESERVED.contains(&name.to_lowercase().as_str()) {
-            return Err(format!("{label} is reserved for Ardia"));
+            return Err(format!("{label} is reserved for Nitrous"));
         }
         let from = source.join(&name);
         let meta =
@@ -797,7 +797,7 @@ fn copy_tree(
             match pinned {
                 Some(pinned) => {
                     let untrusted =
-                        || format!("{label} doesn't match the download this Ardia trusts");
+                        || format!("{label} doesn't match the download this Nitrous trusts");
                     let expected = pinned.file(&label).ok_or_else(untrusted)?;
                     if opened
                         .executable
@@ -937,7 +937,7 @@ fn official_pinned(
     let Some(sha) = super::official::sha_of_folder_id(folder_id) else {
         return Ok(None);
     };
-    let untrusted = || "its copy doesn't match the download this Ardia trusts".to_owned();
+    let untrusted = || "its copy doesn't match the download this Nitrous trusts".to_owned();
     let plugin = folder.parent().ok_or_else(untrusted)?;
     let name = plugin
         .file_name()

@@ -246,7 +246,7 @@ fn taken_when_busy(problem: io::Error) -> io::Error {
     if problem.raw_os_error() == Some(ERROR_PIPE_BUSY as i32) {
         return io::Error::new(
             io::ErrorKind::AddrInUse,
-            "another Ardia is serving this control pipe",
+            "another Nitrous is serving this control pipe",
         );
     }
     problem
@@ -344,7 +344,7 @@ impl ControlServer {
         let instances = create_pool(data, &name, &descriptor).map_err(|problem| {
             io::Error::new(
                 problem.kind(),
-                format!("Ardia can't reserve the control pipe instances ({problem})"),
+                format!("Nitrous can't reserve the control pipe instances ({problem})"),
             )
         })?;
         crate::control_events::record_launch(&coordinator.store().snapshot());
@@ -1012,9 +1012,9 @@ pub(crate) mod tests {
         let left = leave(server);
         let early = left.recv_timeout(Duration::from_millis(300));
         five_events(&mut BufReader::new(client));
-        assert!(early.is_err(), "Ardia left before its events were read");
+        assert!(early.is_err(), "Nitrous left before its events were read");
         left.recv_timeout(PATIENT)
-            .expect("Ardia leaves once they are read");
+            .expect("Nitrous leaves once they are read");
     }
 
     #[test]
@@ -1059,7 +1059,7 @@ pub(crate) mod tests {
         let sid = identity::sid_string(&identity::current_user().unwrap()).unwrap();
         assert!(
             create_instance(&primary, true, &owner_only(&sid).unwrap()).is_ok(),
-            "the next Ardia can take the name while the paused program lives"
+            "the next Nitrous can take the name while the paused program lives"
         );
         drop(paused);
     }

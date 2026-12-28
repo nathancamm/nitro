@@ -275,7 +275,7 @@ mod tests {
         use std::os::windows::io::{AsHandle, AsRawHandle};
         let system_root = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
         let folder = tempfile::tempdir().unwrap();
-        let bracketed = folder.path().join("Ardia [x64]");
+        let bracketed = folder.path().join("Nitrous [x64]");
         std::fs::create_dir(&bracketed).unwrap();
         let program = bracketed.join("ardia.exe");
         std::fs::copy(system_root.join("System32").join("where.exe"), &program).unwrap();

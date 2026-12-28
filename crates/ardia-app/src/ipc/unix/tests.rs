@@ -240,7 +240,7 @@ fn control_socket_recovers_on_demand_after_lock_clears_and_recreates_after_wake(
         .program_control_note()
         .expect("explain the unavailable socket");
     assert!(
-        note.contains("Another Ardia is serving this data folder"),
+        note.contains("Another Nitrous is serving this data folder"),
         "{note}"
     );
     drop(held);
@@ -691,7 +691,7 @@ fn thirty_two_programs_stay_connected_and_the_next_one_is_told_the_socket_is_ful
     assert_eq!(
         greeting_within(&extra, Duration::from_secs(10)),
         Greeting::Line(full.clone()),
-        "the 33rd program is told Ardia has too many programs connected"
+        "the 33rd program is told Nitrous has too many programs connected"
     );
     for (index, program) in programs.iter().enumerate() {
         assert_eq!(

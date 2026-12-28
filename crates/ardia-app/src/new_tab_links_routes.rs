@@ -451,7 +451,7 @@ fn a_rewritten_link_that_opens_little_ardia_loads_the_rewrite_there() {
     };
     assert!(
         f.until_answering(rewrite_links_only, shown),
-        "Little Ardia shows {:?} and loads {:?}",
+        "Little Nitrous shows {:?} and loads {:?}",
         f.app.state_tab(link).map(|tab| f.url_of(&tab)),
         f.engine.tab_info(link).map(|info| info.url)
     );
@@ -526,7 +526,7 @@ fn a_link_tab_not_listed_yet_opens_a_tab_and_ardia_stays_in_the_background() {
     assert!(!f.app.bridge.lock().pending_links.contains_key(&link));
     assert!(
         !crate::test_fixtures::link_brings_ardia_forward(&f.app, &f.engine, link),
-        "a link tab that isn't listed yet must not bring Ardia forward"
+        "a link tab that isn't listed yet must not bring Nitrous forward"
     );
     f.engine
         .force_adoption(link, Some(ardia_engine::Adoption::Busy));
@@ -538,7 +538,7 @@ fn a_link_tab_not_listed_yet_opens_a_tab_and_ardia_stays_in_the_background() {
     assert!(f.until_answering(|_| Value::Null, waits));
     assert!(
         !crate::test_fixtures::link_brings_ardia_forward(&f.app, &f.engine, link),
-        "a page waiting to move to Little Ardia must not bring Ardia forward"
+        "a page waiting to move to Little Nitrous must not bring Nitrous forward"
     );
 }
 
@@ -1314,7 +1314,7 @@ fn a_window_the_engine_opens_joins_the_space_in_front_when_spaces_share_data() {
     assert_eq!(
         popup_space(&little),
         work,
-        "with Little Ardia in front, its space wins over the last main window's"
+        "with Little Nitrous in front, its space wins over the last main window's"
     );
 }
 
@@ -1351,7 +1351,7 @@ fn a_page_opened_tab_waiting_for_its_address_survives_little_ardia_opening_in_ar
     );
     f.app
         .dispatch_action(Action::PromoteLittleArdia { window: little })
-        .expect("open in Ardia");
+        .expect("open in Nitrous");
     f.pump();
     let home_window = f
         .app
@@ -1388,7 +1388,7 @@ fn a_page_opened_tab_waiting_for_its_address_survives_little_ardia_opening_in_ar
                 state.tab(tab.as_str()).map(|t| t.window_id.clone()) == home()
             })
         }),
-        "the tab follows its page into Ardia: listed as {:?}, engine says {:?}",
+        "the tab follows its page into Nitrous: listed as {:?}, engine says {:?}",
         f.app.state_tab(link),
         f.engine.tab_info(link).map(|info| info.url)
     );
@@ -1507,7 +1507,7 @@ fn a_chromium_new_tab_page_an_extension_inserts_is_ardias_new_tab_with_no_back_f
         };
         assert!(
             f.until(shows_new_tab),
-            "{chromium_new_tab} inserted by Chromium is listed as Ardia's New Tab"
+            "{chromium_new_tab} inserted by Chromium is listed as Nitrous's New Tab"
         );
         let listed = f.app.state_tab(inserted).expect("listed");
         f.app.show_internal_page(
@@ -1521,7 +1521,7 @@ fn a_chromium_new_tab_page_an_extension_inserts_is_ardias_new_tab_with_no_back_f
         let tab = state.tab(listed.as_str()).expect("the listed tab");
         assert!(
             !tab.live.can_go_back,
-            "{chromium_new_tab}: History over Ardia's New Tab has no Chromium page to go back to"
+            "{chromium_new_tab}: History over Nitrous's New Tab has no Chromium page to go back to"
         );
     }
 }

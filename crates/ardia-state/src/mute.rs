@@ -432,7 +432,7 @@ mod tests {
             walk(engine_mute_model::World::fresh(wanted, true), 6, &mut aloud);
             assert!(
                 !aloud,
-                "a page that keeps Ardia's mute never plays a held tab aloud"
+                "a page that keeps Nitrous's mute never plays a held tab aloud"
             );
             let mut aloud = false;
             walk(

@@ -117,10 +117,10 @@ mod tests {
     #[test]
     fn a_save_picker_answers_its_path_cancel_or_problem() {
         let saved: Result<anyhow::Result<Option<PathBuf>>, &str> =
-            Ok(Ok(Some(PathBuf::from("Ardia Bookmarks.html"))));
+            Ok(Ok(Some(PathBuf::from("Nitrous Bookmarks.html"))));
         assert_eq!(
             block_on(picked_new_path(async { saved })),
-            Ok(Some(PathBuf::from("Ardia Bookmarks.html")))
+            Ok(Some(PathBuf::from("Nitrous Bookmarks.html")))
         );
         assert_eq!(new_path::<&str>(Ok(Ok(None))), Ok(None));
         assert_eq!(

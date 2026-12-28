@@ -99,7 +99,7 @@ fn every_dropped_batch_of_changes_starts_a_sync_cycle_long_before_the_regular_on
     const MUST_SCAN: u32 = 0x1;
     let data = tempfile::tempdir().unwrap();
     let place = tempfile::tempdir().unwrap();
-    let folder = place.path().join("Ardia Sync");
+    let folder = place.path().join("Nitrous Sync");
     let (_store, engine) = test_engine(data.path(), "Flooded");
     engine.turn_on(&folder.to_string_lossy()).unwrap();
     engine.run_cycle_now(false, false);

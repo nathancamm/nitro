@@ -388,7 +388,7 @@ pub fn module(ctx: &Arc<PluginCtx>) -> HostModule {
     let version_ctx = Arc::clone(ctx);
     HostModule::new(MODULE)
         .on_first_load(super::when_loaded(ctx, watch_state))
-        .doc("Full Ardia browser state snapshots, window layouts, durable event catch-up, and commit delta events.")
+        .doc("Full Nitrous browser state snapshots, window layouts, durable event catch-up, and commit delta events.")
         .sync_fn(
             "snapshot",
             Signature::new()

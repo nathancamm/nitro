@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 export const START_LIMIT_MS = 90_000;
 
-export const stillStarting = (error) => error?.code === "failed" && /Ardia didn't answer in time/.test(String(error.message ?? ""));
+export const stillStarting = (error) => error?.code === "failed" && /(?:Ardia|Nitrous) didn't answer in time/.test(String(error.message ?? ""));
 
 export const statusReady = (status) => Boolean(status && status.started === true && typeof status.windows === "number" && status.windows >= 1);
 

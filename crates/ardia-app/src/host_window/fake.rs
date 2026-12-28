@@ -296,7 +296,7 @@ impl HostWindowBridge for FakeHostWindowBridge {
             && let Some(entry) = state.windows.get_mut(&window)
             && entry.accessibility_title.is_none()
         {
-            entry.accessibility_title = Some("Ardia".to_owned());
+            entry.accessibility_title = Some("Nitrous".to_owned());
         }
     }
 

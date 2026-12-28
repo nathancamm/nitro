@@ -1321,7 +1321,7 @@ fn export_bookmarks_reports_where_it_saved(cx: &mut TestAppContext) {
     let (host, handle) = settings(cx);
     host.reply_to_settings(
         "ExportBookmarks",
-        json!({"path": "/Users/me/Documents/Ardia Bookmarks.html"}),
+        json!({"path": "/Users/me/Documents/Nitrous Bookmarks.html"}),
     );
     click(cx, handle.into(), "settings-pane:Profiles");
     assert!(shown(cx, handle.into(), "button:profiles.exportBookmarks"));
@@ -1329,7 +1329,7 @@ fn export_bookmarks_reports_where_it_saved(cx: &mut TestAppContext) {
     let status = handle.read_view(cx, |view, _| view.sub.bookmarks_status.clone());
     assert_eq!(
         status.as_deref(),
-        Some("Saved “Ardia Bookmarks.html” to “Documents”.")
+        Some("Saved “Nitrous Bookmarks.html” to “Documents”.")
     );
 }
 

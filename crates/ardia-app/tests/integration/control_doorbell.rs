@@ -322,7 +322,7 @@ fn after_dont_allow_a_script_waits_and_after_a_second_one_its_tool_does() {
     let told = refusal_text(&rig, &run(3));
     let wait = told
         .strip_prefix(
-            "You chose Don't Allow for another program run by python3. Ardia can ask again in ",
+            "You chose Don't Allow for another program run by python3. Nitrous can ask again in ",
         )
         .and_then(|rest| rest.split_once(" second"))
         .and_then(|(seconds, _)| seconds.parse::<u32>().ok());
@@ -690,7 +690,7 @@ fn an_engine_that_ignores_grant_is_refused_for_a_program() {
     assert_eq!(reply["error"]["code"], "failed");
     assert_eq!(
         reply["error"]["message"],
-        "Ardia couldn't read the DevTools token."
+        "Nitrous couldn't read the DevTools token."
     );
 }
 
@@ -736,7 +736,7 @@ fn an_approved_program_never_falls_back_to_the_servers_token() {
     assert_eq!(reply["error"]["code"], "failed");
     assert_eq!(
         reply["error"]["message"],
-        "Ardia couldn't read the DevTools token."
+        "Nitrous couldn't read the DevTools token."
     );
     assert!(
         !rig.engine.calls()[before..].iter().any(|call| matches!(

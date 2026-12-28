@@ -112,7 +112,7 @@ fn visit_layout(words: &[String], date: &str, device: &str, mut emit: impl FnMut
     emit_block(
         &mut y,
         &mut emit,
-        "Ardia Recovery Kit",
+        "Nitrous Recovery Kit",
         ("F1", 26.0, 0.1),
         full,
         4.0,
@@ -343,7 +343,7 @@ mod tests {
         assert!(has(
             "(Created November 26, 2026 on Ann's \\(Work\\) PC\\\\) Tj"
         ));
-        assert!(has("(1.  Open Ardia > Settings > General > Sync,"));
+        assert!(has("(1.  Open Nitrous > Settings > General > Sync,"));
         assert!(words.iter().all(|w| has(&format!("({w}) Tj"))));
         let tail = String::from_utf8_lossy(&pdf[pdf.len() - 64..]);
         let xref: usize = tail

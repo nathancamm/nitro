@@ -472,7 +472,7 @@ mod tests {
             import.into(),
             serde_json::json!(Frame::new(90.0, 80.0, 640.0, 600.0)),
         );
-        places.insert("from a newer Ardia".into(), 1.into());
+        places.insert("from a newer Nitrous".into(), 1.into());
         std::fs::write(&path, Value::Object(places).to_string()).unwrap();
 
         assert_eq!(origin(SETTINGS, dir.path(), cx), None);
@@ -483,7 +483,7 @@ mod tests {
         assert_eq!(origin(IMPORT, dir.path(), cx), Some([90.0, 80.0]));
         let bytes = std::fs::read(&path).unwrap();
         let kept: Map<String, Value> = serde_json::from_slice(&bytes).unwrap();
-        assert_eq!(kept["from a newer Ardia"], 1);
+        assert_eq!(kept["from a newer Nitrous"], 1);
     }
 
     #[gpui::test]

@@ -79,7 +79,7 @@ mod tests {
             let text = text_of(&name);
             assert_eq!(text.len(), LENGTH);
             assert_eq!(text.lines().next(), Some(name.as_str()));
-            assert_eq!(text.trim(), name, "an earlier Ardia reads it, too");
+            assert_eq!(text.trim(), name, "an earlier Nitrous reads it, too");
         }
     }
 

@@ -324,7 +324,7 @@ impl Tx<'_> {
                 .tab_ids
                 .first()
                 .cloned()
-                .ok_or(ActionError::Invalid("Little Ardia has no page"))?;
+                .ok_or(ActionError::Invalid("Little Nitrous has no page"))?;
             let snapshot = entry.tab.clone();
             let container =
                 self.owned_container(&snapshot.profile_id, snapshot.container_id.clone());

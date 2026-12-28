@@ -58,6 +58,7 @@ fn initial_extras_for_dir(dir: &Path, version: &str) -> NtpExtras {
     let data = DataDir::new(dir);
     let has_session = dir.join(SESSION_DOC).exists();
     let mut extras = ntp_extras::inspect_ntp_extras(&data, version, has_session, now_ms()).extras;
+    extras.telemetry.decided = true;
     let onboarding_missing = data
         .path(ardia_state::persistence::documents::ONBOARDING)
         .is_ok_and(|path| {

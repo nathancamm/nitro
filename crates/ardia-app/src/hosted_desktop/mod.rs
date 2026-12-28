@@ -200,7 +200,7 @@ pub fn prepare_profile(config: &LaunchConfig) -> anyhow::Result<Prepared> {
     );
     if let Some(pid) = crate::adopt::other_app_holding(&config.data_dir) {
         anyhow::bail!(
-            "another Ardia app (process {pid}) is using {}",
+            "another Nitrous app (process {pid}) is using {}",
             config.data_dir.display()
         );
     }
@@ -896,11 +896,11 @@ mod tests {
         }
         assert!(
             app.bridge.lock().windows_installer.is_none(),
-            "the installer is dropped without starting while Ardia stays open"
+            "the installer is dropped without starting while Nitrous stays open"
         );
         assert!(
             !app.is_shutting_down(),
-            "Ardia leaves shutdown so the next quit works"
+            "Nitrous leaves shutdown so the next quit works"
         );
         assert_eq!(install_at_quit(&app, || false, NIGHTLY), None);
     }

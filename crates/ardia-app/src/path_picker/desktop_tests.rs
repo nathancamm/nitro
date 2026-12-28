@@ -35,18 +35,18 @@ fn asked_paths(app: &AppCoordinator) -> Vec<(u64, PathRequest)> {
 #[test]
 fn a_picker_asks_the_shell_and_hands_back_what_was_chosen() {
     let app = app(false);
-    let mut reply = app.choose_path(PathRequest::save("Ardia Bookmarks.html"));
+    let mut reply = app.choose_path(PathRequest::save("Nitrous Bookmarks.html"));
     let asked = asked_paths(&app);
     assert_eq!(asked.len(), 1, "{asked:?}");
     let (id, request) = asked[0].clone();
-    assert_eq!(request, PathRequest::save("Ardia Bookmarks.html"));
+    assert_eq!(request, PathRequest::save("Nitrous Bookmarks.html"));
     assert!(app.pending_path_picker(id));
     assert_eq!(reply.try_recv(), Ok(None));
-    app.answer_path_picker(id, Ok(Some(PathBuf::from("Ardia Bookmarks.html"))));
+    app.answer_path_picker(id, Ok(Some(PathBuf::from("Nitrous Bookmarks.html"))));
     assert!(!app.pending_path_picker(id));
     assert_eq!(
         block_on(reply),
-        Ok(Ok(Some(PathBuf::from("Ardia Bookmarks.html"))))
+        Ok(Ok(Some(PathBuf::from("Nitrous Bookmarks.html"))))
     );
 }
 

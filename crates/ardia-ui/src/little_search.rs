@@ -31,7 +31,7 @@ use crate::window::opening_display::OpeningDisplay;
 pub(crate) mod own_shortcut;
 
 pub const WINDOW_ID: &str = "little-ardia-search";
-pub const WINDOW_TITLE: &str = "Search with Little Ardia";
+pub const WINDOW_TITLE: &str = "Search with Little Nitrous";
 pub const BAR_WIDTH: f32 = 640.0;
 pub const FIELD_HEIGHT: f32 = 52.0;
 pub use suggestion::ROW_HEIGHT;

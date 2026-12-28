@@ -116,7 +116,7 @@ fn forwarded_window_reports_progress_after_a_failed_second_batch() {
             crate::launch_open::LaunchWindow::New,
             Duration::ZERO,
             None,
-            "Ardia",
+            "Nitrous",
         )
         .unwrap_err();
         assert_eq!(server.join().unwrap().len(), 2);
@@ -149,7 +149,7 @@ fn launch_handoff_older_instance_explains_how_to_restart_without_retrying() {
         crate::launch_open::LaunchWindow::Private,
         Duration::ZERO,
         None,
-        "Ardia",
+        "Nitrous",
     )
     .unwrap_err();
     assert_eq!(server.join().unwrap().len(), 1);

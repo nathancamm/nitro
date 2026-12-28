@@ -103,7 +103,7 @@ pub(crate) fn put_back(landed: impl AsRef<std::path::Path>, seen: FileIdentity, 
     }
     if !exclusive_rename_path(&held, landed) {
         log::warn!(
-            "an item Ardia tried to put back stays in the Trash as \"Ardia put back {tag}\", because its old name there was taken"
+            "an item Nitrous tried to put back stays in the Trash as \"Ardia put back {tag}\", because its old name there was taken"
         );
     }
     false

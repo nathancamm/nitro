@@ -1189,7 +1189,7 @@ mod tests {
         assert_eq!(
             favicon_of("ardia://history", None, None, "History"),
             Favicon::Glyph(Icon::History),
-            "Ardia's own pages show what they are instead of a globe"
+            "Nitrous's own pages show what they are instead of a globe"
         );
         assert_eq!(
             favicon_of("ardia://settings/appearance", None, None, "Appearance"),

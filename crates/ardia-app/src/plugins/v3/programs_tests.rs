@@ -162,7 +162,7 @@ fn reserved_names_official_and_claims_are_not_self_asserted() {
     assert!(
         reserved
             .join(";")
-            .contains("kept for Ardia's official cli plugin")
+            .contains("kept for Nitrous's official cli plugin")
     );
     let spoof = parse(&programs_manifest(
         "tool",
@@ -174,7 +174,7 @@ fn reserved_names_official_and_claims_are_not_self_asserted() {
     assert!(
         spoof
             .join(";")
-            .contains("official is only for plugins Ardia's catalog lists")
+            .contains("official is only for plugins Nitrous's catalog lists")
     );
     let always = parse(&programs_manifest(
         "tool",
@@ -191,7 +191,7 @@ fn reserved_names_official_and_claims_are_not_self_asserted() {
     assert!(
         unflagged
             .join(";")
-            .contains("kept for Ardia's official cli plugin")
+            .contains("kept for Nitrous's official cli plugin")
     );
     let cli = parse(&programs_manifest(
         "cli",
@@ -297,7 +297,7 @@ fn linking_again_never_makes_the_caller_wait() {
         let replies = [(), ()].map(|()| {
             pressed
                 .recv_timeout(std::time::Duration::from_secs(10))
-                .expect("the press returns while another Ardia holds the plugin's lock")
+                .expect("the press returns while another Nitrous holds the plugin's lock")
         });
         assert_eq!(
             bench.manager.programs().state("alpha"),

@@ -235,7 +235,7 @@ mod tests {
 
     fn docs() -> ImportedSearchEngine {
         ImportedSearchEngine {
-            name: "Ardia Docs".into(),
+            name: "Nitrous Docs".into(),
             keyword: "docs".into(),
             url: "https://docs.ardia.example/find?q={searchTerms}&enc={inputEncoding}&{google:RLZ}"
                 .into(),
@@ -284,7 +284,7 @@ mod tests {
         assert_eq!(
             match_engine(&docs(), &engines),
             Some(EngineMatch::Custom {
-                name: "Ardia Docs".into(),
+                name: "Nitrous Docs".into(),
                 keyword: "docs".into(),
                 url: "https://docs.ardia.example/find?q=%s&enc=UTF-8".into()
             })
@@ -292,7 +292,7 @@ mod tests {
         let mut again = engines.clone();
         again.push(SearchEngine {
             id: "docs-1".into(),
-            name: "Ardia Docs".into(),
+            name: "Nitrous Docs".into(),
             keyword: "docs".into(),
             url: "https://docs.ardia.example/find?q=%s&enc=UTF-8".into(),
             suggest_url: None,
@@ -323,7 +323,7 @@ mod tests {
             &profile.path().join("Web Data"),
             "CREATE TABLE keywords (short_name TEXT, keyword TEXT, url TEXT, prepopulate_id INTEGER, sync_guid TEXT);
              INSERT INTO keywords VALUES ('Other', 'other', 'https://other.example/?q={searchTerms}', 0, 'other-guid');
-             INSERT INTO keywords VALUES ('Ardia Docs', 'docs', 'https://docs.ardia.example/find?q={searchTerms}&enc={inputEncoding}&{google:RLZ}', 0, 'docs-guid');",
+             INSERT INTO keywords VALUES ('Nitrous Docs', 'docs', 'https://docs.ardia.example/find?q={searchTerms}&enc={inputEncoding}&{google:RLZ}', 0, 'docs-guid');",
         );
         assert_eq!(read(profile.path()), Some(docs()));
     }

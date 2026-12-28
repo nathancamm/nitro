@@ -217,7 +217,7 @@ fn files_arm_upload_answers_only_the_armed_tabs_own_document() {
         panic!("the armed tab's own document is answered");
     };
     assert_eq!(picked.len(), 1);
-    assert_ne!(picked[0], text(&report), "the page gets Ardia's copy");
+    assert_ne!(picked[0], text(&report), "the page gets Nitrous's copy");
     assert!(picked[0].starts_with(&text(&rig.arm_copies(&armed))));
     assert!(picked[0].ends_with("/0/report.pdf"));
     assert_eq!(std::fs::read_to_string(&picked[0]).expect("copy"), "pdf");

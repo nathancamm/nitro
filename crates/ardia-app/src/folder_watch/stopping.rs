@@ -19,7 +19,7 @@ impl FolderWatcher {
             },
         );
         if let Err(problem) = started {
-            log::warn!("[watch] a folder watcher is left running until Ardia ends: {problem}");
+            log::warn!("[watch] a folder watcher is left running until Nitrous ends: {problem}");
             let watcher = handed.lock().take();
             std::mem::forget(watcher);
             return false;

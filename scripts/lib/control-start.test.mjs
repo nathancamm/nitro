@@ -81,7 +81,7 @@ test("the film tool's own socket client waits through a busy start, and stops at
   });
   let id = 0;
   const start = () => waitForStart({ request: (method, params) => client.request(++id, method, params), protocol: 4, wait: async () => {} });
-  const busy = { code: "failed", message: "Ardia didn't answer in time; the request may still run." };
+  const busy = { code: "failed", message: "Nitrous didn't answer in time; the request may still run." };
   answers.push(busy, busy);
   assert.deepEqual(await start(), { hello: HELLO, status: STARTED });
   assert.equal(id, 4);

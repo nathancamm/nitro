@@ -21,7 +21,7 @@ fn engine_made_window(h: &Harness, profile: EngineProfileId) -> (EngineWindowId,
         .iter()
         .find(|id| h.app.engine_window(id) == Some(made))
         .cloned()
-        .expect("Ardia adopts the engine's window");
+        .expect("Nitrous adopts the engine's window");
     (made, window)
 }
 
@@ -42,7 +42,7 @@ fn a_window_opens_at_the_frame_the_engine_was_asked_for() {
             .windows
             .values()
             .find(|w| h.app.engine_window(&w.id) == Some(made))
-            .expect("Ardia adopts the engine's window");
+            .expect("Nitrous adopts the engine's window");
         assert_eq!(
             window.frame,
             asked.map(|_| Frame::new(-100.0, 210.0, 900.0, 700.0))
@@ -129,7 +129,7 @@ fn the_engine_closing_the_last_tab_of_an_ardia_window_still_keeps_the_window() {
     assert!(state.tab(page.as_str()).is_none());
     let window = state
         .window(main.as_str())
-        .expect("Ardia's own window stays");
+        .expect("Nitrous's own window stays");
     assert_eq!(
         window.tab_ids.len(),
         1,
@@ -161,7 +161,7 @@ fn a_blank_page_opened_in_an_engine_made_window_waits_for_its_address() {
             .windows
             .values()
             .find(|w| h.app.engine_window(&w.id) == Some(made))
-            .expect("Ardia adopts the engine's window");
+            .expect("Nitrous adopts the engine's window");
         assert_eq!(window.kind, shown_in);
         let tab = state.active_tab(window.id.as_str()).expect("its tab");
         assert_eq!(h.app.engine_tab(&tab.id), Some(page));

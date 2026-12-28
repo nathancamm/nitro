@@ -191,7 +191,7 @@ impl AppCoordinator {
                 .is_some_and(|listed| listed.window_id != window)
         });
         if little && arriving {
-            return Err("a Little Ardia window holds only its own tab".into());
+            return Err("a Little Nitrous window holds only its own tab".into());
         }
         self.move_tabs_into(&window, &tabs, before)?;
         self.note_extension_request_done(&window, request, None, false, None);

@@ -50,7 +50,7 @@ use small_chrome::{
     SmallButton, TRAFFIC_LIGHT_PITCH, bar_trailing, page_label, small_button,
 };
 
-pub(crate) const WINDOW_TITLE: &str = "Little Ardia";
+pub(crate) const WINDOW_TITLE: &str = "Little Nitrous";
 pub const LITTLE_ARDIA_TOP_RADIUS: f32 = 6.0;
 
 pub struct LittleBarState {
@@ -850,7 +850,7 @@ impl LittleArdiaWindowView {
             return;
         }
         if !handles_command_on(crate::platform::current(cx), id) {
-            log::debug!("{id} does nothing in Little Ardia");
+            log::debug!("{id} does nothing in Little Nitrous");
             return;
         }
         self.history_menu.close_history();
@@ -1079,7 +1079,7 @@ impl LittleArdiaWindowView {
                 }
             }
             crate::site::SiteStep::Window(msg) => {
-                log::debug!("{msg:?} has no surface in Little Ardia");
+                log::debug!("{msg:?} has no surface in Little Nitrous");
             }
         }
         cx.notify();
@@ -1789,7 +1789,7 @@ fn little_bar(
         SmallButton {
             id: "little-open".into(),
             glyph: Icon::Expand,
-            tooltip: crate::content::find_bar::with_shortcut("Open in Ardia", open),
+            tooltip: crate::content::find_bar::with_shortcut("Open in Nitrous", open),
             disabled: false,
             msg: Msg::Command(SharedString::new_static("littleArdia:promote")),
         },

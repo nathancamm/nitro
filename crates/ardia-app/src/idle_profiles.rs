@@ -1918,8 +1918,8 @@ mod tests {
     #[test]
     fn deleting_an_unopened_profile_asks_for_its_own_folder_and_says_what_stays() {
         let _scope = ControlScope::isolated();
-        let later = "Some data of “cold” will be deleted when you restart Ardia";
-        let refused = "Ardia couldn't delete the data of “cold”. It's still on this computer";
+        let later = "Some data of “cold” will be deleted when you restart Nitrous";
+        let refused = "Nitrous couldn't delete the data of “cold”. It's still on this computer";
         for (answer, told) in [
             (Ok(json!({ "deleted": true })), None),
             (Ok(json!({ "deleted": false })), Some(later)),

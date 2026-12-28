@@ -43,7 +43,7 @@ fn open_little(
                 cx,
             )
         })
-        .expect("Little Ardia opens");
+        .expect("Little Nitrous opens");
     cx.update(|cx| {
         crate::window_roles::mark_browser_window(app, handle, window, WindowKind::LittleArdia, cx)
     });
@@ -100,7 +100,7 @@ impl Desk {
                 url: Some("https://login.example/".into()),
                 frame: None,
             })
-            .expect("a Little Ardia window")
+            .expect("a Little Nitrous window")
             .window
             .expect("its id");
         let handle = open_little(&app, &little, cx);
@@ -137,7 +137,7 @@ impl Desk {
                 url: Some("https://next.example/".into()),
                 frame: None,
             })
-            .expect("another Little Ardia window")
+            .expect("another Little Nitrous window")
             .window
             .expect("its id");
         open_little(&self.app, &window, cx)
@@ -178,13 +178,13 @@ fn little_ardia_opens_kept_on_top_and_keep_window_on_top_lets_other_windows_over
     let desk = Desk::open(cx);
     assert!(
         kept_on_top(desk.handle, cx),
-        "Little Ardia opens above the app in front, as it does on the Mac"
+        "Little Nitrous opens above the app in front, as it does on the Mac"
     );
     assert!(ardia_ui::sidebar::strip_drag::window_floating(&desk.little));
     assert_eq!(toggle(&desk, cx), Some(false));
     assert!(
         !kept_on_top(desk.handle, cx),
-        "turning Keep Window on Top off makes Little Ardia a regular window"
+        "turning Keep Window on Top off makes Little Nitrous a regular window"
     );
     assert_eq!(toggle(&desk, cx), Some(true));
     assert!(kept_on_top(desk.handle, cx));
@@ -199,12 +199,12 @@ fn settings_rises_with_a_kept_on_top_little_ardia_and_settles_back_once_it_is_re
     let settings = desk.open_settings(cx);
     assert!(
         kept_on_top(settings, cx),
-        "Settings opened while Little Ardia is kept on top must not open behind it"
+        "Settings opened while Little Nitrous is kept on top must not open behind it"
     );
     assert_eq!(toggle(&desk, cx), Some(false));
     assert!(
         !kept_on_top(settings, cx),
-        "Settings settles back to a regular window with Little Ardia"
+        "Settings settles back to a regular window with Little Nitrous"
     );
     assert_eq!(toggle(&desk, cx), Some(true));
     assert!(kept_on_top(settings, cx));
@@ -223,7 +223,7 @@ fn an_extension_popup_from_little_ardia_opens_as_its_dialog_in_front_of_it(
     let desk = Desk::open(cx);
     assert!(
         !desk.app.opens_as_child_popup(&desk.little),
-        "a Little Ardia the person opened is a regular window of its own"
+        "a Little Nitrous the person opened is a regular window of its own"
     );
     let popup = desk.engine_popup(cx);
     let state = desk.app.store().snapshot();
@@ -242,7 +242,7 @@ fn an_extension_popup_from_little_ardia_opens_as_its_dialog_in_front_of_it(
             desk.app.opens_as_child_popup(&popup)
         ),
         gpui::WindowKind::Floating,
-        "on X11 the popup is a transient dialog of the focused Little Ardia, so the window manager stacks it in front"
+        "on X11 the popup is a transient dialog of the focused Little Nitrous, so the window manager stacks it in front"
     );
     assert_eq!(
         ardia_ui::window::little_ardia_kind_on(
@@ -251,12 +251,12 @@ fn an_extension_popup_from_little_ardia_opens_as_its_dialog_in_front_of_it(
             desk.app.opens_as_child_popup(&desk.little)
         ),
         gpui::WindowKind::Normal,
-        "Little Ardia itself is a regular X11 window that Keep Window on Top pins"
+        "Little Nitrous itself is a regular X11 window that Keep Window on Top pins"
     );
     let popup_handle = open_little(&desk.app, &popup, cx);
     assert!(
         kept_on_top(popup_handle, cx),
-        "the popup joins Little Ardia's kept-on-top layer instead of opening under it"
+        "the popup joins Little Nitrous's kept-on-top layer instead of opening under it"
     );
 }
 
@@ -275,18 +275,18 @@ fn with_the_setting_off_only_an_extension_popup_joins_a_pinned_little_ardia(
         .expect("the setting turns off");
     assert!(
         kept_on_top(desk.handle, cx),
-        "a Little Ardia that is already open keeps its level"
+        "a Little Nitrous that is already open keeps its level"
     );
     let popup = desk.engine_popup(cx);
     let popup = open_little(&desk.app, &popup, cx);
     assert!(
         kept_on_top(popup, cx),
-        "an extension's popup never opens behind the pinned Little Ardia it came from"
+        "an extension's popup never opens behind the pinned Little Nitrous it came from"
     );
     let next = desk.open_another(cx);
     assert!(
         !kept_on_top(next, cx),
-        "a new Little Ardia opens as a normal window even while another is pinned"
+        "a new Little Nitrous opens as a normal window even while another is pinned"
     );
     cx.update(|cx| popup.update(cx, |_, window, _| window.remove_window()))
         .expect("the popup closes");

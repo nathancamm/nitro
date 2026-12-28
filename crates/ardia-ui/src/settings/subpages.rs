@@ -3052,8 +3052,8 @@ fn next_site_sheet() -> u64 {
     SITE_SHEETS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1
 }
 
-pub const GRANT_FAILED: &str = "Ardia couldn't give the extension access to that site.";
-pub const REVOKE_FAILED: &str = "Ardia couldn't take that site away from the extension.";
+pub const GRANT_FAILED: &str = "Nitrous couldn't give the extension access to that site.";
+pub const REVOKE_FAILED: &str = "Nitrous couldn't take that site away from the extension.";
 
 pub fn site_change_reason(problem: &str, fallback: &str) -> String {
     let trimmed = problem.trim();

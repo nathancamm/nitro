@@ -25,6 +25,19 @@ impl PluginPrograms {
             && matches!(&self.status, ProgramsStatus::Linked { linked, .. } if linked.iter().any(|program| program == "ardia"))
     }
 
+    pub fn own_command(&self) -> Option<String> {
+        let ProgramsStatus::Linked { bin_dir, .. } = &self.status else {
+            return None;
+        };
+        let bin = match bin_dir.strip_prefix("~/") {
+            Some(rest) => format!("$HOME/{rest}"),
+            None => bin_dir.clone(),
+        };
+        let data = bin.rsplit_once('/')?.0;
+        self.links_ardia()
+            .then(|| format!("ARDIA_DATA_DIR=\"{data}\" \"{bin}/ardia\""))
+    }
+
     pub fn can_relink(&self) -> bool {
         match &self.status {
             ProgramsStatus::Failed { .. } => true,

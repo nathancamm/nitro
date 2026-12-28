@@ -106,7 +106,10 @@ pub(super) fn leave_and_close(
             Next::Close => false,
         };
         let Some(c) = me.upgrade() else {
-            return finish(Err(ControlError::new("failed", "Ardia is shutting down.")));
+            return finish(Err(ControlError::new(
+                "failed",
+                "Nitrous is shutting down.",
+            )));
         };
         if c.store().snapshot().window(w.as_str()).is_none() {
             return finish(Ok(json!({ "ok": true })));
@@ -152,7 +155,10 @@ fn close_pages_then_window(
             }
         }
         let Some(c) = me.upgrade() else {
-            return finish(Err(ControlError::new("failed", "Ardia is shutting down.")));
+            return finish(Err(ControlError::new(
+                "failed",
+                "Nitrous is shutting down.",
+            )));
         };
         let answered: Done = Box::new(move |answer| {
             if let Some(c) = me.upgrade() {
@@ -385,7 +391,10 @@ pub(super) fn watch_close(
     c.spawn(async move {
         loop {
             let Some(coordinator) = serving.coordinator() else {
-                return done(Err(ControlError::new("failed", "Ardia is shutting down.")));
+                return done(Err(ControlError::new(
+                    "failed",
+                    "Nitrous is shutting down.",
+                )));
             };
             if coordinator
                 .store()

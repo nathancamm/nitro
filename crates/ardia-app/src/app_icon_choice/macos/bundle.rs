@@ -239,7 +239,7 @@ impl IconDisk for BundleDisk {
         }
         if !crate::bundle_icon::still_names(&self.path, self.identity) {
             log::debug!(
-                "[app-icon] {} is no longer the bundle Ardia started from; not registering it",
+                "[app-icon] {} is no longer the bundle Nitrous started from; not registering it",
                 self.path.display()
             );
             return Registration::Skipped;

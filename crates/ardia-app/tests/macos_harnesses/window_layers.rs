@@ -331,38 +331,38 @@ mod macos {
         }
 
         let little = rig.open_little_ardia();
-        run.check("Little Ardia opens on screen", little.is_some());
+        run.check("Little Nitrous opens on screen", little.is_some());
         if let Some(little) = little.as_deref() {
             run.check(
-                "Little Ardia floats above other apps' windows (NSFloatingWindowLevel, kCGWindowLayer 3)",
+                "Little Nitrous floats above other apps' windows (NSFloatingWindowLevel, kCGWindowLayer 3)",
                 level(little) == FLOATING_LEVEL,
             );
             run.check(
-                "Little Ardia stays on screen when another app takes focus",
+                "Little Nitrous stays on screen when another app takes focus",
                 !hides_on_deactivate(little),
             );
             run.check(
-                "Little Ardia answers AXFloatingWindow, which AeroSpace tracks instead of treating as a popup",
+                "Little Nitrous answers AXFloatingWindow, which AeroSpace tracks instead of treating as a popup",
                 subrole(little).as_deref() == Some("AXFloatingWindow"),
             );
         }
 
         let settings = rig.open_settings();
         run.check(
-            "Settings opens on screen while Little Ardia floats",
+            "Settings opens on screen while Little Nitrous floats",
             settings.is_some(),
         );
         if let (Some(settings), Some(little)) = (settings.as_deref(), little.as_deref()) {
             run.check(
-                "Settings opened while Little Ardia floats rises to the floating level",
+                "Settings opened while Little Nitrous floats rises to the floating level",
                 level(settings) == FLOATING_LEVEL,
             );
             run.check(
-                "Settings opened while Little Ardia floats stands in front of it",
+                "Settings opened while Little Nitrous floats stands in front of it",
                 in_front_of(settings, little),
             );
             run.check(
-                "Settings opened over Little Ardia keeps its normal hiding behavior",
+                "Settings opened over Little Nitrous keeps its normal hiding behavior",
                 !hides_on_deactivate(settings),
             );
         }
@@ -372,15 +372,15 @@ mod macos {
             (settings.as_deref(), little.as_deref(), little_id)
         {
             run.check(
-                "Little Ardia closes",
+                "Little Nitrous closes",
                 rig.close_browser_window(little_id.clone(), little),
             );
             run.check(
-                "Settings settles back to the normal level once Little Ardia closes",
+                "Settings settles back to the normal level once Little Nitrous closes",
                 rig.settle_until(|| level(settings) == NORMAL_LEVEL),
             );
             run.check(
-                "a closed Little Ardia leaves no floating mark behind",
+                "a closed Little Nitrous leaves no floating mark behind",
                 !ardia_ui::sidebar::strip_drag::window_floating(&little_id),
             );
             run.check("Settings reopens", rig.reopen_settings());
@@ -389,18 +389,18 @@ mod macos {
                 level(settings) == NORMAL_LEVEL,
             );
         } else {
-            run.check("Little Ardia has a state window to close", false);
+            run.check("Little Nitrous has a state window to close", false);
         }
 
         let little_again = rig.open_little_ardia();
-        run.check("Little Ardia opens again", little_again.is_some());
+        run.check("Little Nitrous opens again", little_again.is_some());
         if let (Some(settings), Some(little)) = (settings.as_deref(), little_again.as_deref()) {
             run.check(
-                "Settings already open rises to the floating level when Little Ardia opens",
+                "Settings already open rises to the floating level when Little Nitrous opens",
                 level(settings) == FLOATING_LEVEL,
             );
             run.check(
-                "Little Ardia opened after Settings still floats",
+                "Little Nitrous opened after Settings still floats",
                 level(little) == FLOATING_LEVEL,
             );
         }
@@ -411,9 +411,12 @@ mod macos {
                 .is_some_and(|intro| level(intro) == ardia_app::meadow::COVER_LEVEL)
         });
         if let (Some(settings), Some(little)) = (settings.as_deref(), little_again.as_deref()) {
-            run.check("Settings reopens over Little Ardia", rig.reopen_settings());
             run.check(
-                "reopening the existing Settings while Little Ardia floats raises it again",
+                "Settings reopens over Little Nitrous",
+                rig.reopen_settings(),
+            );
+            run.check(
+                "reopening the existing Settings while Little Nitrous floats raises it again",
                 level(settings) == FLOATING_LEVEL,
             );
             if let Some(intro) = intro.as_deref() {
@@ -423,7 +426,7 @@ mod macos {
                 );
             }
             run.check(
-                "Keep Window on Top turns off for Little Ardia",
+                "Keep Window on Top turns off for Little Nitrous",
                 rig.toggle_keep_on_top() && rig.settle_until(|| level(little) == NORMAL_LEVEL),
             );
             run.check(
@@ -438,18 +441,18 @@ mod macos {
             }
         }
         run.check(
-            "Keep Little Ardia on top of other windows turns off",
+            "Keep Little Nitrous on top of other windows turns off",
             rig.set_little_ardia_stays_on_top(false),
         );
         let little_normal = rig.open_little_ardia();
         run.check(
-            "with the setting off, a new Little Ardia opens at the normal level",
+            "with the setting off, a new Little Nitrous opens at the normal level",
             little_normal
                 .as_deref()
                 .is_some_and(|little| level(little) == NORMAL_LEVEL),
         );
         run.check(
-            "Keep Window on Top still floats a Little Ardia opened at the normal level",
+            "Keep Window on Top still floats a Little Nitrous opened at the normal level",
             rig.toggle_keep_on_top()
                 && little_normal
                     .as_deref()

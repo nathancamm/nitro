@@ -1933,14 +1933,6 @@ impl SettingsWindowView {
                     cx.notify();
                 }
             }
-            "settings:sharing:true" | "settings:sharing:false" => {
-                self.host.set_sharing(
-                    id.ends_with(":true"),
-                    ardia_telemetry::SharingSource::Settings,
-                    None,
-                );
-                cx.notify();
-            }
             other if other.starts_with(theme_section::STOP_COMMAND) => {
                 if let Ok(index) = other[theme_section::STOP_COMMAND.len()..].parse::<usize>() {
                     self.theme_stop = index;

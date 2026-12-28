@@ -857,7 +857,7 @@ pub fn recreate_question(label: &str) -> Confirmation {
     Confirmation {
         title: "Recreate Sync Folder?".to_owned(),
         message: format!(
-            "Ardia will create a new sync folder at {label} and upload your synced data from this {COMPUTER}. If the folder is on a disconnected drive or still downloading from another device, reconnect it or wait instead."
+            "Nitrous will create a new sync folder at {label} and upload your synced data from this {COMPUTER}. If the folder is on a disconnected drive or still downloading from another device, reconnect it or wait instead."
         ),
         confirm: "Recreate Folder".to_owned(),
         destructive: false,
@@ -2277,15 +2277,15 @@ mod tests {
         );
         assert!(
             platform_copy::sync_connect_subtitle(Platform::Mac)
-                .starts_with("On your other Mac, open Ardia › Settings")
+                .starts_with("On your other Mac, open Nitrous › Settings")
         );
         assert_eq!(
             remove_profile_question("Work").title,
             "Remove “Work” from Sync?"
         );
         let info = FolderInfo {
-            path: "/x/Ardia Sync".into(),
-            default_path: "/x/Ardia Sync".into(),
+            path: "/x/Nitrous Sync".into(),
+            default_path: "/x/Nitrous Sync".into(),
             ..FolderInfo::default()
         };
         assert!(no_icloud_on(
@@ -2369,12 +2369,12 @@ mod tests {
             );
         }
         let mut info = FolderInfo {
-            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
+            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync".into(),
             ..FolderInfo::default()
         };
         assert_eq!(
             off_detail_on(PlatformProfile::for_os(Platform::Mac), Some(&info)),
-            "End-to-end encrypted through iCloud Drive › Ardia Sync."
+            "End-to-end encrypted through iCloud Drive › Nitrous Sync."
         );
         info.has_sync_data = true;
         for platform in [Platform::Mac, Platform::Windows, Platform::Linux] {
@@ -2394,21 +2394,22 @@ mod tests {
             "End-to-end encrypted through a synced folder you choose."
         );
         let chosen = FolderInfo {
-            path: "/home/me/Dropbox/Ardia Sync".into(),
+            path: "/home/me/Dropbox/Nitrous Sync".into(),
             exists: true,
             ..FolderInfo::default()
         };
         assert!(!needs_folder(Some(&chosen)));
         assert!(
             off_detail_on(PlatformProfile::for_os(Platform::Linux), Some(&chosen))
-                .ends_with("Ardia Sync.")
+                .ends_with("Nitrous Sync.")
         );
     }
 
     fn windows_and_linux_sync_copy(platform: Platform) -> Vec<String> {
         let cloud_folder = FolderInfo {
-            path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
-            default_path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
+            path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync".into(),
+            default_path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync"
+                .into(),
             in_icloud: true,
             ..FolderInfo::default()
         };
@@ -2456,7 +2457,7 @@ mod tests {
                     "{platform:?}: {text}"
                 );
                 assert!(!text.contains("through \\"), "{platform:?}: {text}");
-                assert!(!text.contains(" \\Ardia Sync"), "{platform:?}: {text}");
+                assert!(!text.contains(" \\Nitrous Sync"), "{platform:?}: {text}");
             }
             assert!(
                 platform_copy::choose_sync_folder_detail(platform)
@@ -2477,8 +2478,8 @@ mod tests {
     #[test]
     fn a_legacy_icloud_default_counts_as_no_folder_off_the_mac() {
         let stale = [
-            "Library/Mobile Documents/com~apple~CloudDocs\\Ardia Sync",
-            "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync",
+            "Library/Mobile Documents/com~apple~CloudDocs\\Nitrous Sync",
+            "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync",
             "Library/Mobile Documents/com~apple~CloudDocs/Netnyahoo Sync",
         ];
         for platform in [Platform::Windows, Platform::Linux] {
@@ -2501,7 +2502,7 @@ mod tests {
                 );
             }
             let chosen = FolderInfo {
-                path: "/home/me/Dropbox/Ardia Sync".into(),
+                path: "/home/me/Dropbox/Nitrous Sync".into(),
                 ..FolderInfo::default()
             };
             assert!(!needs_folder_on(
@@ -2521,7 +2522,7 @@ mod tests {
             }
         }
         let mac = FolderInfo {
-            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
+            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync".into(),
             ..FolderInfo::default()
         };
         assert!(!needs_folder_on(
@@ -2541,7 +2542,7 @@ mod tests {
     #[test]
     fn a_locked_phrase_sheet_retries_its_saved_legacy_folder_after_a_disconnect() {
         let disconnected = FolderInfo {
-            path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
+            path: "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync".into(),
             ..FolderInfo::default()
         };
         let blank = FolderInfo {
@@ -2649,7 +2650,7 @@ mod tests {
                 .starts_with("Turn on iCloud Drive in System Settings")
         );
         let off = FolderInfo {
-            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync".into(),
+            path: "/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync".into(),
             in_icloud: true,
             ..FolderInfo::default()
         };

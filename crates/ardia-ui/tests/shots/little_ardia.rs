@@ -5,7 +5,7 @@ pub(super) fn little_shot(url: &str) -> Shot {
     let host = MockUiHost::fresh();
     let window = host
         .open_window(WindowKind::LittleArdia, Some(url))
-        .expect("a Little Ardia window");
+        .expect("a Little Nitrous window");
     let shared: Arc<dyn UiHost> = host.clone();
     let handle = cx
         .update(|cx| {
@@ -18,7 +18,7 @@ pub(super) fn little_shot(url: &str) -> Shot {
                 cx,
             )
         })
-        .expect("Little Ardia opens");
+        .expect("Little Nitrous opens");
     let mut shot = Shot::of(cx, host, window, handle);
     shot.settle();
     shot
@@ -106,7 +106,7 @@ pub(super) fn film_an_app_link_prompt_in_little_ardia() {
         .snapshot()
         .active_tab(shot.window.as_str())
         .map(|tab| tab.id.clone())
-        .expect("Little Ardia's tab");
+        .expect("Little Nitrous's tab");
     let (width, height) = shot
         .cx
         .update_window(shot.handle, |_, window, _| {
@@ -150,7 +150,7 @@ pub(super) fn film_an_app_link_prompt_in_little_ardia() {
     };
     let answer = |shot: &mut Shot, reel: &mut Reel, button: &str| {
         let Some(bounds) = drawn_now(shot, button) else {
-            eprintln!("{button} is not drawn in Little Ardia");
+            eprintln!("{button} is not drawn in Little Nitrous");
             reel.frames(shot, 40);
             return;
         };

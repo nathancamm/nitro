@@ -253,7 +253,7 @@ pub fn enqueue(queue: &Path, urls: &[String]) -> io::Result<PathBuf> {
     if body.len() as u64 > MAX_QUEUE_FILE {
         return Err(io::Error::new(
             io::ErrorKind::FileTooLarge,
-            "these links are too long to keep for the running Ardia",
+            "these links are too long to keep for the running Nitrous",
         ));
     }
     dir.write(&name, &body)?;
@@ -410,7 +410,7 @@ pub(super) fn leave_for_later(
     let file = match enqueue(queue, &config.open_urls) {
         Ok(file) => file,
         Err(problem) => {
-            log::warn!("couldn't keep the links for the running Ardia: {problem}");
+            log::warn!("couldn't keep the links for the running Nitrous: {problem}");
             return None;
         }
     };
@@ -429,7 +429,7 @@ pub(super) fn leave_for_later(
         let mut running = match RunningArdia::connect(&socket, Duration::from_secs(2)) {
             Ok(running) => running,
             Err(problem) => {
-                log::warn!("the running Ardia didn't take the queued links: {problem}");
+                log::warn!("the running Nitrous didn't take the queued links: {problem}");
                 return None;
             }
         };
@@ -445,7 +445,9 @@ pub(super) fn leave_for_later(
             Ok(Reply::Refused { code, message })
                 if code == "unknown_method" || message == crate::control_protocol::CONTROL_OFF =>
             {
-                log::info!("the running Ardia is an older build, so the links go over the socket");
+                log::info!(
+                    "the running Nitrous is an older build, so the links go over the socket"
+                );
                 if gone {
                     return delivered();
                 }
@@ -460,20 +462,22 @@ pub(super) fn leave_for_later(
             }
             Ok(Reply::Answered(_)) => {
                 log::warn!(
-                    "the running Ardia reads another launch queue, so it can't take the links"
+                    "the running Nitrous reads another launch queue, so it can't take the links"
                 );
                 None
             }
             Ok(Reply::Later) => {
-                log::warn!("the running Ardia didn't answer in time, so it may not have the links");
+                log::warn!(
+                    "the running Nitrous didn't answer in time, so it may not have the links"
+                );
                 None
             }
             Ok(Reply::Refused { message, .. }) => {
-                log::warn!("the running Ardia didn't take the queued links: {message}");
+                log::warn!("the running Nitrous didn't take the queued links: {message}");
                 None
             }
             Err(problem) => {
-                log::warn!("the running Ardia didn't take the queued links: {problem}");
+                log::warn!("the running Nitrous didn't take the queued links: {problem}");
                 None
             }
         };
@@ -541,7 +545,7 @@ impl RunningArdia {
         if (&mut self.reader).take(limit).read_line(&mut line)? == 0 {
             return Err(io::Error::new(
                 io::ErrorKind::UnexpectedEof,
-                "the running Ardia hung up",
+                "the running Nitrous hung up",
             ));
         }
         let mut reply: Value = serde_json::from_str(&line)
@@ -551,7 +555,7 @@ impl RunningArdia {
         if !answers_this && !(answers_the_connection && reply.get("error").is_some()) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                "the running Ardia answered another request",
+                "the running Nitrous answered another request",
             ));
         }
         let Some(error) = reply.get("error") else {
@@ -560,14 +564,14 @@ impl RunningArdia {
             } else {
                 Err(io::Error::new(
                     io::ErrorKind::InvalidData,
-                    "the running Ardia's answer has no result",
+                    "the running Nitrous's answer has no result",
                 ))
             };
         };
         let message = error
             .get("message")
             .and_then(Value::as_str)
-            .unwrap_or("the running Ardia refused")
+            .unwrap_or("the running Nitrous refused")
             .to_owned();
         if !answers_this {
             return Err(io::Error::other(message));
@@ -692,7 +696,7 @@ mod tests {
         );
         assert_eq!(
             code, 0,
-            "the links wait for the running Ardia instead of being lost"
+            "the links wait for the running Nitrous instead of being lost"
         );
         assert_eq!(
             take_queued(&queue),
@@ -808,19 +812,19 @@ mod tests {
 
         let hangs_up = serve(false);
         assert_eq!(
-            leave_for_later(&config, Some(&queue), "Another Ardia"),
+            leave_for_later(&config, Some(&queue), "Another Nitrous"),
             None
         );
         finish(hangs_up);
         assert_eq!(
             take_queued(&queue),
             ["https://example.com/a"],
-            "a running Ardia that hangs up leaves the link queued"
+            "a running Nitrous that hangs up leaves the link queued"
         );
 
         let drains = serve(true);
         assert_eq!(
-            leave_for_later(&config, Some(&queue), "Another Ardia"),
+            leave_for_later(&config, Some(&queue), "Another Nitrous"),
             Some(0)
         );
         assert_eq!(finish(drains), [["https://example.com/a"]]);
@@ -919,20 +923,20 @@ mod tests {
             crash_profile: None,
         };
         assert_eq!(
-            leave_for_later(&config(&["https://example.com/a"]), Some(&queue), "Ardia"),
+            leave_for_later(&config(&["https://example.com/a"]), Some(&queue), "Nitrous"),
             Some(0)
         );
         assert_eq!(
             leave_for_later(
                 &config(&["https://example.com/b", "   "]),
                 Some(&queue),
-                "Ardia"
+                "Nitrous"
             ),
             Some(1),
             "a link the queue refused isn't reported as opened"
         );
         assert_eq!(
-            leave_for_later(&config(&["   "]), Some(&queue), "Ardia"),
+            leave_for_later(&config(&["   "]), Some(&queue), "Nitrous"),
             Some(1)
         );
         let mut taken = take_queued(&queue);

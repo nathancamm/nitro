@@ -107,8 +107,8 @@ const fn shortcut_id(role: HotKeyRole) -> &'static str {
 
 const fn description(role: HotKeyRole) -> &'static str {
     match role {
-        HotKeyRole::Little => "New Little Ardia Window",
-        HotKeyRole::Search => "Search with Little Ardia",
+        HotKeyRole::Little => "New Little Nitrous Window",
+        HotKeyRole::Search => "Search with Little Nitrous",
     }
 }
 
@@ -418,7 +418,7 @@ mod tests {
         assert_eq!(
             ticket_for(live, &stale),
             None,
-            "a buffered press from the old session must not open Little Ardia"
+            "a buffered press from the old session must not open Little Nitrous"
         );
         assert_eq!(ticket_for(None, &current), None);
     }

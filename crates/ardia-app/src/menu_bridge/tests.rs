@@ -442,7 +442,7 @@ fn copy_last_freeze_copies_what_was_recorded() {
     let (version, report) = copied.split_once('\n').expect("a version, then a report");
     assert_eq!(
         version,
-        format!("Ardia {}", crate::cli::current_app_version())
+        format!("Nitrous {}", crate::cli::current_app_version())
     );
     let whole = match report.split_once('\n') {
         Some((froze, fields)) => {

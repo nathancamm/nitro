@@ -157,7 +157,7 @@ const OLD: &[Old] = &[
         "{`${CHECK_IN_COPY.title} ${CHECK_IN_COPY.action}`}",
         S::NtpExtras,
         Role::Button,
-        Exactly("How are you liking Ardia? Leave us feedback"),
+        Exactly("How are you liking Nitrous? Leave us feedback"),
     ),
     old(
         "ntp/Personalize.tsx",
@@ -178,7 +178,7 @@ const OLD: &[Old] = &[
         "\"What's new in Ardia\"",
         S::NtpExtras,
         Role::Button,
-        Exactly("What's new in Ardia"),
+        Exactly("What's new in Nitrous"),
     ),
     old(
         "ntp/Postcard.tsx",
@@ -276,7 +276,7 @@ const OLD: &[Old] = &[
         "\"Let programs control Ardia\"",
         S::Advanced,
         Role::Switch,
-        Exactly("Let programs control Ardia"),
+        Exactly("Let programs control Nitrous"),
     ),
     old(
         "settings/panes/Appearance.tsx",
@@ -326,13 +326,6 @@ const OLD: &[Old] = &[
         S::Profiles,
         Role::Button,
         Exactly("Default profile"),
-    ),
-    old(
-        "settings/panes/ShareDiagnostics.tsx",
-        "{SHARING_COPY.toggle}",
-        S::General,
-        Role::Switch,
-        Exactly(crate::settings::data::SHARING_TOGGLE),
     ),
     old(
         "settings/panes/SiteSettings.tsx",
@@ -591,7 +584,7 @@ const OLD: &[Old] = &[
         "{controlLineText(line)}",
         S::ControlPill,
         Role::Alert,
-        Exactly("A program is controlling Ardia"),
+        Exactly("A program is controlling Nitrous"),
     ),
     old(
         "window/NewTabNotice.tsx",
@@ -626,7 +619,7 @@ const OLD: &[Old] = &[
         "{WORDMARK}",
         S::OnboardingIntro,
         Role::Group,
-        Exactly("Ardia"),
+        Exactly("Nitrous"),
     ),
     old(
         "onboarding/OptionCard.tsx",
@@ -759,7 +752,7 @@ const OLD: &[Old] = &[
         "{`Open ${APP} at login`}",
         S::GeneralFull,
         Role::Switch,
-        Exactly("Open Ardia at login"),
+        Exactly("Open Nitrous at login"),
     ),
     old(
         "settings/panes/LinkRoutingSection.tsx",

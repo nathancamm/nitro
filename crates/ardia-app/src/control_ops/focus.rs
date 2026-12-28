@@ -37,7 +37,7 @@ pub(crate) async fn settle_pin_move(weak: &std::sync::Weak<AppCoordinator>, tab:
 fn focus(c: &AppCoordinator, connection: u64, params: Value, done: Done) {
     if c.config.background && !c.control_policy().handoff_in_background {
         return done(Err(refused(
-            "Focusing a tab needs a visible window, and this Ardia runs in the background.",
+            "Focusing a tab needs a visible window, and this Nitrous runs in the background.",
         )));
     }
     let state = now(c);
@@ -86,7 +86,7 @@ fn focus(c: &AppCoordinator, connection: u64, params: Value, done: Done) {
         }) {
             return done(Err(ControlError::new(
                 "failed",
-                format!("Ardia didn't activate tab {target_tab}: {problem}."),
+                format!("Nitrous didn't activate tab {target_tab}: {problem}."),
             )));
         }
         settle_pin_move(&weak, &target_tab).await;
@@ -149,7 +149,7 @@ fn focus(c: &AppCoordinator, connection: u64, params: Value, done: Done) {
         }
         done(Err(ControlError::new(
             "failed",
-            format!("Ardia couldn't confirm focus on tab {resolved_tab}."),
+            format!("Nitrous couldn't confirm focus on tab {resolved_tab}."),
         )))
     });
 }

@@ -142,7 +142,7 @@ impl Machine {
     }
 
     fn run(&self) -> &Run {
-        self.run.as_ref().expect("Ardia is running")
+        self.run.as_ref().expect("Nitrous is running")
     }
 
     fn launch_without_plugins(&mut self) {
@@ -220,7 +220,7 @@ impl Machine {
     }
 
     fn quit(&mut self) {
-        let run = self.run.take().expect("Ardia is running");
+        let run = self.run.take().expect("Nitrous is running");
         let deadline = Instant::now() + Duration::from_secs(10);
         let watches = self.bench.manager.open_watches();
         run.app.begin_shutdown();
@@ -230,7 +230,7 @@ impl Machine {
         while !bench.manager.settled() {
             assert!(
                 Instant::now() < deadline,
-                "plugin work went on after Ardia quit"
+                "plugin work went on after Nitrous quit"
             );
             std::thread::yield_now();
         }
@@ -239,7 +239,7 @@ impl Machine {
         while bench.manager.reads_plugin_files() || watching() {
             assert!(
                 Instant::now() < deadline,
-                "the data folder is still in use after Ardia quit"
+                "the data folder is still in use after Nitrous quit"
             );
             std::thread::yield_now();
         }

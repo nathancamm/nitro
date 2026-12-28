@@ -269,8 +269,8 @@ pub fn recovery_kit(cx: &mut TestAppContext) -> Vec<Node> {
     let (_, handle) = settings_window(cx, |host| {
         host.queue_sync_answer(crate::sync_api::SyncAnswer::Folder(Some(
             crate::sync_api::FolderInfo {
-                path: "/tmp/sync-test/Ardia Sync".into(),
-                default_path: "/tmp/sync-test/Ardia Sync".into(),
+                path: "/tmp/sync-test/Nitrous Sync".into(),
+                default_path: "/tmp/sync-test/Nitrous Sync".into(),
                 icloud_available: true,
                 exists: true,
                 writable: true,

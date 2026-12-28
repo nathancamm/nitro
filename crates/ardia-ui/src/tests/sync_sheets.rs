@@ -63,8 +63,8 @@ fn shown(
 
 fn folder() -> FolderInfo {
     FolderInfo {
-        path: "/tmp/sync-test/Ardia Sync".into(),
-        default_path: "/tmp/sync-test/Ardia Sync".into(),
+        path: "/tmp/sync-test/Nitrous Sync".into(),
+        default_path: "/tmp/sync-test/Nitrous Sync".into(),
         icloud_available: true,
         exists: true,
         writable: true,
@@ -96,7 +96,7 @@ fn turning_on_shows_the_recovery_kit(cx: &mut TestAppContext) {
     run(cx, handle, "turnOn");
     assert_eq!(sheet(cx, handle), Some("recoveryKit"));
     assert!(
-        matches!(host.sync_actions().iter().find(|a| matches!(a, SyncAction::TurnOn { .. })), Some(SyncAction::TurnOn { folder, data_shown: false }) if folder == "/tmp/sync-test/Ardia Sync")
+        matches!(host.sync_actions().iter().find(|a| matches!(a, SyncAction::TurnOn { .. })), Some(SyncAction::TurnOn { folder, data_shown: false }) if folder == "/tmp/sync-test/Nitrous Sync")
     );
     assert!(
         host.sync_actions()
@@ -718,7 +718,7 @@ fn a_locked_sheet_submits_to_its_saved_legacy_folder_while_it_is_disconnected(
 ) {
     let host = MockUiHost::fresh();
     let handle = open(cx, &host);
-    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync";
+    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync";
     host.set_sync_status(locked_on(
         legacy,
         Some(FolderInfo {
@@ -762,7 +762,7 @@ fn a_locked_sheet_submits_to_the_saved_folder_over_stale_cached_folder_info(
 ) {
     let host = MockUiHost::fresh();
     let handle = open(cx, &host);
-    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync";
+    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync";
     let stale = "/home/me/Dropbox/Old Sync";
     host.set_sync_status(locked_on(
         legacy,
@@ -840,7 +840,7 @@ fn a_locked_sheet_opened_before_the_folder_lookup_answers_uses_the_saved_folder(
 ) {
     let host = MockUiHost::fresh();
     let handle = open(cx, &host);
-    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync";
+    let legacy = "/home/me/Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync";
     host.set_sync_status(locked_on(legacy, None));
     cx.run_until_parked();
     run(cx, handle, "lockedPhrase");

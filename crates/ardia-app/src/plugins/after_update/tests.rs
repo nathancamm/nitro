@@ -321,11 +321,12 @@ fn a_test_instance_runs_commands_with_its_own_home() {
         Some(root.path().display().to_string())
     );
     assert_eq!(get("ARDIA_CLI_HOME").as_deref(), Some("/scratch/cli"));
-    assert!(
-        env.iter().all(|(k, _)| !k.starts_with("ARDIA_")
-            || k == "ARDIA_DATA_DIR"
-            || k == "ARDIA_CLI_HOME")
-    );
+    assert!(env.iter().all(|(k, _)| !k.starts_with("ARDIA_")
+        || k == "ARDIA_DATA_DIR"
+        || k == "ARDIA_CLI_HOME"
+        || k == "ARDIA_TELEMETRY"));
+    assert_eq!(get("ARDIA_TELEMETRY").as_deref(), Some("0"));
+    assert_eq!(get("DO_NOT_TRACK").as_deref(), Some("1"));
 }
 
 #[cfg(unix)]
@@ -774,7 +775,7 @@ fn a_claim_and_lease_hold_through_a_wall_clock_that_stepped_back() {
     assert!(!programs::is_leased(&folder));
     assert!(
         lease_path.exists(),
-        "a sweep only reads leases, since the ardia command writes its own without Ardia's lock"
+        "a sweep only reads leases, since the ardia command writes its own without Nitrous's lock"
     );
 }
 

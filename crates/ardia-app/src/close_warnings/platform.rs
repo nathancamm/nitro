@@ -905,7 +905,7 @@ mod tests {
                 url: Some("https://little.example/".into()),
                 frame: None,
             })
-            .expect("a Little Ardia window")
+            .expect("a Little Nitrous window")
             .window
             .expect("its id");
         rig.app.pump();
@@ -1055,7 +1055,7 @@ mod tests {
             assert!(rig.shown().is_none(), "by_hand={by_hand}");
             assert!(!CloseQuestion::is_open(&rig.window));
             for reply in reply.into_iter().chain([rig.close(0)]) {
-                let message = rig.answer(reply).expect_err("Ardia is quitting");
+                let message = rig.answer(reply).expect_err("Nitrous is quitting");
                 assert!(message.contains("shutting down"), "{message}");
             }
             assert!(rig.shown().is_none(), "by_hand={by_hand}");

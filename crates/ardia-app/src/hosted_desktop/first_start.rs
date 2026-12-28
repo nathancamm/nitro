@@ -63,7 +63,7 @@ pub(super) fn engine() -> Option<Arc<dyn BrowserEngine>> {
 
 pub(super) fn refused(refusal: &Refusal) -> anyhow::Error {
     crate::adopt::refuse_without_backup(refusal);
-    anyhow::anyhow!("Ardia didn't start because it couldn't back up its earlier data: {refusal}")
+    anyhow::anyhow!("Nitrous didn't start because it couldn't back up its earlier data: {refusal}")
 }
 
 pub(super) fn ask(
@@ -127,7 +127,7 @@ fn answered(answer: Answer, refusal: Refusal, cx: &mut gpui::App) {
         }
         Answer::ContinueWithoutBackup => {
             if let Err(problem) = go_on(cx) {
-                log::error!("Ardia couldn't start without a backup: {problem:#}");
+                log::error!("Nitrous couldn't start without a backup: {problem:#}");
                 super::request_quit();
             }
         }
@@ -192,7 +192,7 @@ pub(super) fn stop() {
         ..
     } = asking;
     if cleanup.is_some_and(|cleanup| cleanup.recv_timeout(CLEANUP_LIMIT).is_err()) {
-        log::warn!("the links another launch left weren't all dropped before Ardia quit");
+        log::warn!("the links another launch left weren't all dropped before Nitrous quit");
     }
     if let Some(app) = app {
         app.update(|cx| {

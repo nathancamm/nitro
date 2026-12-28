@@ -540,11 +540,11 @@ mod tests {
         assert_eq!(toast.expires_at, None, "sticky");
         assert_eq!(
             toast.message,
-            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Ardia, the extension locks itself on its own timer. In the 1Password app, open Settings › Browser › Add Browser and choose Ardia."
+            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Nitrous, the extension locks itself on its own timer. In the 1Password app, open Settings › Browser › Add Browser and choose Nitrous."
         );
         assert_eq!(
             pairing_toast_on(PlatformProfile::for_os(Platform::Mac), 5, false).message,
-            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Ardia, the extension locks itself on its own timer. Move Ardia to your Applications folder and reopen it (1Password only connects to browsers there), then in the 1Password app open Settings › Browser › Add Browser and choose Ardia."
+            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Nitrous, the extension locks itself on its own timer. Move Nitrous to your Applications folder and reopen it (1Password only connects to browsers there), then in the 1Password app open Settings › Browser › Add Browser and choose Nitrous."
         );
         for in_applications in [true, false] {
             let mac = pairing_toast_on(PlatformProfile::for_os(Platform::Mac), 5, in_applications);
@@ -572,7 +572,7 @@ mod tests {
         assert_eq!(toast.expires_at, None, "sticky");
         assert_eq!(
             toast.message,
-            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Ardia, the extension locks itself on its own timer. On Linux, 1Password trusts a browser once its name, ardia, is in /etc/1password/custom_allowed_browsers. Copy the command, run it in a terminal, then quit and reopen 1Password."
+            "Connect to the 1Password app\nThe 1Password app unlocks its extension only in browsers it trusts. Until it trusts Nitrous, the extension locks itself on its own timer. On Linux, 1Password trusts a browser once its name, ardia, is in /etc/1password/custom_allowed_browsers. Copy the command, run it in a terminal, then quit and reopen 1Password."
         );
     }
 

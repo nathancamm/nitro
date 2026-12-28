@@ -380,7 +380,7 @@ impl Tx<'_> {
         }
         if target.kind == WindowKind::LittleArdia && target.id != tab.window_id {
             return Err(ActionError::Invalid(
-                "a Little Ardia window holds only its own tab",
+                "a Little Nitrous window holds only its own tab",
             ));
         }
         if target.kind == WindowKind::Incognito && !tab.profile_id.is_incognito()

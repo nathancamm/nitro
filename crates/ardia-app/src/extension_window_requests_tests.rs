@@ -1190,7 +1190,7 @@ fn requests_ardia_cant_apply_are_answered_with_a_failure() {
             ("f1".to_owned(), "no such tab".to_owned()),
             (
                 "f2".to_owned(),
-                "a Little Ardia window holds only its own tab".to_owned()
+                "a Little Nitrous window holds only its own tab".to_owned()
             ),
             ("f3".to_owned(), "no such window".to_owned()),
             ("f4".to_owned(), "that window is closing".to_owned()),

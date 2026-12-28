@@ -538,9 +538,9 @@ pub fn description(view: &SettingsWindowView, row: &Row) -> Option<SharedString>
         }
         "tabs.openLinksInLittleArdia" if view.state.air_traffic.fallback.is_some() => Some("Link routing in Automations overrides this setting.".to_owned()),
         "tabs.openLinksInLittleArdia" => Some(if settings.open_links_in_little_ardia {
-            "A link from Discord, Slack or Mail opens in Little Ardia, a small window of its own. ⌘O moves it into Ardia; closing it throws it away.".to_owned()
+            "A link from Discord, Slack or Mail opens in Little Nitrous, a small window of its own. ⌘O moves it into Nitrous; closing it throws it away.".to_owned()
         } else {
-            "A link from Discord, Slack or Mail opens as a new tab in the Ardia window you used last.".to_owned()
+            "A link from Discord, Slack or Mail opens as a new tab in the Nitrous window you used last.".to_owned()
         }),
         "tabs.autoHideTabs" => {
             if let Some(warning) = auto_hide_conflicts(view) {
@@ -626,9 +626,6 @@ pub fn description(view: &SettingsWindowView, row: &Row) -> Option<SharedString>
             .and_then(|profile| view.host.download_settings(&profile))
             .map(|current| downloads_line(&current)),
         "profiles.exportBookmarks" => view.sub.bookmarks_status.clone(),
-        "general.shareDiagnostics" => Some(
-            "Crashes and anonymous usage stats. Never sites, searches, or tabs.".to_owned(),
-        ),
         "general.engineMode" if view.host.engine_mode_switching() => {
             Some(crate::settings::engines::mode_footer(view))
         }
@@ -663,11 +660,6 @@ fn version_details(view: &SettingsWindowView) -> AnyElement {
         .about()
         .and_then(|about| about.chromium_version)
         .unwrap_or_else(|| "…".to_owned());
-    let version = view
-        .host
-        .about()
-        .map(|about| about.app_version)
-        .unwrap_or_default();
     let link = |id: &'static str, label: &'static str, msg: Msg| {
         crate::primitives::controls::PushButton::sized_link(
             id,
@@ -698,10 +690,7 @@ fn version_details(view: &SettingsWindowView) -> AnyElement {
                 .child(link(
                     "version-source",
                     "Source code",
-                    open_page_owned(
-                        view,
-                        format!("https://github.com/ardia-browser/ardia/tree/v{version}"),
-                    ),
+                    open_page(view, "https://github.com/nathancamm/nitrous"),
                 ))
                 .child(link(
                     "version-licenses",
@@ -1158,7 +1147,6 @@ pub fn toggle_label(key: &str) -> SharedString {
 
 pub fn toggle_label_on(platform: Platform, key: &str) -> String {
     let title = match key {
-        "shareDiagnostics" => crate::settings::data::SHARING_TOGGLE,
         "sidebarTextContrast" => "Higher contrast sidebar text",
         _ => rows::toggle_title(key).unwrap_or_default(),
     };
@@ -2667,12 +2655,6 @@ fn custom_control(view: &SettingsWindowView, row: &'static Row, which: Custom) -
                 "settings:keptSiteSheet",
             ))))
             .into_any_element(),
-        Custom::ShareDiagnostics => {
-            let on = view.host.sharing();
-            toggle(view, "shareDiagnostics", on, |on| {
-                Msg::Command(SharedString::from(format!("settings:sharing:{on}")))
-            })
-        }
         Custom::Version => div().into_any_element(),
         Custom::OfficialPlugins => div().into_any_element(),
         Custom::PasswordManager => {
@@ -4302,7 +4284,7 @@ mod tests {
     #[test]
     fn shortcut_labels_keep_names_acronyms_and_profile_spelling() {
         for (title, expected) in [
-            ("New Little Ardia Window", "New Little Ardia window"),
+            ("New Little Nitrous Window", "New Little Nitrous window"),
             ("Back to Pinned URL", "Back to pinned URL"),
             ("Open Page in WebKit", "Open page in WebKit"),
             (

@@ -307,7 +307,7 @@ mod tests {
         WindowSpec {
             bounds: Bounds::default(),
             class,
-            title: "Ardia",
+            title: "Nitrous",
             lights: point(px(18.), px(23.)),
             min: size(px(500.), px(400.)),
             background: false,
@@ -367,7 +367,7 @@ mod tests {
         assert_eq!(
             little_ardia_kind_on(Linux, false, true),
             Floating,
-            "an extension or page popup opened from Little Ardia on X11 is a dialog of the window in front, so it never opens behind Little Ardia"
+            "an extension or page popup opened from Little Nitrous on X11 is a dialog of the window in front, so it never opens behind Little Nitrous"
         );
         assert_eq!(little_ardia_kind_on(Linux, true, false), Floating);
         assert_eq!(little_ardia_kind_on(Linux, true, true), Floating);
@@ -455,7 +455,7 @@ mod tests {
         let little = browser
             .host
             .open_window(ardia_state::windows::WindowKind::LittleArdia, None)
-            .expect("a Little Ardia window");
+            .expect("a Little Nitrous window");
         let shared: std::sync::Arc<dyn crate::UiHost> = browser.host;
         let little = cx
             .update(|cx| {
@@ -468,11 +468,11 @@ mod tests {
                     cx,
                 )
             })
-            .expect("Little Ardia opens");
+            .expect("Little Nitrous opens");
         let mut visual = gpui::VisualTestContext::from_window(little, cx);
         assert!(
             !visual.window_deep_color(),
-            "a Little Ardia window stays eight-bit"
+            "a Little Nitrous window stays eight-bit"
         );
         let settings = cx
             .update(|cx| crate::open_settings_window(shared, cx))

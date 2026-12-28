@@ -9,7 +9,7 @@ fn linux_geometry_follows_gpui_bounds_and_visibility(cx: &mut gpui::TestAppConte
     let id = app.focused_window().expect("initial window");
     let handle = cx.update(|cx| {
         let handle =
-            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Ardia", None).unwrap();
+            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Nitrous", None).unwrap();
         app.register_gpui_window(id.clone(), handle);
         host_window::backend::observe(&app, &id, handle, cx);
         handle
@@ -36,7 +36,7 @@ fn linux_maximize_wakes_the_pump_and_a_plain_resize_does_not(cx: &mut gpui::Test
     let id = app.focused_window().expect("initial window");
     let handle = cx.update(|cx| {
         let handle =
-            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Ardia", None).unwrap();
+            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Nitrous", None).unwrap();
         app.register_gpui_window(id.clone(), handle);
         host_window::backend::observe(&app, &id, handle, cx);
         handle
@@ -67,7 +67,7 @@ fn linux_a_resize_reaches_extensions_once_per_interval(cx: &mut gpui::TestAppCon
         crate::extension_windows::tests::world_on(true, ardia_engine::EngineBackend::Linux);
     let handle = cx.update(|cx| {
         let handle =
-            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Ardia", None).unwrap();
+            crate::shell::open_placeholder(cx, &app, Some(id.clone()), "Nitrous", None).unwrap();
         app.register_gpui_window(id.clone(), handle);
         host_window::backend::observe(&app, &id, handle, cx);
         handle
@@ -109,7 +109,7 @@ fn only_another_window_of_ardia_in_front_covers_a_window_without_the_keyboard() 
         ("a web app is in front", None, Some(ours), true),
         ("another program is in front", None, Some(ours + 1), false),
         ("the desktop doesn't say", None, None, false),
-        ("Ardia has the keyboard", keyboard(), Some(ours), false),
+        ("Nitrous has the keyboard", keyboard(), Some(ours), false),
     ] {
         assert_eq!(
             host_window::backend::covered_by_our_own(keyboard, || in_front),

@@ -35,21 +35,22 @@ pub(super) fn rows(
     top.push(tagged("plugin-programs".into(), programs));
     if detail.official
         && name == CONTROL_PLUGIN
-        && entry.as_ref().is_some_and(PluginPrograms::links_ardia)
+        && let Some(command) = entry.as_ref().and_then(PluginPrograms::own_command)
     {
         let prompt = crate::i18n::t(
-            "Use Ardia to read the title of example.com in a temporary tab, then close it.",
-        );
+            "Run {command} browse --help, then use that command to read the title of example.com in a temporary tab and close it.",
+        )
+        .replace("{command}", &command);
         let copied = view
             .extras
             .copied
             .as_ref()
-            .is_some_and(|(text, at)| text == prompt && motion_clock::since(*at) < COPIED_FOR);
+            .is_some_and(|(text, at)| *text == prompt && motion_clock::since(*at) < COPIED_FOR);
         top.push(tagged(
             "plugin-agent-task".into(),
             row("plugin-agent-task", &p)
                 .title(crate::i18n::t("Try in a new agent session"))
-                .description(prompt)
+                .description(prompt.clone())
                 .child(
                     PushButton::new(
                         "plugin-agent-copy",

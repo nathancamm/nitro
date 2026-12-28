@@ -148,7 +148,7 @@ impl World {
         if self.page.tags_ardia_mutes {
             assert!(
                 !self.plays_aloud_while_held(),
-                "a page that keeps Ardia's mute never plays a held tab aloud"
+                "a page that keeps Nitrous's mute never plays a held tab aloud"
             );
         }
     }
@@ -172,7 +172,7 @@ impl World {
         assert_eq!(self.queued, 0, "settling drains every report");
         assert_eq!(
             self.page.muted, self.ardia.wanted,
-            "the page settles on Ardia's mute"
+            "the page settles on Nitrous's mute"
         );
         assert!(sends <= pending + 1, "settling never ping-pongs the page");
     }

@@ -1419,7 +1419,7 @@ pub(crate) mod tests {
             let new_theme = serde_json::Value::Object(file).to_string();
             let parsed = parse_theme_file("new.json", &new_theme);
             assert_eq!(parsed.problems, Vec::<String>::new());
-            assert_eq!(parsed.look, None, "a new theme looks like Ardia's own");
+            assert_eq!(parsed.look, None, "a new theme looks like Nitrous's own");
             let roles = parsed.roles.expect("roles");
             for dark in [true, false] {
                 assert_eq!(

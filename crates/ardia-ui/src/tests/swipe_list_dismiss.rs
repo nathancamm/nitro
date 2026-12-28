@@ -234,7 +234,7 @@ fn assert_little_list_gone(
             !view.history_swipe.list_open() && !view.history_swipe.engaged()
         })
         .expect("the window is open");
-    assert!(gone, "{how} dismisses Little Ardia's stuck history list");
+    assert!(gone, "{how} dismisses Little Nitrous's stuck history list");
     assert_eq!(
         host.swipe_list_notes(id),
         vec![SwipeList::Open, SwipeList::Abandoned]

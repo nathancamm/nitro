@@ -182,7 +182,7 @@ mod tests {
         catalog.sort_all_objects();
         assert_eq!(
             format!("{:x}", Sha256::digest(catalog.to_string())),
-            "b4f034e0cdf9c50fc40fd8554071fd460fdc798750e3f370bc82c0f9b8bc774e",
+            "8e3939e8bef0f8b30f0b1408a4cafe8b8622a96d2d4974e54059d924281670dd",
             "review changes to the ordered socket catalog and its schemas before updating the digest"
         );
     }
@@ -190,7 +190,7 @@ mod tests {
     #[test]
     fn every_method_that_asks_the_user_waits_long_enough_for_a_person_to_answer() {
         let asking: Vec<&SocketMethod> = methods()
-            .filter(|m| m.description.contains("Ardia asks"))
+            .filter(|m| m.description.contains("Nitrous asks"))
             .collect();
         assert!(
             asking.len() >= 4,

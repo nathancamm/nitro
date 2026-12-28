@@ -815,12 +815,11 @@ fn sent_copy() -> &'static SentCopy {
     })
 }
 
-pub const SHARING_TOGGLE: &str = "Share anonymous crash reports and usage stats";
 pub use crate::platform_copy::{
     DAILY_COUNT_SHORT, KEPT_ON_THIS_COMPUTER as KEPT_ON_THIS_MAC, RESET_BODY, SHARING_FOOTNOTE,
     VIEW_DATA_DETAIL,
 };
-pub const LOCAL_SUMMARY: &str = "Ardia keeps the last 7 days of what it records here (at most 8 MB), whether sharing is on or off, so a problem report can include what led up to it.";
+pub const LOCAL_SUMMARY: &str = "Nitrous keeps the last 7 days of what it records here (at most 8 MB) and sends none of it. View My Data saves a copy you can read.";
 pub const VIEW_DATA: &str = "View My Data";
 pub const EXPORT_FAILED: &str = "Couldn't save your data";
 pub const NO_ID: &str = "No anonymous ID yet";
@@ -871,7 +870,7 @@ pub fn watch_row_detail(status: &WatchStatus, until: &str) -> String {
 }
 
 pub fn appear_as(name: &str) -> String {
-    format!("You appear to us as {name}")
+    format!("This copy goes by {name}")
 }
 
 pub fn id_detail(install_id: &str) -> String {
@@ -880,7 +879,7 @@ pub fn id_detail(install_id: &str) -> String {
 }
 
 pub fn reset_done(name: &str) -> String {
-    format!("You now appear to us as {name}.")
+    format!("This copy now goes by {name}.")
 }
 
 pub fn exported_lines(lines: u64) -> String {
@@ -904,9 +903,8 @@ pub(crate) fn grouped_thousands(n: u64) -> String {
 }
 
 pub fn whats_sent_intro() -> String {
-    format!(
-        "Only while “{SHARING_TOGGLE}” is on, except what’s under “Even with sharing off” and “{KEPT_ON_THIS_MAC}”."
-    )
+    "Nitrous sends none of this. The list comes from Ardia, the browser Nitrous is based on."
+        .to_owned()
 }
 
 pub fn whats_sent_groups() -> Vec<(&'static str, &'static [String])> {
@@ -940,7 +938,7 @@ pub struct ControlApprovals {
     pub doorbell: bool,
 }
 
-pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Ardia asks before it can control Ardia. The ones you allowed for 30 minutes or always are listed here.";
+pub const ALLOWED_PROGRAMS_BASE: &str = "A program that isn't part of Nitrous asks before it can control Nitrous. The ones you allowed for 30 minutes or always are listed here.";
 
 pub fn control_approvals_of(value: &Value) -> ControlApprovals {
     ControlApprovals {
@@ -1285,8 +1283,8 @@ mod tests {
             .flat_map(|(_, items)| items.iter())
             .find(|item| item.contains("ardia command hook to decide"))
             .expect("the hook decisions line");
-        assert!(line.contains("how many answers Ardia used, how many answers it refused"));
-        assert!(!line.contains("of those Ardia refused"));
+        assert!(line.contains("how many answers Nitrous used, how many answers it refused"));
+        assert!(!line.contains("of those Nitrous refused"));
     }
 
     #[test]

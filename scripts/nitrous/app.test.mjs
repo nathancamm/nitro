@@ -97,6 +97,7 @@ test("Nitrous.app carries its own ID, name and wording, and only offers to open 
   assert.equal(OSAScriptingDefinition, "Ardia.sdef");
   assert.doesNotMatch(JSON.stringify(shown), /ardia/i);
   assert.match(info.NSLocalNetworkUsageDescription, /^Nitrous finds/);
+  assert.match(info.NSCalendarsFullAccessUsageDescription, /Nitrous/);
 });
 
 test("Nitrous.app shows its own icon, and the build stops rather than fall back to Ardia's", onMac, (t) => {

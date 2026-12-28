@@ -913,6 +913,8 @@ elif [[ "$brand" == nitrous ]]; then
     usage_text="$(plutil -extract "$usage" raw "$crate/resources/Info.plist")"
     run plutil -replace "$usage" -string "${usage_text//Ardia/Nitrous}" "$contents/Info.plist"
   done
+  usage_text="$(plutil -extract NSCalendarsFullAccessUsageDescription raw "$crate/resources/release/Info.plist")"
+  run plutil -replace NSCalendarsFullAccessUsageDescription -string "${usage_text//Ardia/Nitrous}" "$contents/Info.plist"
 else
   styled_icon=AppIcon
   app_name=Ardia

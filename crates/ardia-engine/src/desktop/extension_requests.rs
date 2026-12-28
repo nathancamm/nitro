@@ -122,7 +122,7 @@ fn requested_state(value: Option<&Value>) -> Result<Option<ExtensionWindowState>
         None | Some(Value::Null) => Ok(None),
         Some(state) => serde_json::from_value(state.clone())
             .map(Some)
-            .map_err(|_| "that window state isn't one Ardia knows"),
+            .map_err(|_| "that window state isn't one Nitrous knows"),
     }
 }
 
