@@ -102,7 +102,7 @@ mod tests {
         for front in [0, 1, 0, 1, 0] {
             focus(&windows, front, cx);
         }
-        let index = built(&windows[0], cx).expect("the front window has its index");
+        assert!(built(&windows[0], cx).is_some());
         assert_eq!(built(&windows[1], cx), None);
 
         windows[0].act(
@@ -115,10 +115,12 @@ mod tests {
             },
         );
         focus(&windows, 1, cx);
+        let index = built(&windows[1], cx).expect("the front window has its index");
         focus(&windows, 0, cx);
+        assert_eq!(built(&windows[0], cx), Some(index));
         focus(&windows, 1, cx);
         assert_eq!(built(&windows[0], cx), None);
-        assert!(built(&windows[1], cx).is_some());
+        assert_eq!(built(&windows[1], cx), Some(index));
         focus(&windows, 0, cx);
         assert_eq!(built(&windows[0], cx), Some(index));
         windows[0].view(cx, |view| {
