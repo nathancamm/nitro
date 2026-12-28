@@ -98,3 +98,52 @@ test("a setting uBlock Origin can't write is an error, and one without an answer
     assert.deepEqual(await call("send({what: 'setWhitelist', whitelist: 'example.com'})"), { value: null });
   }
 });
+
+function browserWith(tabs) {
+  const ran = [];
+  const events = {};
+  const event = (name) => ({ addListener: (heard) => { events[name] = heard; } });
+  const settings = { get() {}, set() {}, clear() {} };
+  const chrome = {
+    runtime: { getManifest: () => ({ content_scripts: [{ js: ["/js/contentscript.js"], all_frames: true, run_at: "document_start" }] }) },
+    tabs: {
+      TAB_ID_NONE: -1,
+      query: (wanted, done) => done(tabs),
+      executeScript: (tabId, { file, code, frameId, allFrames }) => ran.push({ tabId, ran: file ?? code.split("\n")[0], where: allFrames ? "all frames" : frameId }),
+      onActivated: event("activated"),
+      onCreated: event("created"),
+      onUpdated: event("updated"),
+      onRemoved: event("removed"),
+    },
+    webNavigation: { onCreatedNavigationTarget: event("target"), onBeforeNavigate: event("before"), onCommitted: event("committed") },
+    alarms: {},
+    browserAction: {},
+    contextMenus: {},
+    windows: {},
+    storage: { local: {} },
+    privacy: { network: { networkPredictionEnabled: settings, webRTCIPHandlingPolicy: settings }, websites: { hyperlinkAuditingEnabled: settings } },
+  };
+  return { chrome, events, ran };
+}
+
+test("a page that was open before uBlock Origin started gets its scriptlets once", bundled, async () => {
+  const open = (id, url, more) => ({ id, url, status: "complete", active: false, ...more });
+  const { chrome, events, ran } = browserWith([
+    open(1, "https://video.example/watch"),
+    open(2, "chrome://settings/"),
+    open(3, "https://asleep.example/", { status: "unloaded" }),
+    open(4, "https://plain.example/"),
+  ]);
+  Object.assign(globalThis, { self: globalThis, chrome, browser: chrome });
+  const scripting = await import(new URL("js/vapi-scripting.js", built.ext));
+  const frames = await import(new URL("js/vapi-contexts.js", built.ext));
+  await scripting.start((url) => {
+    const { hostname } = new URL(url);
+    return hostname === "plain.example" ? { hostname } : { hostname, mainCode: "ran()" };
+  });
+  await frames.start();
+  const scriptlets = () => ran.splice(0).filter((entry) => entry.ran.startsWith("// "));
+  assert.deepEqual(scriptlets(), [{ tabId: 1, ran: "// video.example", where: "all frames" }]);
+  events.committed({ tabId: 1, frameId: 0, parentFrameId: -1, url: "https://video.example/next" });
+  assert.deepEqual(scriptlets(), [{ tabId: 1, ran: "// video.example", where: 0 }]);
+});
