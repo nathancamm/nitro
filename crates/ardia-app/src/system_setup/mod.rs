@@ -224,14 +224,14 @@ mod tests {
 
     #[test]
     fn linux_and_windows_name_the_ardia_their_installers_register() {
-        assert_eq!(desktop_id(None), "ardia.desktop");
-        assert_eq!(desktop_id(Some("")), "ardia.desktop");
+        assert_eq!(desktop_id(None), "nitro.desktop");
+        assert_eq!(desktop_id(Some("")), "nitro.desktop");
         assert_eq!(
             desktop_id(Some("dev.ardia.Ardia")),
             "dev.ardia.Ardia.desktop"
         );
-        assert_eq!(desktop_id(Some("a b;rm")), "ardia.desktop");
-        assert_eq!(desktop_id(Some("../x")), "ardia.desktop");
+        assert_eq!(desktop_id(Some("a b;rm")), "nitro.desktop");
+        assert_eq!(desktop_id(Some("../x")), "nitro.desktop");
         assert!(says_yes(b"yes\n"));
         assert!(!says_yes(b"no\n"));
         assert!(!says_yes(b"yes please"));
