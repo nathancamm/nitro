@@ -6,8 +6,8 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const upstream = join(here, "../../scripts/linux/ardia-launch");
+const repo = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const upstream = join(repo, "scripts/linux/ardia-launch");
 const reported = ["ARDIA_DATA_DIR", "ARDIA_CONFIG_HOME", "ARDIA_CLI_HOME", "ARDIA_CLI_BIN_DIR", "ARDIA_DESKTOP", "APPDIR", "APPIMAGE", "BREAKPAD_DUMP_LOCATION"];
 
 function executable(path, body, shell = "/usr/bin/env bash") {
@@ -21,13 +21,13 @@ function machine(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const runtime = join(root, "opt/nitro/lib/ardia");
   mkdirSync(runtime, { recursive: true });
-  copyFileSync(join(here, "nitro-launch"), join(runtime, "ardia-launch"));
+  copyFileSync(join(repo, "nitro/linux/nitro-launch"), join(runtime, "ardia-launch"));
   writeFileSync(join(runtime, "ardia-launch-upstream"), readFileSync(upstream, "utf8").replaceAll("/proc/s", `${root}/proc/s`));
   for (const name of ["ardia-launch", "ardia-launch-upstream"]) chmodSync(join(runtime, name), 0o755);
   writeFileSync(join(runtime, "libardia_app.so"), "so");
   executable(join(runtime, "ardia"), `printf '%s\\0' "$@"\nprintf 'ENV\\0'\nfor name in ${reported.join(" ")}; do [[ -z "\${!name+set}" ]] || printf '%s\\0' "$name=\${!name}"; done`);
   mkdirSync(join(root, "bin"));
-  if (process.platform === "darwin") {
+  if (spawnSync("readlink", ["-m", "/"]).status !== 0) {
     executable(join(root, "bin/readlink"), "import os, sys\nprint(os.path.realpath(sys.argv[-1]))", "/usr/bin/env python3");
   }
   for (const folder of ["home/.local/share/ardia-gpui/Chromium", "home/.local/share/ardia/cli", "home/.config/ardia/Default", "data/ardia-gpui", "data/ardia", "config/ardia", "mine"]) {
