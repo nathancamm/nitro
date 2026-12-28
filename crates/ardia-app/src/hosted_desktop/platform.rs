@@ -9,6 +9,8 @@ pub(crate) const ENGINE_READS_ENV_DATA_DIR: bool = cfg!(windows);
 
 pub(crate) fn remember_own_executable() {}
 
+pub(crate) fn warm_graphics_drivers() {}
+
 pub(crate) fn sync_native_messaging(_: &LaunchConfig) -> Option<StopBy> {
     None
 }

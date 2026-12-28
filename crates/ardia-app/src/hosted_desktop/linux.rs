@@ -5,6 +5,7 @@ use crate::cli::LaunchConfig;
 pub(crate) use crate::control_peer::remember_own_executable;
 use crate::coordinator::AppCoordinator;
 use crate::hosted_desktop::StopBy;
+pub(crate) use gpui_platform::warm_graphics_drivers;
 
 pub(crate) const ENGINE_READS_ENV_DATA_DIR: bool = false;
 

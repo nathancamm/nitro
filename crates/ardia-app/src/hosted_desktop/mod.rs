@@ -105,6 +105,7 @@ pub fn start(
     anyhow::ensure!(!is_running(), "the app already runs on this thread");
     crate::boot::prepare_environment(&config);
     platform::remember_own_executable();
+    platform::warm_graphics_drivers();
     let Prepared {
         instance,
         unanswered,

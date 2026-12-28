@@ -53,6 +53,15 @@ pub fn attached_windows_application(
     any(target_os = "linux", target_os = "freebsd"),
     not(target_env = "ohos")
 ))]
+pub fn warm_graphics_drivers() {
+    #[cfg(any(feature = "wayland", feature = "x11"))]
+    gpui_linux::warm_graphics_drivers();
+}
+
+#[cfg(all(
+    any(target_os = "linux", target_os = "freebsd"),
+    not(target_env = "ohos")
+))]
 pub use gpui_linux::{
     ATTACHED_NEEDS_X11, FdInterest, HostLoop, HostWatch, HostWaylandDisplay, NativeViewFrame,
     NativeViewNotice, settle_native_view_notices, x11_popup_lost_keyboard_since,

@@ -7,6 +7,8 @@ mod wgpu_renderer;
 pub use cosmic_text_system::*;
 #[cfg(not(target_family = "wasm"))]
 pub use fast::device_recovery::DeviceRecovery;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+pub use fast::driver_warmup::warm_graphics_drivers;
 pub use fast::dynamic_textures::WgpuDynamicTexture;
 pub use fast::font_weights;
 pub use fast::late_fonts::LateFonts;

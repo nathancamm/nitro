@@ -8,5 +8,7 @@ pub use linux::{
     NativeViewNotice, attached_linux_platform, current_platform, linux_platform,
     settle_native_view_notices,
 };
+#[cfg(any(feature = "wayland", feature = "x11"))]
+pub use gpui_wgpu::warm_graphics_drivers;
 #[cfg(feature = "wayland")]
 pub use linux::{WaylandShellSurfaces, wayland_shell_surfaces};

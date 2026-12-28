@@ -17,6 +17,8 @@ pub(crate) mod composition;
 pub(crate) mod deferred;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) mod device_recovery;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+pub(crate) mod driver_warmup;
 pub(crate) mod dynamic_textures;
 pub(crate) mod emoji_fonts;
 #[cfg(not(target_family = "wasm"))]
