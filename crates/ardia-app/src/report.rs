@@ -907,7 +907,7 @@ impl ReportHub {
             return dir.clone();
         }
         let base = self.data_dir.as_ref().map_or_else(
-            || std::env::temp_dir().join("ArdiaReport"),
+            || std::env::temp_dir().join("NitroReport"),
             |d| d.join(DRAFTS_FOLDER),
         );
         let dir = base.join(uuid::Uuid::new_v4().to_string());

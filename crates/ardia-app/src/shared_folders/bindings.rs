@@ -99,9 +99,9 @@ impl SharedFolders {
         });
         let location = instance.unwrap_or_else(|| {
             if real {
-                icloud_drive().join("Ardia Shared")
+                icloud_drive().join(ardia_platform::brand::SHARED_FOLDER)
             } else {
-                data_dir.join("Ardia Shared")
+                data_dir.join(ardia_platform::brand::SHARED_FOLDER)
             }
         });
         let icloud_available = !real || crate::sync_engine::vault::is_dir(&icloud_drive());

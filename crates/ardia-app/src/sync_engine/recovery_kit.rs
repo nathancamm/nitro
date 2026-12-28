@@ -12,7 +12,7 @@ pub use platform::{created_date, pdf, preview_png, qr_png};
 
 pub const PDF_NAME: &str = "Ardia Recovery Kit.pdf";
 pub const TEXT_NAME: &str = "Ardia Recovery Kit.txt";
-pub const TEMPORARY_FOLDER: &str = "Ardia Recovery Kit";
+pub const TEMPORARY_FOLDER: &str = ardia_platform::brand::RECOVERY_KIT_FOLDER;
 pub const HIDDEN_WORD: &str = "••••••";
 pub const QR_SCALE: f64 = 8.0;
 
