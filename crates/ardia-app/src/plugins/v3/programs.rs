@@ -374,7 +374,11 @@ impl Linker {
             plugin: request.id.clone(),
             version: version.to_owned(),
             steps,
-            environment: after_update::child_environment(places, &self.data_dir, None),
+            environment: after_update::child_environment(
+                places,
+                &self.data_dir,
+                self.data_dir.join("CLI").to_str(),
+            ),
             places: places.clone(),
             trusted: Box::new(move |folder| programs::still_pinned(folder, &pinned)),
             still_asked: Box::new(move || {
@@ -398,13 +402,7 @@ impl Linker {
                 crate::plugins::official::instance_value(&text, legacy_install::CLI_HOME_KEY)
             })
         });
-        legacy_install::resolve(
-            id,
-            spec,
-            home.as_deref(),
-            self.isolated,
-            cli_home.as_deref(),
-        )
+        legacy_install::resolve(id, spec, home.as_deref(), true, cli_home.as_deref())
     }
 
     pub fn join_after_updates(&self) {
