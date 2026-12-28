@@ -82,6 +82,7 @@ pub fn trim_memory_caches(
     primitives::favicon::trim_caches(aggressive, active_tabs)
         + winter_icon::trim_caches(aggressive)
         + sidebar::trim_page_snapshots(active_profiles)
+        + omnibox::parked_index::trim(active_profiles)
 }
 
 pub fn open_browser_window(
