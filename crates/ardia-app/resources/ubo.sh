@@ -8,7 +8,7 @@ UBO_VERSION="1.78.2"
 UBO_ASSET_ID="934592324"
 UBO_SHA256="c6a2b7f3ec9fdf2646e3777f4e9a798ef554fdeba351e8314bc614fefa3d40c7"
 UBO_KEY="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyqQYDhKkM6NlQjOgb11DpHQHsqvK4IMPDIDhvmR47JDGOrf/UyI6+wmx9MfMuqzUBFigip+57UUr+mWoWtI4eNga1zKb8wEphTDmm0Oo0NHInSlN5t8FmUEPjJ0WVf+CiwA3ucf32OAe+1akOLtMAgHqe4jax7k/b69miKDz3gvi7lEPmP+H4XDoQ3dOSgEHyjyP4Nf7QgPPrvK2zkB+8q17T0w2bTApETDDkr45K563pxBqb7i9JmYPP+sXQEB8qDevA5BlPAYBAINFZPOO+SOPpMUguOSA/eb1mjNcfLMGwJs1Zn5ejxqT3RgceqjrN86AgpQvCVeqFtcal/LZFwIDAQAB"
-UBO_PATCH="57"
+UBO_PATCH="58"
 ubo="$vendor/ubo"
 stamp="$UBO_VERSION-$UBO_PATCH"
 py="$(command -v python3 || command -v python)"
@@ -289,6 +289,21 @@ patch("js/start.js",
 patch("js/vapi-background.js",
       "    if ( webext.storage.managed instanceof Object === false ) {\n        return {",
       "    if ( true ) {\n        return {")
+patch("js/vapi-background.js",
+      "            callback(response);\n"
+      "        }).catch(( ) => {\n"
+      "            callback();\n"
+      "        });\n"
+      "        return true;\n",
+      "            callback(response ?? null);\n"
+      "        }).catch(reason => {\n"
+      "            ubolog(reason);\n"
+      "            callback({ ardiaFailed: true });\n"
+      "        });\n"
+      "        return true;\n")
+patch("js/vapi-client.js",
+      "                resolve(response);\n",
+      "                resolve(response?.ardiaFailed === true ? undefined : response);\n")
 patch("js/start.js",
       "        if ( lastVersionInt === 0 && vAPI.webextFlavor.soup.has('chromium') ) {\n"
       "            vAPI.app.restart();\n"
