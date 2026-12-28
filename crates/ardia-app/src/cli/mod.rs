@@ -2,6 +2,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use ardia_engine::LaunchOptions;
+use ardia_engine::launch::KeychainItem;
 use ardia_platform::OsKind;
 use ardia_state::platform::PlatformProfile;
 
@@ -441,8 +442,9 @@ impl LaunchConfig {
         options.program = self.program.clone();
         options.scratch_data_dir = self.scratch;
         options.mock_keychain = self.scratch || !team_signed();
-        options.keychain_item_is_anothers =
-            !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM;
+        if !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM {
+            options.keychain_item = KeychainItem::AnotherBrowsers;
+        }
         options.background = self.background;
         options.allow_audio = self.engine_flags.allow_audio;
         options.allow_occlusion = self.engine_flags.allow_occlusion;

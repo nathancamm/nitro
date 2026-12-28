@@ -272,7 +272,7 @@ fn urls_switches_and_launch_services_noise_are_sorted() {
     assert_eq!(mac_data_folder(Some("a/b")), DEV_DATA_FOLDER);
     let options = config.launch_options();
     assert_eq!(options.mock_keychain, !team_signed());
-    assert!(options.keychain_item_is_anothers);
+    assert_eq!(options.keychain_item, KeychainItem::AnotherBrowsers);
     assert!(
         options
             .to_args()
