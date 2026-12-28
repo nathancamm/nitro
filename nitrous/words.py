@@ -8,7 +8,7 @@ SKIPPED = re.compile(
     r'brand\.rs$|ardia-engine/src/(?:desktop_ops|engine_api|launch|loader|windows)|/freeze/|/locked/tests/|/profile_folder\.rs$|/child_cpu/|/cli/(?:folders|windows)|/installed_apps/|/linux_update_kind|/notifications_toast|/omnibox/labels\.rs$'
     r'|/system_probe/windows|/webui_import|/windows_updates|/fixtures/')
 KEEPS_THE_BARE_NAME = re.compile(r'/adopt/|/cli/|/control_protocol\.rs$|/hosted_desktop/|/idle_profiles/deletion/tests|/plugins/official/fetch')
-KEPT_PHRASE = re.compile(r'Ardia (?:Crash Reports|GPUI|Helper|Dev\b|Browser|Find|Scripts|Share Staging|Tab History|put back)|belongs? to Ardia|modified version of Ardia|comes from Ardia|This Ardia\'s engine can\'t do that yet; update Ardia|Ardia\'s own and chrome://|beside (?:any )?Ardia')
+KEPT_PHRASE = re.compile(r'Ardia (?:Crash Reports|GPUI|Ltd|Helper|Dev\b|Browser|Find|Scripts|Share Staging|Tab History|put back)|belongs? to Ardia|modified version of Ardia|comes from Ardia|This Ardia\'s engine can\'t do that yet; update Ardia|Ardia\'s own and chrome://|beside (?:any )?Ardia')
 WORD = re.compile(r'(?:(?<![A-Za-z0-9_./\\$@-])|(?<=\\n))Ardia(?!\\(?!n)|[A-Za-z0-9_/=({-]|\.[A-Za-z])')
 IN_A_SHOWN_PATH = re.compile(r'(?<=[/\\])Ardia(?= (?:Sync|Bookmarks)\b)')
 LITERAL = re.compile(r'r(#*)".*?"\1|"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.[^\']*)\'|//[^\n]*', re.S)
