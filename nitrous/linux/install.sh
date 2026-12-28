@@ -17,7 +17,7 @@ It writes only these:
   /opt/nitrous                                 the browser
   /opt/nitrous.new, /opt/nitrous.old             only while it swaps the new copy in
   /usr/local/bin/nitrous                       the command
-  /usr/local/share/applications/nitrous*.desktop
+  /usr/local/share/applications/nitrous*.desktop, and mimeinfo.cache beside them
   /usr/local/share/icons/hicolor/*/apps/nitrous.png
   /etc/apparmor.d/nitrous                      where AppArmor reads the 4.0 ABI
 
@@ -122,6 +122,10 @@ for index in "${!sources[@]}"; do
     install -m 0644 "${sources[index]}" "${targets[index]}"
   fi
 done
+
+if [[ -z "$prefix" ]] && command -v update-desktop-database >/dev/null; then
+  update-desktop-database -q /usr/local/share/applications || true
+fi
 
 if [[ -n "$profile" ]]; then
   write_from "$profile" "s|/opt/nitrous/|$installed/|" "$package/share/apparmor.d/nitrous"

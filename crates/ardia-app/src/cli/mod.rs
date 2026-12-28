@@ -440,9 +440,9 @@ impl LaunchConfig {
         options.test_hooks = test_hooks;
         options.program = self.program.clone();
         options.scratch_data_dir = self.scratch;
-        options.mock_keychain = self.scratch
-            || !team_signed()
-            || !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM;
+        options.mock_keychain = self.scratch || !team_signed();
+        options.keychain_item_is_anothers =
+            !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM;
         options.background = self.background;
         options.allow_audio = self.engine_flags.allow_audio;
         options.allow_occlusion = self.engine_flags.allow_occlusion;
