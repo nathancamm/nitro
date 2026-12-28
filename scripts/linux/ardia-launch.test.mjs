@@ -602,7 +602,7 @@ test("a folder full of AppArmor profiles is searched with a few programs, not on
   mkdirSync(join(folder, "abstractions"), { recursive: true });
   for (let i = 0; i < 60; i++) writeFileSync(join(folder, `app-${i}`), `profile app-${i} /usr/bin/app-${i} {\n  userns,\n}\n`);
   const grep = spawnSync("bash", ["-c", "command -v grep"], { encoding: "utf8" }).stdout.trim();
-  executable(join(root, "bin/grep"), `printf x >> "${root}/greps"\nexec ${grep} "$@"`);
+  executable(join(root, "bin/grep"), `printf x >> "${root}/greps"\nfor option; do case $option in -d|--null) exit 2;; esac; done\nexec ${grep} "$@"`);
   const check = /apparmor_grants_userns\(\) \{\n[\s\S]*?\n\}\n/.exec(readFileSync(LAUNCHER, "utf8"))[0].replaceAll("/etc/apparmor.d", folder);
   const browser = join(root, "ardia");
   writeFileSync(browser, "");
