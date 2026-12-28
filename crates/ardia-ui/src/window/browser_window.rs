@@ -1168,7 +1168,11 @@ impl BrowserWindowView {
         let switched = browser.profile_id != self.shown_profile;
         if changed
             && topics.intersects(
-                Topics::HISTORY | Topics::BOOKMARKS | Topics::TYPED_REDIRECTS | Topics::WINDOWS,
+                Topics::HISTORY
+                    | Topics::BOOKMARKS
+                    | Topics::TYPED_REDIRECTS
+                    | Topics::WINDOWS
+                    | Topics::FOCUS,
             )
         {
             self.warm_active_index(switched, cx);
