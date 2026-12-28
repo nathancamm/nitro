@@ -138,6 +138,7 @@ mod plugin_commands;
 mod popover_leaving_key;
 mod popover_motion;
 mod press_scale_reduce_motion;
+mod press_switches_tab;
 mod profile_reorder;
 mod profile_swipe;
 mod profile_swipe_backdrop;
