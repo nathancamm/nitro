@@ -37,7 +37,8 @@ pub fn google_drive_location(account: &str) -> String {
     format!("{GOOGLE_DRIVE_PREFIX}{account}")
 }
 
-pub const STALE_ICLOUD_DEFAULTS: [&str; 2] = [
+pub const STALE_ICLOUD_DEFAULTS: [&str; 3] = [
+    "Library/Mobile Documents/com~apple~CloudDocs/Nitro Sync",
     "Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync",
     "Library/Mobile Documents/com~apple~CloudDocs/Netnyahoo Sync",
 ];

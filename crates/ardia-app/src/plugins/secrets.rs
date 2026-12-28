@@ -6,8 +6,8 @@ use parking_lot::{Condvar, Mutex};
 
 use crate::platform::plugin_secrets as keychain;
 
-pub const PLUGIN_KEYCHAIN_SERVICE: &str = "Ardia Connected Accounts";
-pub const EARLIER_PLUGIN_KEYCHAIN_SERVICE: &str = "Ardia Plugins";
+pub const PLUGIN_KEYCHAIN_SERVICE: &str = ardia_platform::brand::ACCOUNTS_SERVICE;
+pub const EARLIER_PLUGIN_KEYCHAIN_SERVICE: &str = ardia_platform::brand::EARLIER_PLUGIN_SERVICE;
 
 pub fn read_moving_earlier(
     current: impl FnOnce() -> Result<Option<String>, String>,

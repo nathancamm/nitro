@@ -13,13 +13,13 @@ pub struct Schema {
 }
 
 pub const CONNECTED_ACCOUNTS: Schema = Schema {
-    name: "dev.ardia.linux.ConnectedAccount",
-    label: "Ardia Connected Accounts",
+    name: ardia_platform::brand::LINUX_ACCOUNTS_SCHEMA,
+    label: ardia_platform::brand::ACCOUNTS_SERVICE,
 };
 
 pub const SYNC_KEY: Schema = Schema {
-    name: "dev.ardia.linux.SyncKey",
-    label: "Ardia Sync Key",
+    name: ardia_platform::brand::LINUX_SYNC_KEY_SCHEMA,
+    label: ardia_platform::brand::SYNC_KEY_SERVICE,
 };
 
 pub const ACCOUNT_ATTRIBUTE: &str = "account";
@@ -427,7 +427,7 @@ mod kwallet {
     use super::chromium::SafeStorage;
     use super::{Failure, MAX_SECRET_BYTES, run};
 
-    const APP_ID: &str = "Ardia";
+    const APP_ID: &str = ardia_platform::brand::NAME;
     const DAEMONS: [(&str, &str); 2] = [
         ("org.kde.kwalletd6", "/modules/kwalletd6"),
         ("org.kde.kwalletd5", "/modules/kwalletd5"),
@@ -563,7 +563,7 @@ mod tests {
             let items = matching(
                 &service,
                 &[
-                    ("xdg:schema", "dev.ardia.linux.SyncKey"),
+                    ("xdg:schema", "io.github.nathancamm.nitro.linux.SyncKey"),
                     ("account", account.as_str()),
                 ],
             )
@@ -576,7 +576,7 @@ mod tests {
         })
         .unwrap();
         assert_eq!(found.0.get("account"), Some(&account));
-        assert_eq!(found.1, "Ardia Sync Key");
+        assert_eq!(found.1, "Nitro Sync Key");
         assert_eq!(found.2.content_type(), oo7::ContentType::Text);
         assert_eq!(found.2.as_bytes(), b"0a0b");
         clear(&SYNC_KEY, &account).unwrap();

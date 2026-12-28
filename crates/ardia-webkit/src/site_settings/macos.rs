@@ -44,7 +44,7 @@ mod mac {
         RULE_STORE.with(|cell| {
             let mut cell = cell.borrow_mut();
             if cell.is_none() {
-                let folder = std::env::temp_dir().join("ArdiaSiteRules");
+                let folder = std::env::temp_dir().join("NitroSiteRules");
                 let _ = std::fs::create_dir_all(&folder);
                 let url = objc2_foundation::NSURL::fileURLWithPath(&NSString::from_str(
                     &folder.to_string_lossy(),
