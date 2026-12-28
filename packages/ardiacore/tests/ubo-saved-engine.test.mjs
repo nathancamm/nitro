@@ -36,6 +36,12 @@ function block(source, inside) {
   return source.slice(source.lastIndexOf("\n{\n", at) + 1, end);
 }
 
+function section(source, from, to) {
+  const at = source.indexOf(from);
+  assert.notEqual(at, -1, `uBlock Origin has ${from}`);
+  return source.slice(at, source.indexOf(to, at) + to.length);
+}
+
 function shippedFunction(source, from) {
   const at = source.indexOf(from);
   assert.notEqual(at, -1, `uBlock Origin has ${from.trim()}`);
@@ -176,6 +182,8 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
     staticFilteringReverseLookup: { resetLists() {} },
     cacheStorage: { set() {} },
     logger: { writeOne() {} },
+    setTimeout: time.set,
+    clearTimeout: time.clear,
     ubolog() {},
     broadcast() {},
     filteringBehaviorChanged() {},
@@ -183,6 +191,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
   const functions = `let lastVersionInt = 0, thisVersionInt = 0;
   ${shippedFunction(source.start, "const onVersionReady = async lastVersion => {\n")}
   ${shippedFunction(source.start, "const onCacheSettingsReady = async (fetched = {}) => {\n")}
+  ${section(source.storage, "const ardiaCompiling = new Map();", "\n    ardiaCompiling.set(assetKey, job);\n};\n")}
   ${texts ? shippedFunction(source.storage, "µb.getCompiledFilterList = async function(assetKey) {\n") : ""}
   µb.start = async () => {
     await onVersionReady(${JSON.stringify(lastVersion)});
@@ -191,7 +200,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
     else µb.usedSaved = true;
     µb.readyToFilter = true;
   };`;
-  vm.runInContext(`${block(source.storage, "const loadedListKeys = [];")}\n${block(source.storage, "µb.selfieManager = { load, create, destroy };")}\n${functions}`, context);
+  vm.runInContext(`${block(source.storage, "const loadedListKeys = [];")}\n${block(source.storage, "µb.selfieManager = { load, create, destroy, saveBuilt };")}\n${functions}`, context);
   return { µb, disk, network, extended, time, recompiled };
 }
 
