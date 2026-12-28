@@ -27,7 +27,7 @@ const MAX_FRAMES: usize = 16;
 const MAX_FRAME_TEXT: usize = 512;
 const WORLD: &str = "ardia-challenge";
 const POLICY_OFF: &str = "DevTools is turned off for this tab by your administrator";
-const OWN_PAGE: &str = "Nitrous's own and chrome:// pages can't be read";
+const OWN_PAGE: &str = "Ardia's own and chrome:// pages can't be read";
 const OWN_SCHEMES: &[&str] = &[
     "chrome:",
     "chrome-untrusted:",

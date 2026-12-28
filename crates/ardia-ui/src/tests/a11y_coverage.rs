@@ -328,13 +328,6 @@ const OLD: &[Old] = &[
         Exactly("Default profile"),
     ),
     old(
-        "settings/panes/ShareDiagnostics.tsx",
-        "{SHARING_COPY.toggle}",
-        S::General,
-        Role::Switch,
-        Exactly(crate::settings::data::SHARING_TOGGLE),
-    ),
-    old(
         "settings/panes/SiteSettings.tsx",
         "\"Block autoplay on every site\"",
         S::Sites,

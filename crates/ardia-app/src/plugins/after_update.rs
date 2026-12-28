@@ -444,6 +444,9 @@ pub fn child_environment(
         .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
         .filter(|(k, _)| !k.starts_with("ARDIA_"))
         .collect();
+    environment.retain(|(key, _)| key != "DO_NOT_TRACK");
+    environment.push(("DO_NOT_TRACK".into(), "1".into()));
+    environment.push(("ARDIA_TELEMETRY".into(), "0".into()));
     if places.confined.is_none() {
         return environment;
     }

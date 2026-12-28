@@ -444,7 +444,7 @@ fn missing_tab_services_signal_the_cli_fallback() {
     });
     let missing = (
         "failed".to_owned(),
-        "This Nitrous's engine can't do that yet; update Nitrous.".to_owned(),
+        "This Ardia's engine can't do that yet; update Ardia.".to_owned(),
     );
     assert_eq!(replies.each_ref().map(error), [missing.clone(), missing]);
 }

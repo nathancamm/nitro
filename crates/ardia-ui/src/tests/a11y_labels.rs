@@ -294,7 +294,6 @@ fn general_settings_toggles_carry_their_row_titles(cx: &mut TestAppContext) {
         &[
             (Role::Switch, "Separate folder for each profile"),
             (Role::Switch, "Ask where to save each file"),
-            (Role::Switch, crate::settings::data::SHARING_TOGGLE),
         ],
     );
 }

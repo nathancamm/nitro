@@ -844,7 +844,7 @@ mod tests {
         );
         assert_eq!(tab.label(), "github.com");
         assert_eq!(tab.display_title(), "github.com/ardia");
-        tab.title = "Ardia\non GitHub".into();
+        tab.title = "Nitrous\non GitHub".into();
         assert_eq!(tab.display_title(), "Nitrous on GitHub");
         tab.custom_title = Some("Code".into());
         assert_eq!(tab.label(), "Code");

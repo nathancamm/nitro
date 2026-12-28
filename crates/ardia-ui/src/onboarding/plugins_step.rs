@@ -149,7 +149,7 @@ impl PluginsStep {
             if !ready {
                 return "Finish setting up Command Line in Settings → Plugins.";
             }
-            "Start a new agent session and ask “Use Nitrous to read the title of example.com in a temporary tab, then close it.”"
+            "Settings → Plugins → Command Line has a prompt that shows your agent how to use Nitrous."
         } else {
             "Open a new terminal to use it."
         }
@@ -367,7 +367,7 @@ impl OnboardingWindowView {
                     .iter()
                     .any(|p| p.name == "cli" && self.plugins_step.is_picked(p)) =>
             {
-                Some("Let programs control Nitrous and install skills for detected coding agents.")
+                Some("Let programs and coding agents control Nitrous with its own command.")
             }
             Phase::Installed => {
                 let ready = self
@@ -576,13 +576,13 @@ mod tests {
         step.finished_one("other", Ok(()));
         step.finished_one("cli", Err("Cancelled".into()));
         step.settle();
-        assert!(!step.installed_subtitle(true).contains("example.com"));
+        assert!(!step.installed_subtitle(true).contains("your agent"));
         step.finished_one("cli", Ok(()));
         step.settle();
-        assert!(!step.installed_subtitle(false).contains("example.com"));
-        assert!(step.installed_subtitle(true).contains("example.com"));
+        assert!(!step.installed_subtitle(false).contains("your agent"));
+        assert!(step.installed_subtitle(true).contains("your agent"));
         step.reset();
-        assert!(!step.installed_subtitle(true).contains("example.com"));
+        assert!(!step.installed_subtitle(true).contains("your agent"));
     }
 
     #[test]

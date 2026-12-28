@@ -241,10 +241,10 @@ pub fn choose_sync_folder_detail(platform: Platform) -> String {
 pub const fn sync_qr_note(platform: Platform) -> &'static str {
     match platform {
         Platform::Mac => {
-            "Click Show Code. On your iPhone, open Nitrous, tap Sync With Computer, and scan the code. For another Mac, you can also scan it with your iPhone’s camera and paste the words there with Universal Clipboard."
+            "Click Show Code. Scan it with your iPhone’s camera, then paste the words on the other Mac with Universal Clipboard."
         }
         Platform::Windows | Platform::Linux => {
-            "Click Show Code. On your phone, open Nitrous and scan the code. For another computer, enter the 24 words there instead."
+            "Click Show Code, then enter the 24 words on the other computer."
         }
     }
 }
@@ -349,14 +349,10 @@ pub const fn view_data_detail(platform: Platform) -> &'static str {
 
 pub const fn reset_body(platform: Platform) -> &'static str {
     match platform {
-        Platform::Mac => {
-            "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this Mac is deleted."
-        }
-        Platform::Windows => {
-            "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this PC is deleted."
-        }
+        Platform::Mac => "Nitrous makes a new random ID and deletes the copy kept on this Mac.",
+        Platform::Windows => "Nitrous makes a new random ID and deletes the copy kept on this PC.",
         Platform::Linux => {
-            "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this computer is deleted."
+            "Nitrous makes a new random ID and deletes the copy kept on this computer."
         }
     }
 }
@@ -381,7 +377,7 @@ pub const fn password_manager_apps_note(platform: Platform, in_applications: boo
 pub const fn passwords_detail(platform: Platform) -> &'static str {
     match platform {
         Platform::Mac => {
-            "Saved on this Mac, separately for each profile, and encrypted with a key in your Keychain."
+            "Saved on this Mac, separately for each profile. Nitrous can’t protect them with your Keychain yet, so keep important ones in a password manager."
         }
         Platform::Windows => {
             "Saved on this PC, separately for each profile, and encrypted with a key in Windows protected storage."
@@ -658,7 +654,7 @@ mod tests {
                 Platform::Mac,
                 [
                     "Pick any folder that syncs across your devices, like one in iCloud Drive or Dropbox.",
-                    "Click Show Code. On your iPhone, open Nitrous, tap Sync With Computer, and scan the code. For another Mac, you can also scan it with your iPhone’s camera and paste the words there with Universal Clipboard.",
+                    "Click Show Code. Scan it with your iPhone’s camera, then paste the words on the other Mac with Universal Clipboard.",
                     "On your other Mac, open Nitrous › Settings › General › Sync and choose the same sync folder. Then click Enter Recovery Phrase and enter the 24 words of your recovery phrase.",
                     "Syncing will stop on this device. To sync with your other devices again, you’ll need one that is still syncing, or the recovery phrase from your Recovery Kit. You can also set up sync from scratch in an empty folder. Everything on this Mac stays as it is.",
                     "Would you also like to permanently delete your synced data from the sync folder? This will stop syncing on all your other devices too. To sync again, you’ll need to set up each device from scratch. Your data on each Mac stays.",
@@ -668,7 +664,7 @@ mod tests {
                 Platform::Windows,
                 [
                     "Pick any folder that syncs across your devices, like OneDrive, Dropbox, Google Drive, or Syncthing.",
-                    "Click Show Code. On your phone, open Nitrous and scan the code. For another computer, enter the 24 words there instead.",
+                    "Click Show Code, then enter the 24 words on the other computer.",
                     "On your other PC, open Nitrous › Settings › General › Sync and choose the same sync folder. Then click Enter Recovery Phrase and enter the 24 words of your recovery phrase.",
                     "Syncing will stop on this device. To sync with your other devices again, you’ll need one that is still syncing, or the recovery phrase from your Recovery Kit. You can also set up sync from scratch in an empty folder. Everything on this PC stays as it is.",
                     "Would you also like to permanently delete your synced data from the sync folder? This will stop syncing on all your other devices too. To sync again, you’ll need to set up each device from scratch. Your data on each PC stays.",
@@ -678,7 +674,7 @@ mod tests {
                 Platform::Linux,
                 [
                     "Pick any folder that syncs across your devices, like OneDrive, Dropbox, Google Drive, or Syncthing.",
-                    "Click Show Code. On your phone, open Nitrous and scan the code. For another computer, enter the 24 words there instead.",
+                    "Click Show Code, then enter the 24 words on the other computer.",
                     "On your other computer, open Nitrous › Settings › General › Sync and choose the same sync folder. Then click Enter Recovery Phrase and enter the 24 words of your recovery phrase.",
                     "Syncing will stop on this device. To sync with your other devices again, you’ll need one that is still syncing, or the recovery phrase from your Recovery Kit. You can also set up sync from scratch in an empty folder. Everything on this computer stays as it is.",
                     "Would you also like to permanently delete your synced data from the sync folder? This will stop syncing on all your other devices too. To sync again, you’ll need to set up each device from scratch. Your data on each computer stays.",
@@ -763,7 +759,7 @@ mod tests {
                 "Either way, Nitrous sends nothing from this Mac.",
                 "Nitrous sends none of this anywhere. It stays on this Mac, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in Finder.",
-                "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this Mac is deleted.",
+                "Nitrous makes a new random ID and deletes the copy kept on this Mac.",
             ]
         );
         assert_eq!(
@@ -773,7 +769,7 @@ mod tests {
                 "Either way, Nitrous sends nothing from this PC.",
                 "Nitrous sends none of this anywhere. It stays on this PC, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in File Explorer.",
-                "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this PC is deleted.",
+                "Nitrous makes a new random ID and deletes the copy kept on this PC.",
             ]
         );
         assert_eq!(
@@ -783,7 +779,7 @@ mod tests {
                 "Either way, Nitrous sends nothing from this computer.",
                 "Nitrous sends none of this anywhere. It stays on this computer, and this setting doesn't sync.",
                 "Saves the local copy to your Downloads folder and shows it in Files.",
-                "Nitrous makes a new random ID. Anything sent from now on can't be tied to what was sent before, and the copy kept on this computer is deleted.",
+                "Nitrous makes a new random ID and deletes the copy kept on this computer.",
             ]
         );
     }
@@ -801,7 +797,7 @@ mod tests {
         assert_eq!(
             copy(Platform::Mac),
             [
-                "Saved on this Mac, separately for each profile, and encrypted with a key in your Keychain.",
+                "Saved on this Mac, separately for each profile. Nitrous can’t protect them with your Keychain yet, so keep important ones in a password manager.",
                 "Unlock with Touch ID or your login password to see them.",
                 "1Password, Bitwarden, KeePassXC and Proton Pass extensions connect to their Mac apps. For 1Password, add Nitrous once: in the 1Password app, open Settings › Browser › Add Browser and choose Nitrous.",
                 "1Password, Bitwarden, KeePassXC and Proton Pass extensions connect to their Mac apps. For 1Password, move Nitrous to your Applications folder and reopen it (1Password only connects to browsers there), then in the 1Password app open Settings › Browser › Add Browser and choose it.",

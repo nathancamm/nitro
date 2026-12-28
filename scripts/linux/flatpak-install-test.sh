@@ -228,7 +228,7 @@ def call_ready(method, params=None):
     try:
         return call(method, params)
     except RuntimeError as error:
-        if "Ardia didn" + chr(39) + "t answer in time" in str(error):
+        if "didn" + chr(39) + "t answer in time" in str(error):
             return None
         raise
 try:
@@ -336,7 +336,7 @@ def call_ready(method, params=None):
     try:
         return call(method, params)
     except RuntimeError as error:
-        if "Ardia didn" + chr(39) + "t answer in time" in str(error):
+        if "didn" + chr(39) + "t answer in time" in str(error):
             return None
         raise
 def installed_cdm():

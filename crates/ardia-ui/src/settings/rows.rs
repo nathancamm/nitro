@@ -734,8 +734,6 @@ pub const ROWS: &[Row] = &[
         .keys("version update about check for updates now engine chromium license"),
     row("general.secureDns", General, "Privacy", "Use secure DNS", Control::Custom(C::SecureDns))
         .keys("dns over https doh custom dns provider encrypted cloudflare google quad9 nextdns"),
-    row("general.shareDiagnostics", General, "Privacy", crate::settings::data::SHARING_TOGGLE, Control::Custom(C::ShareDiagnostics))
-        .keys("telemetry analytics diagnostics crash share anonymous crash reports and usage stats"),
     row("general.crashDetails", General, "Privacy", "What's sent", Link(Act::Command(crate::settings::general_subpages::OPEN_CRASH_DETAILS)))
         .says("What's sent and what's kept on this computer.")
         .keys("telemetry data collection analytics usage data what's sent"),
@@ -797,7 +795,7 @@ pub const ROWS: &[Row] = &[
         .says("From the Chrome Web Store. Each profile has its own.")
         .keys("add ons plugins installed extensions install extension url add from a link developer mode load unpacked extension"),
     row("profiles.webStore", Profiles, "Extensions", "Get extensions", Button("Open Web Store", Act::ProfileUrl("https://chromewebstore.google.com")))
-        .says("Add to Nitrous installs into this profile.")
+        .says("Extensions you add there install into this profile.")
         .keys("install extension chrome web store"),
     row("profiles.exportBookmarks", Profiles, "Data", "Export bookmarks", Control::Custom(C::ExportBookmarks))
         .says("As an HTML file any browser can import.")
