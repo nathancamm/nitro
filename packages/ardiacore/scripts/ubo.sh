@@ -4,11 +4,11 @@ set -euo pipefail
 vendor="$(cd "$(dirname "$0")/.." && pwd)/vendor"
 
 UBO_REPO="imputnet/uBlock"
-UBO_VERSION="1.77.4-5"
-UBO_ASSET_ID="850907705"
-UBO_SHA256="68c7014112b227071e2c754e3fe840d6f6c224b487584227abd6e2a4aba749da"
+UBO_VERSION="1.78.2"
+UBO_ASSET_ID="934592324"
+UBO_SHA256="c6a2b7f3ec9fdf2646e3777f4e9a798ef554fdeba351e8314bc614fefa3d40c7"
 UBO_KEY="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyqQYDhKkM6NlQjOgb11DpHQHsqvK4IMPDIDhvmR47JDGOrf/UyI6+wmx9MfMuqzUBFigip+57UUr+mWoWtI4eNga1zKb8wEphTDmm0Oo0NHInSlN5t8FmUEPjJ0WVf+CiwA3ucf32OAe+1akOLtMAgHqe4jax7k/b69miKDz3gvi7lEPmP+H4XDoQ3dOSgEHyjyP4Nf7QgPPrvK2zkB+8q17T0w2bTApETDDkr45K563pxBqb7i9JmYPP+sXQEB8qDevA5BlPAYBAINFZPOO+SOPpMUguOSA/eb1mjNcfLMGwJs1Zn5ejxqT3RgceqjrN86AgpQvCVeqFtcal/LZFwIDAQAB"
-UBO_PATCH="56"
+UBO_PATCH="57"
 ubo="$vendor/ubo"
 stamp="$UBO_VERSION-$UBO_PATCH"
 py="$(command -v python3 || command -v python)"
@@ -218,8 +218,8 @@ patch("js/cachestorage.js",
                 cursor.continue();""")
 patch("js/static-net-filtering.js",
       """    const newLen = roundToFilterDataPageSize(len);""",
-      """    const extra = Math.min(filterData.length >>> 1, FILTER_DATA_PAGE_SIZE * 16);
-    const capacity = len + extra < 0x7fff0000 ? Math.max(len, filterData.length + extra) : len;
+      """    const extra = Math.min($filterData.length >>> 1, FILTER_DATA_PAGE_SIZE * 16);
+    const capacity = len + extra < 0x7fff0000 ? Math.max(len, $filterData.length + extra) : len;
     const newLen = roundToFilterDataPageSize(capacity);""")
 patch("js/about.js",
       "    dom.text('#aboutNameVer', `${appData.name} ${appData.version} (Helium)`);\n",
@@ -270,12 +270,22 @@ patch("js/vapi-background.js",
       "        let version = manifest.version_name || manifest.version;\n",
       "        let version = manifest.version;\n")
 patch("js/start.js",
-      "    redirectEngine.invalidateResourcesSelfie(io);\n};\n",
+      "    redirectEngine.invalidateResourcesSelfie(io);\n}\n",
       "    redirectEngine.invalidateResourcesSelfie(io);\n"
       "    µb.ardiaRecompileUserFilters = true;\n"
       "    if ( lastVersionInt < vAPI.app.intFromVersion('1.77.4b45') ) { µb.compiledFormatChanged = true; }\n"
       "    µb.selfieManager.destroy();\n"
-      "};\n")
+      "}\n")
+patch("js/start.js",
+      "    // Since built-in resources may have changed since last version, we\n"
+      "    // force a reload of all resources.\n",
+      "    if ( lastVersionInt === 0 ) {\n"
+      "        vAPI.net.unsuspend({ discard: true, clear: false });\n"
+      "        return;\n"
+      "    }\n"
+      "\n"
+      "    // Since built-in resources may have changed since last version, we\n"
+      "    // force a reload of all resources.\n")
 patch("js/vapi-background.js",
       "    if ( webext.storage.managed instanceof Object === false ) {\n        return {",
       "    if ( true ) {\n        return {")
@@ -314,30 +324,6 @@ patch("js/start.js",
 patch("js/storage.js",
       "        this.badLists.size === 0 ? io.get('ublock-badlists') : false,\n",
       "        this.badLists.size === 0 ? io.get('ublock-badlists', { favorLocal: true }) : false,\n")
-patch("js/storage.js",
-      "    let loadingPromise;\n"
-      "    let t0 = 0;\n",
-      "    let loadingPromise;\n"
-      "    let t0 = 0;\n"
-      "    let suspended = false;\n")
-patch("js/storage.js",
-      "        redirectEngine.freeze();\n"
-      "        vAPI.net.unsuspend();\n"
-      "        filteringBehaviorChanged();\n",
-      "        redirectEngine.freeze();\n"
-      "        if ( suspended ) {\n"
-      "            suspended = false;\n"
-      "            vAPI.net.unsuspend();\n"
-      "        }\n"
-      "        filteringBehaviorChanged();\n")
-patch("js/storage.js",
-      "        if ( vAPI.Net.canSuspend() ) {\n"
-      "            vAPI.net.suspend();\n"
-      "        }\n",
-      "        if ( vAPI.Net.canSuspend() && µb.readyToFilter ) {\n"
-      "            vAPI.net.suspend();\n"
-      "            suspended = true;\n"
-      "        }\n")
 patch("js/diff-updater.js",
       "const resolveURL = (path, url) => {\n",
       "const ardiaPatchAllowed = (patchPath, base, patchURL) => {\n"
@@ -404,8 +390,8 @@ patch("js/storage.js",
       "                .map(lang => (/^[a-z]+/.exec(lang) || [])[0]).filter(Boolean));\n"
       "            if ( langs.size !== 0 ) {\n"
       "                re = new RegExp('\\\\b(?:' + Array.from(langs).join('|') + ')\\\\b');")
-patch("js/background.js", "        compiledMagic: 72,", "        compiledMagic: 174,")
-patch("js/background.js", "        selfieMagic: 72,", "        selfieMagic: 174,")
+patch("js/background.js", "        compiledMagic: 72,", "        compiledMagic: 175,")
+patch("js/background.js", "        selfieMagic: 72,", "        selfieMagic: 175,")
 for engine in ("Main", "ExtFilteringEngine", "NetFilteringEngine"):
     for call in ("toCache", "fromCache"):
         patch("js/storage.js", f"io.{call}('selfie/static{engine}'", f"io.{call}('selfie/staticArdia2{engine}'")
@@ -658,10 +644,10 @@ patch("js/storage.js",
       "µb.compileFilters = function(rawText, details = {}) {\n"
       "    rawText = µb.ardiaWithListFixes(rawText, details.assetKey);\n")
 patch("js/start.js",
-      "    // Prime the filtering engines before first use.\n",
+      "    // https://github.com/uBlockOrigin/uBlock-issues/issues/817#issuecomment-565730122\n",
       "    await µb.ardiaRemoveSplitHidingRules();\n"
       "\n"
-      "    // Prime the filtering engines before first use.\n")
+      "    // https://github.com/uBlockOrigin/uBlock-issues/issues/817#issuecomment-565730122\n")
 patch("js/make-scriptlets.js",
       "    const entry = { name: funcName, code, world: details.world ?? 'MAIN',\n"
       "        requiresTrust: details.requiresTrust === true,\n"
@@ -793,12 +779,12 @@ patch("js/start.js",
       "    µb.readyToFilter = true;\n"
       "    ardiaFilteringReady();\n")
 patch("js/messaging.js",
-      "    case 'getLists':\n"
-      "        return µb.isReadyPromise.then(( ) => {\n",
-      "    case 'getLists':\n"
-      "        return µb.ardiaFilteringReady.then(( ) => {\n")
+      "    case 'getLists':\n        await µb.isReadyPromise;\n",
+      "    case 'getLists':\n        await µb.ardiaFilteringReady;\n")
 patch("js/start.js",
       "µb.isReadyPromise = (async function start() {\n"
+      "    µb.staticNetFilteringEngine = new StaticNetFilteringEngine();\n"
+      "\n"
       "    try {\n",
       "const ardiaSeedFromPackage = async ( ) => {\n"
       "    try {\n"
@@ -826,28 +812,30 @@ patch("js/start.js",
       "};\n"
       "\n"
       "µb.isReadyPromise = (async function start() {\n"
+      "    µb.staticNetFilteringEngine = new StaticNetFilteringEngine();\n"
+      "\n"
       "    try {\n"
       "        await ardiaSeedFromPackage();\n")
 patch("js/hntrie.js",
       "        const buf32 = this.buf32.subarray(0, this.buf32[CHAR1_SLOT] + 3 >>> 2);\n",
       "        const buf32 = this.buf32.slice(0, this.buf32[CHAR1_SLOT] + 3 >>> 2);\n")
 patch("js/biditrie.js",
-      "class BidiTrieContainer {",
+      "export class BidiTrieContainer {",
       r"""const popcount = v => {
     v -= v >>> 1 & 0x55555555;
     v = (v & 0x33333333) + (v >>> 2 & 0x33333333);
     return Math.imul(v + (v >>> 4) & 0x0F0F0F0F, 0x01010101) >>> 24;
 };
 
-class BidiTrieContainer {""")
+export class BidiTrieContainer {""")
 patch("js/biditrie.js",
-      "    fromSelfie(selfie) {",
+      "    async fromSelfie(selfie) {",
       r"""    toPackedSelfie(extraFrom, dataOf, slots) {
         const buf32 = this.buf32;
         const buf8 = this.buf8;
         const char0 = buf32[CHAR0_SLOT];
         const charLen = buf32[CHAR1_SLOT] - char0;
-        const icell0 = TRIE0_START >>> 2;
+        const icell0 = TRIE0_U32_START;
         const ncells = ((buf32[TRIE1_SLOT] >>> 2) - icell0) / 3;
         const offs = new Uint32Array(ncells);
         for ( let i = 0; i < ncells; i++ ) {
@@ -936,17 +924,13 @@ patch("js/biditrie.js",
             data[slots[i-ncells]] = remap(offOf(i));
         }
         packed[CHAR1_SLOT] = char1;
-        return {
-            version: VERSION,
-            buf32: packed,
-            checksum: i32Checksum(packed),
-        };
+        return this.toSelfie(packed);
     }
 
-    fromSelfie(selfie) {""")
+    async fromSelfie(selfie) {""")
 patch("js/biditrie.js",
-      "        const buf32 = this.buf32.subarray(0, this.buf32[CHAR1_SLOT] + 3 >>> 2);\n",
-      "        const buf32 = this.buf32.slice(0, this.buf32[CHAR1_SLOT] + 3 >>> 2);\n")
+      "    async toSelfie() {\n        const buf32 = this.buf32.subarray(0, this.buf32[CHAR1_SLOT] + 3 >>> 2);\n",
+      "    async toSelfie(buf32 = this.buf32.slice(0, this.buf32[CHAR1_SLOT] + 3 >>> 2)) {\n")
 for name, words in (
     ("FilterPatternAny", 1),
     ("FilterImportant", 1),
@@ -972,18 +956,18 @@ for name, words in (
     header = f"class {name} {{\n"
     patch("js/static-net-filtering.js", header, header + f"    static dataLength = {words};\n\n")
 patch("js/static-net-filtering.js",
-      "        const idata = filterDataAllocLen(4);\n        filterData[idata+0] = FilterBucket.fid;",
+      "        const idata = filterDataAllocLen(4);\n        $filterData[idata+0] = FilterBucket.fid;",
       r"""        const icollection = FilterCollection.create();
         const idata = filterDataAllocLen(4);
-        filterData[idata+0] = FilterBucket.fid;""")
+        $filterData[idata+0] = FilterBucket.fid;""")
 patch("js/static-net-filtering.js",
-      "filterData[idata+1] = FilterCollection.create();    ",
-      "filterData[idata+1] = icollection;                  ")
+      "$filterData[idata+1] = FilterCollection.create();   ",
+      "$filterData[idata+1] = icollection;                 ")
 patch("js/static-net-filtering.js",
-      "StaticNetFilteringEngine.prototype.toSelfie =",
+      "export class StaticNetFilteringEngine {\n",
       r"""const filterDataPack = bitsToBucket => {
-    const src = filterData;
-    const end = filterDataWritePtr;
+    const src = $filterData;
+    const end = $$.filterDataWritePtr;
     if ( end >= 0x40000000 ) { throw new RangeError(); }
     let dst = new Int32Array(Math.min(end, FILTER_DATA_PAGE_SIZE));
     const moved = new Int32Array(end);
@@ -1104,6 +1088,9 @@ patch("js/static-net-filtering.js",
             inew = copy(iunit, 3);
             dst[inew+2] = 0;
             break;
+        case FilterPatternPlainLong:
+            inew = copy(iunit, 2 + src[iunit+1]);
+            break;
         default:
             if ( fc === undefined ) { throw new RangeError(); }
             inew = copy(iunit, fc.dataLength);
@@ -1121,7 +1108,7 @@ patch("js/static-net-filtering.js",
         }
         buckets.set(bits, packed);
     }
-    const trie = bidiTrie.toPackedSelfie(
+    const trie = $bidiTrie.toPackedSelfie(
         iseq => copySequence(iseq, true),
         ( ) => dst,
         charSlots
@@ -1133,21 +1120,18 @@ patch("js/static-net-filtering.js",
     };
 };
 
-StaticNetFilteringEngine.prototype.toSelfie =""")
-patch("js/static-net-filtering.js",
-      "StaticNetFilteringEngine.prototype.fromSelfie =",
-      r"""const validFilterBuckets = bitsToBucket => {
+const validFilterBuckets = bitsToBucket => {
     const pending = [];
     const enqueue = iunit => {
         const fc = filterGetClass(iunit);
         if ( fc === FilterBucket ) {
             pending.push(iunit);
         } else if ( fc === FilterBucketIfOriginHits || fc === FilterBucketIfRegexHits ) {
-            pending.push(filterData[iunit+1]);
+            pending.push($filterData[iunit+1]);
         }
         return fc !== undefined;
     };
-    let remaining = filterDataWritePtr;
+    let remaining = $$.filterDataWritePtr;
     for ( const bucket of bitsToBucket.values() ) {
         for ( const iunit of bucket.values() ) {
             if ( enqueue(iunit) === false ) { return false; }
@@ -1155,14 +1139,14 @@ patch("js/static-net-filtering.js",
         while ( pending.length !== 0 ) {
             const iunit = pending.pop();
             if ( filterGetClass(iunit) !== FilterBucket ) { return false; }
-            const collection = filterData[iunit+1];
+            const collection = $filterData[iunit+1];
             if ( filterGetClass(collection) !== FilterCollection ) { return false; }
-            let left = filterData[iunit+2];
-            let i = filterData[collection+1];
+            let left = $filterData[iunit+2];
+            let i = $filterData[collection+1];
             while ( i !== 0 ) {
-                if ( --left < 0 || i < 2 || i+1 >= filterDataWritePtr ) { return false; }
-                if ( --remaining < 0 || enqueue(filterData[i]) === false ) { return false; }
-                i = filterData[i+1];
+                if ( --left < 0 || i < 2 || i+1 >= $$.filterDataWritePtr ) { return false; }
+                if ( --remaining < 0 || enqueue($filterData[i]) === false ) { return false; }
+                i = $filterData[i+1];
             }
             if ( left !== 0 ) { return false; }
         }
@@ -1170,46 +1154,84 @@ patch("js/static-net-filtering.js",
     return true;
 };
 
-StaticNetFilteringEngine.prototype.fromSelfie =""")
-patch("js/static-net-filtering.js",
-      "    this.bitsToBucket = selfie.bitsToBucket;\n",
-      r"""    this.bitsToBucket = selfie.bitsToBucket;
-    if ( validFilterBuckets(this.bitsToBucket) === false ) { return false; }
+export class StaticNetFilteringEngine {
 """)
 patch("js/static-net-filtering.js",
-      "    if ( results.slice(1).every(v => v === true) === false ) { return false; }\n",
-      "    if ( results.every(v => v === true) === false ) { return false; }\n")
-patch("js/static-net-filtering.js",
-      r"""        bidiTrie: bidiTrie.toSelfie(),
-        filterData: filterDataToSelfie(),
-        filterRefs: filterRefsToSelfie(),
-""",
-      r"""        filterRefs: structuredClone(filterRefsToSelfie()),
-        ...packed,
-""")
-patch("js/static-net-filtering.js",
-      "        bitsToBucket: this.bitsToBucket,\n",
-      "")
-patch("js/static-net-filtering.js",
-      r"""        origHNTrieContainer.optimize()
-    );
-""",
-      r"""        origHNTrieContainer.optimize()
-    );
-    let packed;
-    try {
-        packed = filterDataPack(this.bitsToBucket);
-    } catch (error) {
-        if ( error instanceof RangeError === false ) { throw error; }
-        const buckets = new Map();
-        for ( const [ bits, bucket ] of this.bitsToBucket ) {
-            buckets.set(bits, new Map(bucket));
+      "        this.bitsToBucket = selfie.bitsToBucket;\n",
+      r"""        this.bitsToBucket = selfie.bitsToBucket;
+        if ( validFilterBuckets(this.bitsToBucket) === false ) {
+            this.reset();
+            return false;
         }
-        packed = {
-            bitsToBucket: buckets,
-            bidiTrie: bidiTrie.toSelfie(),
-            filterData: filterDataToSelfie(),
+""")
+patch("js/static-net-filtering.js",
+      "        this.destHNTrieContainer.optimize();\n    }\n",
+      r"""        this.destHNTrieContainer.optimize();
+
+        const used = roundToFilterDataPageSize(this.filterDataWritePtr);
+        if ( used < this.filterData.length ) {
+            this.filterData = $filterData = this.filterData.slice(0, used);
+        }
+    }
+""")
+patch("js/static-net-filtering.js",
+      r"""    async toSelfie() {
+        this.optimize(0);
+        this.bidiTrie.optimize();
+        this.origHNTrieContainer.optimize();
+        return {
+            version: this.selfieVersion,
+            processedFilterCount: this.processedFilterCount,
+            acceptedCount: this.acceptedCount,
+            discardedCount: this.discardedCount,
+            bitsToBucket: this.bitsToBucket,
+            urlTokenizer: this.urlTokenizer.toSelfie(),
+            destHNTrieContainer: await this.destHNTrieContainer.toSelfie(),
+            origHNTrieContainer: await this.origHNTrieContainer.toSelfie(),
+            bidiTrie: await this.bidiTrie.toSelfie(),
+            filterData: this.filterData.subarray(0, this.filterDataWritePtr),
+            filterRefs: this.filterRefs.slice(),
+            patterns: this.patterns,
+            requestHeaderHostnames: this.requestHeaderHostnames,
         };
+    }
+""",
+      r"""    async toSelfie() {
+        this.optimize(0);
+        this.bidiTrie.optimize();
+        this.origHNTrieContainer.optimize();
+        let packed;
+        try {
+            packed = filterDataPack(this.bitsToBucket);
+        } catch (error) {
+            if ( error instanceof RangeError === false ) { throw error; }
+            const buckets = new Map();
+            for ( const [ bits, bucket ] of this.bitsToBucket ) {
+                buckets.set(bits, new Map(bucket));
+            }
+            packed = {
+                bitsToBucket: buckets,
+                bidiTrie: this.bidiTrie.toSelfie(),
+                filterData: this.filterData.slice(0, this.filterDataWritePtr),
+            };
+        }
+        const selfie = {
+            version: this.selfieVersion,
+            processedFilterCount: this.processedFilterCount,
+            acceptedCount: this.acceptedCount,
+            discardedCount: this.discardedCount,
+            urlTokenizer: this.urlTokenizer.toSelfie(),
+            filterRefs: structuredClone(this.filterRefs),
+            patterns: this.patterns.slice(),
+            requestHeaderHostnames: new Set(this.requestHeaderHostnames),
+            ...packed,
+        };
+        const [ destHNTrieContainer, origHNTrieContainer, bidiTrie ] = await Promise.all([
+            this.destHNTrieContainer.toSelfie(),
+            this.origHNTrieContainer.toSelfie(),
+            packed.bidiTrie,
+        ]);
+        return { ...selfie, destHNTrieContainer, origHNTrieContainer, bidiTrie };
     }
 """)
 patch("js/static-net-filtering.js",
@@ -1222,9 +1244,9 @@ patch("js/static-net-filtering.js",
 registerFilterClass(FilterMessage);
 """)
 patch("js/static-net-filtering.js",
-      "        filterData[idata+1] = filterSequenceAdd(iunit, filterData[idata+1]);\n",
-      r"""        const iseq = filterSequenceAdd(iunit, filterData[idata+1]);
-        filterData[idata+1] = iseq;
+      "        $filterData[idata+1] = filterSequenceAdd(iunit, $filterData[idata+1]);\n",
+      r"""        const iseq = filterSequenceAdd(iunit, $filterData[idata+1]);
+        $filterData[idata+1] = iseq;
 """)
 patch("js/static-net-filtering.js",
       "FilterRegex.isSlow = true;\n",
@@ -1242,13 +1264,10 @@ patch("js/static-net-filtering.js",
 FilterPatternPlain.hasCharRef = true;
 """)
 patch("js/static-net-filtering.js",
-      "    filterData = selfie;\n",
-      r"""    if ( selfie[1] !== 0 ) { return false; }
-    filterData = selfie;
+      "        if ( selfie.filterData instanceof Int32Array === false ) { return false; }\n",
+      r"""        if ( selfie.filterData instanceof Int32Array === false ) { return false; }
+        if ( selfie.filterData[1] !== 0 ) { return false; }
 """)
-patch("js/static-net-filtering.js",
-      "    filterData.subarray(0, filterDataWritePtr);\n",
-      "    filterData.slice(0, filterDataWritePtr);\n")
 patch("js/s14e-serializer.js",
       "        const str = _deserialize();\n",
       "        const str = _deserialize(false);\n")
@@ -1268,55 +1287,15 @@ patch("js/s14e-serializer.js",
 const SLICED_STRING_MIN_LENGTH = 13;
 """)
 patch("js/storage.js",
-      "    let loadingPromise;\n"
-      "    let t0 = 0;\n",
-      "    let chosenListKeys = [];\n"
-      "    let missingListKeys = [];\n"
-      "    let loadingPromise;\n"
-      "    let t0 = 0;\n")
-patch("js/storage.js",
-      "        µb.selfieManager.destroy();\n"
-      "        µb.compiledFormatChanged = false;\n",
-      "        µb.ardiaBuiltFrom = { chosen: chosenListKeys, missing: missingListKeys };\n"
-      "        µb.selfieManager.destroy();\n"
-      "        µb.compiledFormatChanged = false;\n"
-      "        µb.ardiaRecompileUserFilters = false;\n")
-patch("js/storage.js",
       "        this.compiledFormatChanged === false &&\n",
       "        this.compiledFormatChanged === false &&\n"
       "        (assetKey !== this.userFiltersPath || this.ardiaRecompileUserFilters !== true) &&\n")
-patch("js/storage.js",
-      "        µb.availableFilterLists = lists;\n"
-      "\n"
-      "        if ( vAPI.Net.canSuspend()",
-      "        µb.availableFilterLists = lists;\n"
-      "        chosenListKeys = µb.selectedFilterLists.slice();\n"
-      "        missingListKeys = [];\n"
-      "\n"
-      "        if ( vAPI.Net.canSuspend()")
-patch("js/storage.js",
-      "                µb.getCompiledFilterList(assetKey).then(details => {\n"
-      "                    applyCompiledFilters(details.assetKey, details.content);\n"
-      "                })\n",
-      "                µb.getCompiledFilterList(assetKey).then(details => {\n"
-      "                    applyCompiledFilters(details.assetKey, details.content);\n"
-      "                    if ( details.error !== undefined ) { throw details.error; }\n"
-      "                }).catch(reason => {\n"
-      "                    missingListKeys.push(assetKey);\n"
-      "                    ubolog(reason);\n"
-      "                })\n")
 patch("js/storage.js",
       "        createTimer.off();\n"
       "        if ( µb.inMemoryFilters.length !== 0 ) { return; }\n",
       "        createTimer.off();\n"
       "        if ( µb.ardiaBuiltFrom === undefined ) { return; }\n"
       "        if ( µb.inMemoryFilters.length !== 0 ) { return; }\n")
-patch("js/storage.js",
-      "                availableFilterLists: µb.availableFilterLists,\n"
-      "            }),\n",
-      "                availableFilterLists: µb.availableFilterLists,\n"
-      "                builtFrom: µb.ardiaBuiltFrom,\n"
-      "            }),\n")
 patch("js/storage.js",
       "        const selfie = await io.fromCache('selfie/staticArdia2Main');\n"
       "        if ( selfie instanceof Object === false ) { return false; }\n"
@@ -1431,13 +1410,120 @@ patch("js/storage.js",
         return;
 """)
 patch("js/storage.js",
-      "    let suspended = false;\n",
-      r"""    let suspended = false;
+      r"""µb.loadFilterLists = async function loadFilterLists() {
+    ubolog('loadFilterLists() Start');
+    const { promise, resolve } = Promise.withResolvers();
+    const { pendingPromise } = loadFilterLists;
+    loadFilterLists.pendingPromise = promise;
+    await pendingPromise;
+
+    const elapsed = ( ) => `${Date.now() - t0} ms`;
+    const t0 = Date.now();
+
+    await this.loadRedirectResources();
+    ubolog(`loadFilterLists() Redirects/scriptlets ready at ${elapsed()}`);
+
+    const lists = await this.getAvailableLists();
+    µb.availableFilterLists = lists;
+    ubolog(`loadFilterLists() available lists ready at ${elapsed()}`);
+    vAPI.storage.set({ 'availableFilterLists': µb.availableFilterLists });
+
+    logger.writeOne({ realm: 'message',
+        type: 'info',
+        text: 'Reloading all filter lists: start'
+    });
+
+    const snfeNew = new StaticNetFilteringEngine();
+    await snfeNew.init();
+    ubolog(`loadFilterLists() New static network filtering engine instance created at ${elapsed()}`);
+    staticExtFilteringEngine.reset();
+    µb.selfieManager.destroy({ suspend: true });
+    staticFilteringReverseLookup.resetLists();
+    ubolog(`loadFilterLists() All static extended filters removed at ${elapsed()}`);
+
+    const loadedListKeys = [];
+    const applyCompiledFilters = (assetKey, compiled) => {
+        ubolog(`loadFilterLists() Loading filters from ${assetKey} at ${elapsed()}`);
+        const sxfe = staticExtFilteringEngine;
+        const acceptedCount = snfeNew.acceptedCount + sxfe.acceptedCount;
+        const discardedCount = snfeNew.discardedCount + sxfe.discardedCount;
+        µb.applyCompiledFilters(snfeNew, compiled, assetKey === µb.userFiltersPath);
+        if ( Object.hasOwn(µb.availableFilterLists, assetKey) ) {
+            const entry = µb.availableFilterLists[assetKey];
+            entry.entryCount = snfeNew.acceptedCount + sxfe.acceptedCount -
+                acceptedCount;
+            entry.entryUsedCount = entry.entryCount -
+                (snfeNew.discardedCount + sxfe.discardedCount - discardedCount);
+        }
+        loadedListKeys.push(assetKey);
+    };
+    // Build a complete list of assets to pull first
+    const toLoad = [];
+    for ( const assetKey in lists ) {
+        if ( Object.hasOwn(lists, assetKey) === false ) { continue; }
+        if ( lists[assetKey].off ) { continue; }
+        toLoad.push(
+            µb.getCompiledFilterList(assetKey).then(details => {
+                applyCompiledFilters(details.assetKey, details.content);
+            })
+        );
+    }
+    if ( µb.inMemoryFilters.length !== 0 ) {
+        if ( µb.inMemoryFiltersCompiled === '' ) {
+            µb.inMemoryFiltersCompiled =
+                µb.compileFilters(µb.inMemoryFilters.join('\n'), {
+                    assetKey: 'in-memory',
+                    trustedSource: true,
+                });
+        }
+        if ( µb.inMemoryFiltersCompiled !== '' ) {
+            toLoad.push(
+                µb.applyCompiledFilters(snfeNew, µb.inMemoryFiltersCompiled, true)
+            );
+        }
+    }
+    await Promise.all(toLoad);
+    ubolog(`loadFilterLists() All compiled filters in memory at ${elapsed()}`);
+
+    snfeNew.freeze();
+    µb.staticNetFilteringEngine = snfeNew;
+    ubolog(`loadFilterLists() New static network filtering engine instance used at ${elapsed()}`);
+
+    staticExtFilteringEngine.freeze();
+    redirectEngine.freeze();
+    filteringBehaviorChanged();
+    ubolog(`loadFilterLists() All filters ready at ${elapsed()}`);
+
+    logger.writeOne({ realm: 'message',
+        type: 'info',
+        text: `Reloading all filter lists: done, took ${elapsed()}`
+    });
+
+    broadcast({
+        what: 'staticFilteringDataChanged',
+        parseCosmeticFilters: µb.userSettings.parseAllABPHideFilters,
+        ignoreGenericCosmeticFilters: µb.userSettings.ignoreGenericCosmeticFilters,
+        listKeys: loadedListKeys
+    });
+
+    µb.selfieManager.destroy();
+    µb.compiledFormatChanged = false;
+    resolve();
+};
+""",
+      r"""{
+    const loadedListKeys = [];
+    let chosenListKeys = [];
+    let missingListKeys = [];
+    let loadingPromise;
+    let t0 = 0;
     let again = false;
     let loadedFrom;
     let reading = [];
     let listUpdates = 0;
     let listUpdatesSeen = 0;
+    let builder;
+    let nextEngine;
 
     const loadsFrom = ( ) => JSON.stringify([
         µb.selectedFilterLists.toSorted(),
@@ -1452,29 +1538,195 @@ patch("js/storage.js",
         again ||= loadsFrom() !== loadedFrom;
     };
 
+    const buildInWorker = async lists => {
+        let worker;
+        try {
+            worker = openArdiaWorker();
+            const apply = (content, firstparty) =>
+                worker.ask('apply', { content, options: µb.ardiaCosmeticOptions(firstparty) });
+            if ( µb.inMemoryFilters.length !== 0 ) {
+                µb.inMemoryFiltersCompiled ||= µb.compileFilters(µb.inMemoryFilters.join('\n'), {
+                    assetKey: 'in-memory',
+                    trustedSource: true,
+                });
+                await apply(µb.inMemoryFiltersCompiled, true);
+            }
+            const addList = async (assetKey, { content, error }) => {
+                if ( error !== undefined ) {
+                    missingListKeys.push(assetKey);
+                    ubolog(error);
+                }
+                if ( content === undefined || again ) { return; }
+                Object.assign(lists[assetKey], await apply(content, assetKey === µb.userFiltersPath));
+                loadedListKeys.push(assetKey);
+            };
+            const late = [];
+            for ( const assetKey of Object.keys(lists) ) {
+                if ( lists[assetKey].off ) { continue; }
+                const reading = µb.getCompiledFilterList(assetKey).catch(error => ({ error }));
+                const details = await Promise.race([
+                    reading,
+                    new Promise(resolve => { setTimeout(resolve, 1000); }),
+                ]);
+                if ( again ) { return false; }
+                if ( details === undefined ) {
+                    late.push([ assetKey, reading ]);
+                } else {
+                    await addList(assetKey, details);
+                }
+            }
+            for ( const [ assetKey, reading ] of late ) {
+                await addList(assetKey, await reading);
+            }
+            if ( again ) { return false; }
+            const { network, extended } = await worker.ask('finish');
+            if ( again ) { return false; }
+            const snfe = new StaticNetFilteringEngine();
+            if ( await snfe.fromSelfie(network) !== true ) {
+                throw new Error('The network engine built in the worker is not valid');
+            }
+            if ( again ) { return false; }
+            staticExtFilteringEngine.reset();
+            if ( await staticExtFilteringEngine.fromSelfie(extended) !== true ) {
+                throw new Error('The extended engine built in the worker is not valid');
+            }
+            nextEngine = snfe;
+            builder = worker;
+            return true;
+        } catch (reason) {
+            ubolog(reason);
+        } finally {
+            if ( builder === undefined ) { worker?.close(); }
+        }
+    };
+
     µb.ardiaListUpdated = ( ) => {
         listUpdates += 1;
         µb.ardiaBuiltFrom = undefined;
     };
-""")
-patch("js/storage.js",
-      "        µb.ardiaBuiltFrom = { chosen: chosenListKeys, missing: missingListKeys };\n",
-      r"""        if ( listUpdatesSeen === listUpdates ) {
+
+    const elapsed = ( ) => `${Date.now() - t0} ms`;
+
+    const onDone = ( ) => {
+        ubolog(`loadFilterLists() All filters in memory at ${elapsed()}`);
+
+        if ( builder === undefined ) {
+            nextEngine.freeze();
+            staticExtFilteringEngine.freeze();
+        }
+        µb.staticNetFilteringEngine = nextEngine;
+        nextEngine = undefined;
+        redirectEngine.freeze();
+        filteringBehaviorChanged();
+
+        ubolog(`loadFilterLists() All filters ready at ${elapsed()}`);
+
+        logger.writeOne({
+            realm: 'message',
+            type: 'info',
+            text: `Reloading all filter lists: done, took ${elapsed()}`
+        });
+
+        vAPI.storage.set({ 'availableFilterLists': µb.availableFilterLists });
+
+        broadcast({
+            what: 'staticFilteringDataChanged',
+            parseCosmeticFilters: µb.userSettings.parseAllABPHideFilters,
+            ignoreGenericCosmeticFilters: µb.userSettings.ignoreGenericCosmeticFilters,
+            listKeys: loadedListKeys
+        });
+
+        if ( listUpdatesSeen === listUpdates ) {
             µb.ardiaBuiltFrom = { chosen: chosenListKeys, missing: missingListKeys };
         }
-""")
-patch("js/storage.js",
-      "\n        loadingPromise = undefined;\n",
-      "")
-patch("js/storage.js",
-      "        if ( vAPI.Net.canSuspend() && µb.readyToFilter ) {\n",
-      "        if ( vAPI.Net.canSuspend() && µb.readyToFilter && suspended === false ) {\n")
-patch("js/storage.js", "        const toLoad = [];\n", "        const toLoad = reading = [];\n")
-patch("js/storage.js",
-      r"""    µb.loadFilterLists = function() {
-        if ( loadingPromise instanceof Promise ) { return loadingPromise; }
-""",
-      r"""    const loadOnce = async ( ) => {
+        if ( builder === undefined ) {
+            µb.selfieManager.destroy();
+        } else {
+            µb.selfieManager.saveBuilt(builder);
+            builder = undefined;
+        }
+        µb.compiledFormatChanged = false;
+        µb.ardiaRecompileUserFilters = false;
+    };
+
+    const applyCompiledFilters = (assetKey, compiled) => {
+        ubolog(`loadFilterLists() Loading filters from ${assetKey} at ${elapsed()}`);
+        const snfe = nextEngine;
+        const sxfe = staticExtFilteringEngine;
+        const acceptedCount = snfe.acceptedCount + sxfe.acceptedCount;
+        const discardedCount = snfe.discardedCount + sxfe.discardedCount;
+        µb.applyCompiledFilters(snfe, compiled, assetKey === µb.userFiltersPath);
+        if ( Object.hasOwn(µb.availableFilterLists, assetKey) ) {
+            const entry = µb.availableFilterLists[assetKey];
+            entry.entryCount = snfe.acceptedCount + sxfe.acceptedCount -
+                acceptedCount;
+            entry.entryUsedCount = entry.entryCount -
+                (snfe.discardedCount + sxfe.discardedCount - discardedCount);
+        }
+        loadedListKeys.push(assetKey);
+    };
+
+    const onFilterListsReady = async lists => {
+        logger.writeOne({
+            realm: 'message',
+            type: 'info',
+            text: 'Reloading all filter lists: start'
+        });
+
+        µb.availableFilterLists = lists;
+        chosenListKeys = µb.selectedFilterLists.slice();
+        missingListKeys = [];
+
+        µb.selfieManager.destroy({ suspend: true });
+        staticFilteringReverseLookup.resetLists();
+
+        if ( µb.readyToFilter && nextEngine === undefined ) {
+            const built = await buildInWorker(lists);
+            if ( built !== undefined ) { return built; }
+            loadedListKeys.length = 0;
+            missingListKeys = [];
+        }
+
+        nextEngine = new StaticNetFilteringEngine();
+        await nextEngine.init();
+        staticExtFilteringEngine.reset();
+
+        ubolog(`loadFilterLists() All extended filters removed at ${elapsed()}`);
+
+        const toLoad = reading = [];
+        for ( const assetKey in lists ) {
+            if ( Object.hasOwn(lists, assetKey) === false ) { continue; }
+            if ( lists[assetKey].off ) { continue; }
+            toLoad.push(
+                µb.getCompiledFilterList(assetKey).then(details => {
+                    applyCompiledFilters(details.assetKey, details.content);
+                    if ( details.error !== undefined ) { throw details.error; }
+                }).catch(reason => {
+                    missingListKeys.push(assetKey);
+                    ubolog(reason);
+                })
+            );
+        }
+
+        if ( µb.inMemoryFilters.length !== 0 ) {
+            if ( µb.inMemoryFiltersCompiled === '' ) {
+                µb.inMemoryFiltersCompiled =
+                    µb.compileFilters(µb.inMemoryFilters.join('\n'), {
+                        assetKey: 'in-memory',
+                        trustedSource: true,
+                    });
+            }
+            if ( µb.inMemoryFiltersCompiled !== '' ) {
+                toLoad.push(
+                    µb.applyCompiledFilters(nextEngine, µb.inMemoryFiltersCompiled, true)
+                );
+            }
+        }
+
+        return Promise.all(toLoad);
+    };
+
+    const loadOnce = async ( ) => {
         again = false;
         loadedFrom = undefined;
         µb.ardiaBuiltFrom = undefined;
@@ -1485,8 +1737,7 @@ patch("js/storage.js",
         listUpdatesSeen = listUpdates;
         const lists = await µb.getAvailableLists();
         loadedFrom = loadsFrom();
-        await onFilterListsReady(lists);
-        onDone();
+        if ( await onFilterListsReady(lists) !== false ) { onDone(); }
     };
 
     const loadUntilCurrent = async ( ) => {
@@ -1497,12 +1748,13 @@ patch("js/storage.js",
                     if ( failed ) { throw reason; }
                     failed = again = true;
                     ubolog(reason);
+                    builder?.close();
+                    builder = undefined;
                     await Promise.allSettled(reading);
                 });
             } while ( again );
         } finally {
-            if ( suspended ) { vAPI.net.unsuspend(); }
-            suspended = false;
+            nextEngine = undefined;
             loadingPromise = undefined;
         }
     };
@@ -1512,21 +1764,12 @@ patch("js/storage.js",
             µb.ardiaLoadAgainIfChanged();
             return loadingPromise;
         }
-""")
-patch("js/storage.js",
-      r"""        loadedListKeys.length = 0;
-        loadingPromise = this.loadRedirectResources().then(( ) => {
-            ubolog(`loadFilterLists() Redirects/scriptlets ready at ${elapsed()}`);
-            return this.getAvailableLists();
-        }).then(lists => {
-            return onFilterListsReady(lists)
-        }).then(( ) => {
-            onDone();
-        });
+        ubolog('loadFilterLists() Start');
+        t0 = Date.now();
+        loadingPromise = loadUntilCurrent();
         return loadingPromise;
-""",
-      r"""        loadingPromise = loadUntilCurrent();
-        return loadingPromise;
+    };
+}
 """)
 patch("js/storage.js",
       r"""µb.getCompiledFilterList = async function(assetKey) {
@@ -1633,7 +1876,6 @@ add("js/ardia-engine-worker.js", r"""const inert = (known = {}) => new Proxy(fun
     construct: ( ) => inert(),
 });
 
-const hints = {};
 let engine;
 let built;
 
@@ -1641,20 +1883,16 @@ const load = async ( ) => {
     Object.assign(self, {
         browser: inert(),
         chrome: inert(),
-        vAPI: inert({
-            localStorage: {
-                getItem: ( ) => null,
-                setItem(key, value) { hints[key] = value; },
-            },
-            webextFlavor: { env: [], soup: new Set() },
-        }),
+        vAPI: inert({ webextFlavor: { env: [], soup: new Set() } }),
     });
-    const [ { CompiledListReader }, network, extended ] = await Promise.all([
+    const [ { CompiledListReader }, { StaticNetFilteringEngine }, extended ] = await Promise.all([
         import('./static-filtering-io.js'),
         import('./static-net-filtering.js'),
         import('./static-ext-filtering.js'),
     ]);
-    return { CompiledListReader, network: network.default, extended: extended.default };
+    const network = new StaticNetFilteringEngine();
+    await network.init();
+    return { CompiledListReader, network, extended: extended.default };
 };
 
 const jobs = {
@@ -1677,8 +1915,12 @@ const jobs = {
         engine ??= await load();
         engine.network.freeze();
         engine.extended.freeze();
-        built = { network: engine.network.toSelfie(), extended: engine.extended.toSelfie() };
-        return { ...built, hints };
+        const [ network, extended ] = await Promise.all([
+            engine.network.toSelfie(),
+            engine.extended.toSelfie(),
+        ]);
+        built = { network, extended };
+        return built;
     },
     async serialize({ data, options }) {
         const { serialize } = await import('./s14e-serializer.js');
@@ -1826,13 +2068,13 @@ patch("js/storage.js",
       "import logger from './logger.js';\n",
       "import logger from './logger.js';\nimport { openArdiaWorker } from './ardia-engine.js';\n")
 patch("js/storage.js",
-      "µb.applyCompiledFilters = function(rawText, firstparty) {\n",
+      "µb.applyCompiledFilters = function(snfe, rawText, firstparty) {\n",
       r"""µb.ardiaCosmeticOptions = firstparty => ({
     skipGenericCosmetic: µb.userSettings.ignoreGenericCosmeticFilters,
     skipCosmetic: !firstparty && !µb.userSettings.parseAllABPHideFilters
 });
 
-µb.applyCompiledFilters = function(rawText, firstparty) {
+µb.applyCompiledFilters = function(snfe, rawText, firstparty) {
 """)
 patch("js/storage.js",
       r"""    staticExtFilteringEngine.fromCompiledContent(reader, {
@@ -1849,119 +2091,6 @@ patch("js/storage.js",
 patch("js/storage.js",
       "    await this.saveUserFilters(details.content.trim() + '\\n' + filters);\n",
       "    await this.saveUserFilters(details.content.trim() + '\\n' + filters);\n    this.ardiaLoadAgainIfChanged();\n")
-patch("js/storage.js",
-      "    µb.ardiaListUpdated = ( ) => {\n",
-      r"""    let builder;
-
-    const buildInWorker = async lists => {
-        let worker;
-        try {
-            worker = openArdiaWorker();
-            const apply = (content, firstparty) =>
-                worker.ask('apply', { content, options: µb.ardiaCosmeticOptions(firstparty) });
-            if ( µb.inMemoryFilters.length !== 0 ) {
-                µb.inMemoryFiltersCompiled ||= µb.compileFilters(µb.inMemoryFilters.join('\n'), {
-                    assetKey: 'in-memory',
-                    trustedSource: true,
-                });
-                await apply(µb.inMemoryFiltersCompiled, true);
-            }
-            const addList = async (assetKey, { content, error }) => {
-                if ( error !== undefined ) {
-                    missingListKeys.push(assetKey);
-                    ubolog(error);
-                }
-                if ( content === undefined || again ) { return; }
-                Object.assign(lists[assetKey], await apply(content, assetKey === µb.userFiltersPath));
-                loadedListKeys.push(assetKey);
-            };
-            const late = [];
-            for ( const assetKey of Object.keys(lists) ) {
-                if ( lists[assetKey].off ) { continue; }
-                const reading = µb.getCompiledFilterList(assetKey).catch(error => ({ error }));
-                const details = await Promise.race([
-                    reading,
-                    new Promise(resolve => { setTimeout(resolve, 1000); }),
-                ]);
-                if ( again ) { return false; }
-                if ( details === undefined ) {
-                    late.push([ assetKey, reading ]);
-                } else {
-                    await addList(assetKey, details);
-                }
-            }
-            for ( const [ assetKey, reading ] of late ) {
-                await addList(assetKey, await reading);
-            }
-            if ( again ) { return false; }
-            const { network, extended, hints } = await worker.ask('finish');
-            if ( again ) { return false; }
-            for ( const [ key, value ] of Object.entries(hints) ) {
-                vAPI.localStorage.setItem(key, value);
-            }
-            if ( vAPI.Net.canSuspend() ) {
-                vAPI.net.suspend();
-                suspended = true;
-            }
-            staticExtFilteringEngine.reset();
-            if (
-                await staticExtFilteringEngine.fromSelfie(extended) !== true ||
-                staticNetFilteringEngine.fromSelfie(network) !== true
-            ) {
-                throw new Error('The engine built in the worker is not valid');
-            }
-            builder = worker;
-            return true;
-        } catch (reason) {
-            ubolog(reason);
-        } finally {
-            if ( builder === undefined ) { worker?.close(); }
-        }
-    };
-
-    µb.ardiaListUpdated = ( ) => {
-""")
-patch("js/storage.js",
-      "        staticNetFilteringEngine.freeze();\n        staticExtFilteringEngine.freeze();\n        redirectEngine.freeze();\n        if",
-      r"""        if ( builder === undefined ) {
-            staticNetFilteringEngine.freeze();
-            staticExtFilteringEngine.freeze();
-        }
-        redirectEngine.freeze();
-        if""")
-patch("js/storage.js",
-      "        µb.selfieManager.destroy();\n        µb.compiledFormatChanged = false;\n",
-      r"""        if ( builder === undefined ) {
-            µb.selfieManager.destroy();
-        } else {
-            µb.selfieManager.saveBuilt(builder);
-            builder = undefined;
-        }
-        µb.compiledFormatChanged = false;
-""")
-patch("js/storage.js", "    const onFilterListsReady = lists => {\n", "    const onFilterListsReady = async lists => {\n")
-patch("js/storage.js",
-      "        if ( vAPI.Net.canSuspend() && µb.readyToFilter && suspended === false ) {\n",
-      r"""        if ( µb.readyToFilter && suspended === false ) {
-            µb.selfieManager.destroy();
-            staticFilteringReverseLookup.resetLists();
-            const built = await buildInWorker(lists);
-            if ( built !== undefined ) { return built; }
-            loadedListKeys.length = 0;
-            missingListKeys = [];
-        }
-
-        if ( vAPI.Net.canSuspend() && µb.readyToFilter && suspended === false ) {
-""")
-patch("js/storage.js",
-      "        await onFilterListsReady(lists);\n        onDone();\n",
-      "        if ( await onFilterListsReady(lists) !== false ) { onDone(); }\n")
-patch("js/storage.js",
-      "                    await Promise.allSettled(reading);\n",
-      r"""                    builder?.close();
-                    builder = undefined;
-                    await Promise.allSettled(reading);
-""")
 patch("js/storage.js",
       "    const create = async function() {\n",
       r"""    let edits = 0;
@@ -2017,19 +2146,24 @@ patch("js/storage.js",
             io.toCache('selfie/staticArdia2Main', {
                 magic: µb.systemSettings.selfieMagic,
                 availableFilterLists: µb.availableFilterLists,
-                builtFrom: µb.ardiaBuiltFrom,
             }),
-            io.toCache('selfie/staticArdia2ExtFilteringEngine',
-                staticExtFilteringEngine.toSelfie()
+            staticExtFilteringEngine.toSelfie().then(selfie =>
+                io.toCache('selfie/staticArdia2ExtFilteringEngine', selfie)
             ),
-            io.toCache('selfie/staticArdia2NetFilteringEngine',
-                staticNetFilteringEngine.toSelfie()
+            µb.staticNetFilteringEngine.toSelfie().then(selfie =>
+                io.toCache('selfie/staticArdia2NetFilteringEngine', selfie)
             ),
         ]);
         µb.selfieIsInvalid = false;
         ubolog('Filtering engine selfie created');
 """,
-      "        await save(edits, staticNetFilteringEngine.toSelfie(), staticExtFilteringEngine.toSelfie());\n")
+      r"""        const edit = edits;
+        const [ network, extended ] = await Promise.all([
+            µb.staticNetFilteringEngine.toSelfie(),
+            staticExtFilteringEngine.toSelfie(),
+        ]);
+        await save(edit, network, extended);
+""")
 patch("js/storage.js",
       "    const destroy = function(options = {}) {\n",
       "    const destroy = function(options = {}) {\n        edits += 1;\n")

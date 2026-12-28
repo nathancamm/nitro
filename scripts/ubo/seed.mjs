@@ -35,7 +35,7 @@ lacks; any other profile compiles its own lists as before.
 export const SEED_PATH = "ardia-seed/storage.json";
 export const SEED_LOADER_CALL = "await ardiaSeedFromPackage();";
 export const UBO_SCRIPT = fileURLToPath(new URL("../../crates/ardia-app/resources/ubo.sh", import.meta.url));
-const START_ANCHOR = "µb.isReadyPromise = (async function start() {\n    try {\n";
+const START_ANCHOR = "µb.isReadyPromise = (async function start() {\n    µb.staticNetFilteringEngine = new StaticNetFilteringEngine();\n\n    try {\n";
 const REQUIRED_ENV = ["chromium"];
 const REFUSED_ENV = ["mobile", "firefox", "safari"];
 const OFFLINE_RULES = "MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";

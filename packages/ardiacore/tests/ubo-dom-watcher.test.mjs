@@ -174,6 +174,5 @@ test("patched Helium uBO strips Helium branding, restores filter updates, and av
     assert.ok(Array.isArray(registry[key]?.contentURL) && registry[key].contentURL.some((u) => u.startsWith("https://")), `${key} has remote contentURL`);
   }
   assert.ok(files.contentscript.includes("document.getElementsByTagName('noscript').length !== 0"), "noscript check skips IPC when no noscript tag exists");
-  assert.ok(files.storage.includes("vAPI.Net.canSuspend() && µb.readyToFilter"), "startup filter load does not suspend before readyToFilter");
-  assert.ok(files.storage.includes("if ( suspended ) {\n            suspended = false;\n            vAPI.net.unsuspend();\n        }"), "startup filter load only unsuspends when it suspended");
+  assert.doesNotMatch(files.storage, /vAPI\.net\.(?:un)?suspend\(/, "loading the filter lists never suspends requests or reloads tabs");
 });

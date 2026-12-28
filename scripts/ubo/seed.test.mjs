@@ -9,7 +9,7 @@ import { blockerSeedProblems, browserArguments, launchPlan, testEngine, WINDOWS_
 
 const UBO_SCRIPTS = [UBO_SCRIPT, fileURLToPath(new URL("../../packages/ardiacore/scripts/ubo.sh", import.meta.url))];
 const UBO = readFileSync(UBO_SCRIPT, "utf8");
-const START = "const x = 1;\n\nµb.isReadyPromise = (async function start() {\n    try {\n        await µb.restoreAdminSettings();\n    } catch (ex) {}\n})();\n";
+const START = "const x = 1;\n\nµb.isReadyPromise = (async function start() {\n    µb.staticNetFilteringEngine = new StaticNetFilteringEngine();\n\n    try {\n        await µb.restoreAdminSettings();\n    } catch (ex) {}\n})();\n";
 const ASSETS = {
   "assets.json": { content: "internal" },
   "ublock-filters": { content: "filters" },

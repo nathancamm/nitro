@@ -7,7 +7,7 @@ export const FIXTURE_ENV = ["chromium", "ipaddress", "native_css_has", "ublock",
 export const FIXTURE_KEYS = ["Main", "NetFilteringEngine", "ExtFilteringEngine"].map((component) => `cache/selfie/staticArdia2${component}`);
 export const FIXTURE_MANIFEST_VERSION = "1.77.4.47";
 export const FIXTURE_APP_VERSION = "1.77.4b47";
-const FIXTURE_START = "µb.isReadyPromise = (async function start() {\n    try {\n        await µb.restoreAdminSettings();\n    } catch (ex) {}\n})();\n";
+const FIXTURE_START = "µb.isReadyPromise = (async function start() {\n    µb.staticNetFilteringEngine = new StaticNetFilteringEngine();\n\n    try {\n        await µb.restoreAdminSettings();\n    } catch (ex) {}\n})();\n";
 
 export function fixtureSeed(overrides = {}) {
   const storage = {

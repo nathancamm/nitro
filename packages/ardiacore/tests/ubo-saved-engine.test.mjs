@@ -42,10 +42,10 @@ function section(source, from, to) {
   return source.slice(at, source.indexOf(to, at) + to.length);
 }
 
-function shippedFunction(source, from) {
+function shippedFunction(source, from, to = "\n};\n") {
   const at = source.indexOf(from);
   assert.notEqual(at, -1, `uBlock Origin has ${from.trim()}`);
-  return source.slice(at, source.indexOf("\n};\n", at) + 4);
+  return source.slice(at, source.indexOf(to, at) + to.length);
 }
 
 function shippedIntFromVersion(source) {
@@ -85,6 +85,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
   const time = clock();
   const later = (ms, value) => new Promise((done) => time.set(() => done(value), ms));
   const engine = () => ({
+    async init() {},
     acceptedCount: 0,
     discardedCount: 0,
     collected: [],
@@ -99,19 +100,20 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
     freeze() {
       this.active = this.collected.slice();
     },
-    toSelfie() {
+    async toSelfie() {
       return { active: this.active.slice() };
     },
-    fromSelfie(saved) {
+    async fromSelfie(saved) {
       if (saved.damaged) throw new TypeError("Bad selfie");
       this.active = saved.active.slice();
       return true;
     },
   });
-  const network = engine();
   const extended = engine();
   const recompiled = [];
+  const released = [];
   const µb = {
+    staticNetFilteringEngine: engine(),
     hiddenSettings: { selfieDelayInSeconds: 3 },
     systemSettings: { compiledMagic: 1, selfieMagic: 1 },
     userFiltersPath: "user-filters",
@@ -138,7 +140,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
         return error ? { assetKey, content: "", error } : { assetKey, content: assetKey === "user-filters" ? "" : assetKey };
       });
     },
-    applyCompiledFilters(content) {
+    applyCompiledFilters(network, content) {
       if (content === "") return;
       network.fromCompiled(content);
       extended.fromCompiled(content);
@@ -163,7 +165,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
       app: { version, intFromVersion: shippedIntFromVersion(source.vapi) },
       defer,
       Net: { canSuspend: () => false },
-      net: { unsuspend() {} },
+      net: { unsuspend: (details) => void released.push(plain(details)) },
       storage: { set() {} },
     },
     io: {
@@ -176,7 +178,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
         for (const key of Object.keys(disk)) if (pattern.test(key)) delete disk[key];
       },
     },
-    staticNetFilteringEngine: network,
+    StaticNetFilteringEngine: function () { return engine(); },
     staticExtFilteringEngine: extended,
     redirectEngine: { freeze() {}, invalidateResourcesSelfie() {} },
     staticFilteringReverseLookup: { resetLists() {} },
@@ -189,8 +191,8 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
     filteringBehaviorChanged() {},
   });
   const functions = `let lastVersionInt = 0, thisVersionInt = 0;
-  ${shippedFunction(source.start, "const onVersionReady = async lastVersion => {\n")}
-  ${shippedFunction(source.start, "const onCacheSettingsReady = async (fetched = {}) => {\n")}
+  ${shippedFunction(source.start, "function onVersionReady(lastVersion) {\n", "\n}\n")}
+  ${shippedFunction(source.start, "function onCacheSettingsReady(fetched = {}) {\n", "\n}\n")}
   ${section(source.storage, "const ardiaCompiling = new Map();", "\n    ardiaCompiling.set(assetKey, job);\n};\n")}
   ${texts ? shippedFunction(source.storage, "µb.getCompiledFilterList = async function(assetKey) {\n") : ""}
   µb.start = async () => {
@@ -201,7 +203,7 @@ function start(source, { disk = {}, chosen = CHOSEN, arrives = {}, catalogueMs =
     µb.readyToFilter = true;
   };`;
   vm.runInContext(`${block(source.storage, "const loadedListKeys = [];")}\n${block(source.storage, "µb.selfieManager = { load, create, destroy, saveBuilt };")}\n${functions}`, context);
-  return { µb, disk, network, extended, time, recompiled };
+  return { µb, disk, get network() { return µb.staticNetFilteringEngine; }, extended, time, recompiled, released };
 }
 
 async function nextStart(source, disk, options = {}) {
@@ -364,4 +366,17 @@ test("a changed compiledMagic compiles every list again, with or without an upda
     assert.deepEqual(next.recompiled.toSorted(), CHOSEN.toSorted());
     assert.deepEqual(next.network.active.toSorted(), CHOSEN.map((key) => `1\n${key} saved text`).toSorted());
   }
+});
+
+test("only a first run that carries no packaged engine lets requests go while it loads its lists", async (t) => {
+  const source = await sources(t);
+  if (!source) return;
+  const first = start(source, { lastVersion: "0.0.0.0", arrives: { easylist: { ms: 20_000 } } });
+  void first.µb.start();
+  await first.time.runTo(10_000);
+  assert.deepEqual([first.µb.readyToFilter, first.released], [false, [{ discard: true, clear: false }]]);
+  await first.time.runTo(60_000);
+  assert.deepEqual(first.network.active.toSorted(), lists.toSorted());
+  assert.deepEqual((await nextStart(source, first.disk)).released, []);
+  assert.deepEqual((await nextStart(source, first.disk, { lastVersion: "1.77.4b52" })).released, []);
 });

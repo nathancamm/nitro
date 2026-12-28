@@ -6954,7 +6954,7 @@ test("every uBlock Origin bridge answers once uBO filters, never only when its s
   for (const path of ["crates/ardia-app/resources/ubo.sh", "packages/ardiacore/scripts/ubo.sh"]) {
     const ubo = read(path);
     assert.match(ubo, /"    µb\.readyToFilter = true;\\n"\n\s+"    ardiaFilteringReady\(\);\\n"\)/, `${path} resolves µb.ardiaFilteringReady the moment uBO starts filtering`);
-    assert.match(ubo, /"        return µb\.isReadyPromise\.then\(\( \) => \{\\n",\n\s+"    case 'getLists':\\n"\n\s+"        return µb\.ardiaFilteringReady\.then\(\( \) => \{\\n"\)/, `${path} answers uBO's dashboard getLists once uBO filters, not when its whole start sequence settles`);
+    assert.match(ubo, /"    case 'getLists':\\n        await µb\.isReadyPromise;\\n",\n\s+"    case 'getLists':\\n        await µb\.ardiaFilteringReady;\\n"\)/, `${path} answers uBO's dashboard getLists once uBO filters, not when its whole start sequence settles`);
   }
 });
 

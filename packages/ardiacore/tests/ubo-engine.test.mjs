@@ -48,7 +48,7 @@ function standInForThePage(ext) {
     document: inert({ title: "uBlock Origin Background Page" }),
     fetch: async (path) => new Response(readFileSync(packaged(path))),
     scheduler: { postTask: (run) => new Promise((done) => setImmediate(() => done(run()))) },
-    vAPI: inert({ localStorage: { getItem: () => null, setItem() {} }, webextFlavor: { env: ENV, soup: new Set(ENV) } }),
+    vAPI: inert({ webextFlavor: { env: ENV, soup: new Set(ENV) } }),
     Worker: class {
       constructor() {
         this.thread = new Thread(THREAD, { eval: true, workerData: ext.href });
@@ -98,29 +98,28 @@ test("an engine built and saved in the worker matches the one made in place", { 
   const page = await ublock(t);
   if (!page) return;
   const { load, µb, compiled } = page;
-  const [{ default: network }, { default: extended }, { openArdiaWorker }, { serialize }] = await Promise.all(
+  const [{ StaticNetFilteringEngine }, { default: extended }, { openArdiaWorker }, { serialize }] = await Promise.all(
     ["static-net-filtering", "static-ext-filtering", "ardia-engine", "s14e-serializer"].map(load),
   );
-  network.reset();
+  const network = new StaticNetFilteringEngine();
   extended.reset();
   const total = (name) => network[name] + extended[name];
   const counts = compiled.map((text) => {
     const before = [total("acceptedCount"), total("discardedCount")];
-    µb.applyCompiledFilters(text, false);
+    µb.applyCompiledFilters(network, text, false);
     const entryCount = total("acceptedCount") - before[0];
     return { entryCount, entryUsedCount: entryCount - (total("discardedCount") - before[1]) };
   });
   network.freeze();
   extended.freeze();
-  const here = { network: network.toSelfie(), extended: extended.toSelfie() };
+  const here = { network: await network.toSelfie(), extended: await extended.toSelfie() };
 
   const worker = openArdiaWorker();
   t.after(worker.close);
   for (const [i, content] of compiled.entries()) assert.deepEqual(await worker.ask("apply", { content, options: µb.ardiaCosmeticOptions(false) }), counts[i]);
-  const { hints, ...there } = await worker.ask("finish");
-  assert.ok(hints["SNFE.origHNTrieContainer.trieDetails"]);
+  const there = await worker.ask("finish");
   assert.ok(isDeepStrictEqual(there, here), "both ways of building give the same engine");
   const saved = await worker.ask("save", { options: OPTIONS });
   assert.ok(saved.texts.network === serialize(here.network, OPTIONS) && saved.texts.extended === serialize(here.extended, OPTIONS), "both ways of saving give the same text");
-  assert.equal((await extended.fromSelfie(there.extended)) && network.fromSelfie(there.network), true);
+  assert.equal((await extended.fromSelfie(there.extended)) && (await network.fromSelfie(there.network)), true);
 });

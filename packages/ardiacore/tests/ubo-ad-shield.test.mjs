@@ -15,7 +15,7 @@ const SCRIPTS = {
   ardiacore: new URL("../scripts/ubo.sh", import.meta.url),
   gpui: new URL("../../../crates/ardia-app/resources/ubo.sh", import.meta.url),
 };
-const UBO_PATCHES = { ardiacore: "56", gpui: "56" };
+const UBO_PATCHES = { ardiacore: "57", gpui: "57" };
 const BAIT_CLASSES = ["advert-sidebar", "adrectangle"];
 const BAIT_STYLE = "display:block;position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;visibility:visible";
 
@@ -77,8 +77,8 @@ test("both ubo.sh copies ship the same list fixes and run them on every compile"
   assert.equal(listFixesOf(scripts.gpui), listFixesOf(scripts.ardiacore));
   for (const [name, script] of Object.entries(scripts)) {
     assert.match(script, /"µb\.compileFilters = function\(rawText, details = \{\}\) \{\\n"\n\s+"    rawText = µb\.ardiaWithListFixes\(rawText, details\.assetKey\);\\n"\)/, name);
-    assert.match(script, /compiledMagic: 174,/, `${name}: cached lists recompile with the fixes`);
-    assert.match(script, /selfieMagic: 174,/, `${name}: the engine selfie is rebuilt with the fixes`);
+    assert.match(script, /compiledMagic: 175,/, `${name}: cached lists recompile with the fixes`);
+    assert.match(script, /selfieMagic: 175,/, `${name}: the engine selfie is rebuilt with the fixes`);
     assert.match(script, new RegExp(`^UBO_PATCH="${UBO_PATCHES[name]}"$`, "m"), `${name}: vendored copies get re-patched`);
   }
 });
@@ -180,24 +180,26 @@ const PLAIN_UNIT_SLOTS = 4;
 const BUCKET_SLOTS = 4;
 const LINK_SLOTS = 2;
 const BUCKETED_PAIR_SLOTS = 2 * PLAIN_UNIT_SLOTS + BUCKET_SLOTS + 3 * LINK_SLOTS;
-const PACKED_FILTERS = ["/abcdefg/a", "/abcdefg/b", "/abcdefg/c", "/qqaaa/x", "/qqbaa/x", "/rrbaa[0-9]/", "/abcdefg[0-9]x/$~image,removeparam=zz", "/abcdefg[0-9]x/$~image"];
-const PACKED_PATHS = ["/abcdefg/a", "/abcdefg/b", "/abcdefg/c", "/qqaaa/x", "/rrbaa7/", "/abcdefg5x?zz=1&k=2", "/zyxwvut/y", "/abcdefg/d"];
+const LONG_PATTERN = `/uvwxyzz/${"segment-of-a-long-pattern/".repeat(4)}end`;
+const PACKED_FILTERS = [LONG_PATTERN, `${LONG_PATTERN}$image`, "/abcdefg/a", "/abcdefg/b", "/abcdefg/c", "/qqaaa/x", "/qqbaa/x", "/rrbaa[0-9]/", "/abcdefg[0-9]x/$~image,removeparam=zz", "/abcdefg[0-9]x/$~image"];
+const PACKED_PATHS = [LONG_PATTERN, LONG_PATTERN.replace("end", "other"), "/abcdefg/a", "/abcdefg/b", "/abcdefg/c", "/qqaaa/x", "/rrbaa7/", "/abcdefg5x?zz=1&k=2", "/zyxwvut/y", "/abcdefg/d"];
 
 const typedViews = (value) =>
   ArrayBuffer.isView(value) ? [value] : value instanceof Map ? [...value.values()].flatMap(typedViews) : value instanceof Object ? Object.values(value).flatMap(typedViews) : [];
 
-async function assertPackedSelfie(js, name) {
+async function assertPackedSelfie(js, label) {
+  globalThis.self ??= globalThis;
   const load = (file) => import(pathToFileURL(join(js, `${file}.js`)).href);
-  const { default: engine } = await load("static-net-filtering");
+  const { FilterCompiler, StaticNetFilteringEngine } = await load("static-net-filtering");
   const { FilteringContext } = await load("filtering-context");
   const { CompiledListReader, CompiledListWriter } = await load("static-filtering-io");
   const { AstFilterParser } = await load("static-filtering-parser");
   const { serialize, deserialize } = await load("s14e-serializer");
   const context = new FilteringContext();
-  const add = (lines) => {
+  const add = (engine, lines) => {
     const writer = new CompiledListWriter();
     const parser = new AstFilterParser({ maxTokenLength: engine.MAX_TOKEN_LENGTH, trustedSource: true, canFilterResponseBody: true });
-    const compiler = engine.createCompiler(parser);
+    const compiler = new FilterCompiler();
     compiler.start(writer);
     for (const line of lines) {
       parser.parse(line);
@@ -208,7 +210,7 @@ async function assertPackedSelfie(js, name) {
     engine.fromCompiled(new CompiledListReader(writer.toString()));
     engine.freeze();
   };
-  const observe = (paths) =>
+  const observe = (engine, paths) =>
     paths.map((path) => {
       context.setURL(`https://reader.example${path}`).setType("script").setDocOriginFromURL("https://first.example").setTabOriginFromURL("https://first.example");
       const decision = engine.matchRequest(context);
@@ -217,57 +219,61 @@ async function assertPackedSelfie(js, name) {
       return [decision, log, modifiers];
     });
 
-  for (const wasm of [false, true]) {
-    const label = `${name} ${wasm ? "WASM" : "JS"}`;
-    if (wasm) assert.ok(await engine.enableWASM((path) => WebAssembly.compile(readFileSync(`${path}.wasm`)), `${js}/wasm/`), label);
-    engine.reset();
-    add(PACKED_FILTERS);
-    const before = observe(PACKED_PATHS);
-    assert.deepEqual(before.map(([decision]) => decision), [1, 1, 1, 1, 1, 1, 0, 0], label);
-    assert.deepEqual(before[5][2].map(([, value]) => value), ["zz"], label);
+  const engine = new StaticNetFilteringEngine();
+  add(engine, PACKED_FILTERS);
+  const before = observe(engine, PACKED_PATHS);
+  assert.deepEqual(before.map(([decision]) => decision), [1, 0, 1, 1, 1, 1, 1, 1, 0, 0], label);
+  assert.deepEqual(before[7][2].map(([, value]) => value), ["zz"], label);
+  assert.equal(before[0][1].raw, LONG_PATTERN, label);
 
-    const saved = engine.toSelfie();
-    assert.deepEqual(typedViews(saved).filter((view) => view.byteLength !== view.buffer.byteLength), [], `${label}: the selfie carries no spare buffer`);
-    assert.equal(saved.filterData[1], 0, label);
-    assert.ok(saved.filterData.length < 4096, label);
-    const legacy = structuredClone(saved);
-    legacy.filterData[1] = 1;
-    assert.equal(engine.fromSelfie(legacy), false, `${label}: a selfie with a lost bucket write is rejected`);
-    assert.ok(engine.fromSelfie(deserialize(serialize(saved))), label);
-    assert.deepEqual(observe(PACKED_PATHS), before, `${label}: a stored selfie decides and logs the same`);
+  const saving = engine.toSelfie();
+  const unpacked = engine.filterDataWritePtr;
+  add(engine, ["/zyxwvut/y"]);
+  assert.equal(observe(engine, ["/zyxwvut/y"])[0][0], 1, label);
+  const saved = await saving;
+  assert.deepEqual(typedViews(saved).filter((view) => view.byteLength !== view.buffer.byteLength), [], `${label}: the selfie carries no spare buffer`);
+  assert.equal(saved.filterData[1], 0, label);
+  assert.ok(saved.filterData.length < unpacked, `${label}: the selfie is packed`);
+  const legacy = structuredClone(saved);
+  legacy.filterData[1] = 1;
+  assert.equal(await engine.fromSelfie(legacy), false, `${label}: a selfie with a lost bucket write is rejected`);
+  assert.ok(await engine.fromSelfie(deserialize(serialize(saved))), label);
+  assert.deepEqual(observe(engine, PACKED_PATHS), before, `${label}: a stored selfie decides and logs the same, without a filter added while it was being saved`);
 
-    const bucketed = ["/zyxwvut/a", "/zyxwvut/b"];
-    engine.reset();
-    add(bucketed);
-    const broken = engine.toSelfie();
-    const [bucket] = broken.bitsToBucket.get(0).values();
-    assert.equal(broken.filterData[bucket + 2], 2, label);
-    const collection = broken.filterData[bucket + 1];
-    const head = broken.filterData[collection + 1];
-    broken.filterData[collection + 1] = broken.filterData[head + 1];
-    assert.equal(engine.fromSelfie(broken), false, `${label}: reject a lost link even when the bucket count survived`);
+  const bucketed = ["/zyxwvut/a", "/zyxwvut/b"];
+  const other = new StaticNetFilteringEngine();
+  add(other, bucketed);
+  assert.deepEqual(observe(engine, PACKED_PATHS), before, `${label}: another engine being built leaves this one alone`);
+  const broken = await other.toSelfie();
+  assert.equal(other.filterData.length, FILTER_DATA_PAGE_SIZE, `${label}: an engine keeps no spare page once it is optimized`);
+  const [bucket] = broken.bitsToBucket.get(0).values();
+  assert.equal(broken.filterData[bucket + 2], 2, label);
+  const collection = broken.filterData[bucket + 1];
+  const head = broken.filterData[collection + 1];
+  broken.filterData[collection + 1] = broken.filterData[head + 1];
+  assert.equal(await other.fromSelfie(broken), false, `${label}: reject a lost link even when the bucket count survived`);
+  assert.equal(other.bitsToBucket.size, 0, `${label}: a rejected selfie leaves no filters behind`);
 
-    for (const [growth, firstLostGap] of [["FilterBucket.create", BUCKET_SLOTS], ["FilterCollection.unshift", BUCKET_SLOTS + LINK_SLOTS]]) {
-      const grows = `${label}: filter data growing inside ${growth}`;
-      const room = FILTER_DATA_PAGE_SIZE - saved.filterData.length - 2 * PLAIN_UNIT_SLOTS;
-      const gap = firstLostGap + ((room - firstLostGap) % 2);
-      const pads = (room - gap) % PLAIN_UNIT_SLOTS === 0 ? [] : ["/tuvwxzz/a", "/tuvwxzz/b"];
-      const fillCount = (room - gap - (pads.length ? BUCKETED_PAIR_SLOTS : 0)) / PLAIN_UNIT_SLOTS;
-      const fills = Array.from({ length: fillCount }, (_, i) => `/qt${String(i).padStart(5, "0")}/x`);
-      assert.ok(engine.fromSelfie(structuredClone(saved)), grows);
-      const accepted = engine.acceptedCount;
-      add([...pads, ...fills, ...bucketed]);
-      assert.equal(engine.acceptedCount, accepted + pads.length + fills.length + bucketed.length, grows);
-      const appended = [...pads, fills[0], fills.at(-1), ...bucketed];
-      const after = observe(appended);
-      assert.deepEqual(after.map(([decision]) => decision), appended.map(() => 1), `${grows} keeps every appended filter`);
-      assert.deepEqual(observe(PACKED_PATHS), before, grows);
+  for (const [growth, firstLostGap] of [["FilterBucket.create", BUCKET_SLOTS], ["FilterCollection.unshift", BUCKET_SLOTS + LINK_SLOTS]]) {
+    const grows = `${label}: filter data growing inside ${growth}`;
+    const room = FILTER_DATA_PAGE_SIZE - saved.filterData.length - 2 * PLAIN_UNIT_SLOTS;
+    const gap = firstLostGap + ((room - firstLostGap) % 2);
+    const pads = (room - gap) % PLAIN_UNIT_SLOTS === 0 ? [] : ["/tuvwxzz/a", "/tuvwxzz/b"];
+    const fillCount = (room - gap - (pads.length ? BUCKETED_PAIR_SLOTS : 0)) / PLAIN_UNIT_SLOTS;
+    const fills = Array.from({ length: fillCount }, (_, i) => `/qt${String(i).padStart(5, "0")}/x`);
+    assert.ok(await engine.fromSelfie(structuredClone(saved)), grows);
+    const accepted = engine.acceptedCount;
+    add(engine, [...pads, ...fills, ...bucketed]);
+    assert.equal(engine.acceptedCount, accepted + pads.length + fills.length + bucketed.length, grows);
+    const appended = [...pads, fills[0], fills.at(-1), ...bucketed];
+    const after = observe(engine, appended);
+    assert.deepEqual(after.map(([decision]) => decision), appended.map(() => 1), `${grows} keeps every appended filter`);
+    assert.deepEqual(observe(engine, PACKED_PATHS), before, grows);
 
-      const grown = structuredClone(engine.toSelfie());
-      assert.equal(grown.filterData[1], 0, `${grows} saves no lost bucket write`);
-      assert.ok(engine.fromSelfie(grown), grows);
-      assert.deepEqual([observe(PACKED_PATHS), observe(appended)], [before, after], `${grows} reloads the same`);
-    }
+    const grown = structuredClone(await engine.toSelfie());
+    assert.equal(grown.filterData[1], 0, `${grows} saves no lost bucket write`);
+    assert.ok(await engine.fromSelfie(grown), grows);
+    assert.deepEqual([observe(engine, PACKED_PATHS), observe(engine, appended)], [before, after], `${grows} reloads the same`);
   }
 }
 
