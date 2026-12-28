@@ -26,6 +26,7 @@ on:
       - "packages/**"
       - "engine/**"
       - "scripts/**"
+      - "nitro/**"
       - "extras/**"
       - "spec/privacy.md"
       - "spec/code-map.json"
@@ -216,6 +217,7 @@ jobs:
                 "rust-toolchain.toml",
                 "version.env",
                 "scripts/**",
+                "nitro/**",
                 "extras/**",
                 "apps/site/**",
                 "apps/cli/**",
