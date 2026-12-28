@@ -2306,6 +2306,17 @@ impl WgpuRenderer {
         self.state = RendererState::Released;
     }
 
+    pub fn release_hidden_targets(&mut self) {
+        if self.device_lost() {
+            return;
+        }
+        let Some(core) = self.core_mut() else {
+            return;
+        };
+        core.fast_frame.release_targets();
+        core.resources.queue.submit(std::iter::empty());
+    }
+
     /// Returns true if the GPU device was lost and recovery is needed.
     pub fn device_lost(&self) -> bool {
         self.device_errors.device_lost()

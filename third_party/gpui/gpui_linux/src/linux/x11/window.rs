@@ -2223,6 +2223,12 @@ impl PlatformWindow for X11Window {
         self.0.frame_demand.request();
     }
 
+    fn release_hidden_targets(&self) {
+        if let Some(renderer) = &mut self.0.state.borrow_mut().renderer {
+            renderer.release_hidden_targets();
+        }
+    }
+
     fn awaits_presentation(&self) -> bool {
         self.0.frame_demand.retries_refused_frame()
     }

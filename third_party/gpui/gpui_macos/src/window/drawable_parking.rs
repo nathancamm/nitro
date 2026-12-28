@@ -6,6 +6,7 @@
 //! hidden window parks at a tiny drawable size and keeps showing its last frame,
 //! and it gets its full size back before drawing again.
 
+use super::frame_drawable::Acquisition;
 use super::renderer::{self, Renderer};
 use gpui::{DevicePixels, Size, size};
 
@@ -130,12 +131,14 @@ impl DrawableParking {
 pub(super) fn park_layer(
     parking: &mut DrawableParking,
     renderer: &mut Renderer,
+    acquisition: &Acquisition,
     instance_buffer_pool: &renderer::Context,
 ) {
     let Some(current) = layer_drawable_size(renderer) else {
         return;
     };
     if let Some(parked_size) = parking.park(current) {
+        acquisition.cancel_prefetch();
         renderer.update_drawable_size(parked_size);
         parking.release_pool(instance_buffer_pool);
     }
@@ -144,12 +147,14 @@ pub(super) fn park_layer(
 pub(super) fn park_layer_idle(
     parking: &mut DrawableParking,
     renderer: &mut Renderer,
+    acquisition: &Acquisition,
     instance_buffer_pool: &renderer::Context,
 ) -> bool {
     let Some(current) = layer_drawable_size(renderer) else {
         return false;
     };
     if let Some(parked_size) = parking.park_idle(current) {
+        acquisition.cancel_prefetch();
         renderer.set_drawable_size(parked_size, false);
         parking.release_pool(instance_buffer_pool);
         return true;
@@ -291,14 +296,14 @@ mod tests {
         renderer.update_drawable_size(device_size(640, 400));
         let mut parking = DrawableParking::default();
 
-        park_layer(&mut parking, &mut renderer, &pool);
+        park_layer(&mut parking, &mut renderer, &Acquisition::default(), &pool);
         assert_eq!(layer_size(&renderer), PARKED_DRAWABLE_SIZE);
-        park_layer(&mut parking, &mut renderer, &pool);
+        park_layer(&mut parking, &mut renderer, &Acquisition::default(), &pool);
         assert!(parking.is_parked(), "parking twice keeps the full size");
 
         assert!(unpark_layer(&mut parking, &mut renderer));
         assert_eq!(layer_size(&renderer), device_size(640, 400));
-        let drawable = super::super::frame_drawable::Acquisition::default()
+        let drawable = Acquisition::default()
             .acquire(
                 renderer.layer().unwrap().retain(),
                 std::time::Duration::from_secs(5),
@@ -314,6 +319,26 @@ mod tests {
             "the first frame after unparking gets a full-size drawable"
         );
         assert!(!unpark_layer(&mut parking, &mut renderer));
+    }
+
+    #[test]
+    fn parking_gives_back_a_drawable_fetched_for_a_frame_that_never_came() {
+        let pool = renderer::Context::default();
+        for idle in [false, true] {
+            let mut renderer = renderer::new_renderer(pool.clone(), false, false, false).unwrap();
+            renderer.update_drawable_size(device_size(640, 400));
+            let mut parking = DrawableParking::default();
+            let acquisition = Acquisition::default();
+            acquisition.prefetch(renderer.layer().unwrap());
+            assert!(acquisition.holds_prefetch());
+            if idle {
+                park_layer_idle(&mut parking, &mut renderer, &acquisition, &pool);
+            } else {
+                park_layer(&mut parking, &mut renderer, &acquisition, &pool);
+            }
+            assert!(parking.is_parked());
+            assert!(!acquisition.holds_prefetch(), "idle: {idle}");
+        }
     }
 
     fn texture_size(
@@ -332,7 +357,12 @@ mod tests {
         let mut renderer = renderer::new_renderer(pool.clone(), false, false, false).unwrap();
         renderer.update_drawable_size(device_size(640, 400));
         let mut parking = DrawableParking::default();
-        assert!(park_layer_idle(&mut parking, &mut renderer, &pool));
+        assert!(park_layer_idle(
+            &mut parking,
+            &mut renderer,
+            &Acquisition::default(),
+            &pool
+        ));
 
         let waking = renderer.layer().unwrap().nextDrawable().unwrap();
         let queued = renderer.layer().unwrap().nextDrawable().unwrap();
@@ -384,7 +414,7 @@ mod tests {
         renderer.update_drawable_size(device_size(640, 400));
         let mut parking = DrawableParking::default();
 
-        park_layer(&mut parking, &mut renderer, &pool);
+        park_layer(&mut parking, &mut renderer, &Acquisition::default(), &pool);
         let occluded = renderer.layer().unwrap().nextDrawable().unwrap();
         assert_eq!(texture_size(&occluded), PARKED_DRAWABLE_SIZE);
         assert!(!acquired_can_draw(
@@ -401,7 +431,12 @@ mod tests {
             texture_size(&occluded)
         ));
 
-        assert!(park_layer_idle(&mut parking, &mut renderer, &pool));
+        assert!(park_layer_idle(
+            &mut parking,
+            &mut renderer,
+            &Acquisition::default(),
+            &pool
+        ));
         let idle = renderer.layer().unwrap().nextDrawable().unwrap();
         assert_eq!(texture_size(&idle), PARKED_DRAWABLE_SIZE);
         assert!(!acquired_can_draw(
@@ -449,15 +484,20 @@ mod tests {
         let (second, rest) = rest.split_first_mut().unwrap();
         let animating = &mut rest[0];
 
-        park_layer_idle(&mut first.0, &mut first.1, &pool);
+        park_layer_idle(&mut first.0, &mut first.1, &Acquisition::default(), &pool);
         assert!(!pool.lock().every_user_idle());
-        park_layer(&mut second.0, &mut second.1, &pool);
+        park_layer(&mut second.0, &mut second.1, &Acquisition::default(), &pool);
         assert!(
             !pool.lock().every_user_idle(),
             "the animating window still draws from the pool"
         );
 
-        park_layer_idle(&mut animating.0, &mut animating.1, &pool);
+        park_layer_idle(
+            &mut animating.0,
+            &mut animating.1,
+            &Acquisition::default(),
+            &pool,
+        );
         assert!(pool.lock().every_user_idle());
         assert!(unpark_layer(&mut first.0, &mut first.1));
         assert!(!pool.lock().every_user_idle());

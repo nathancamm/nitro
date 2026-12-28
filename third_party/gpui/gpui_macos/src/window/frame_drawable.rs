@@ -237,6 +237,14 @@ impl Acquisition {
         self.prefetched.take();
     }
 
+    #[cfg(test)]
+    pub(super) fn holds_prefetch(&self) -> bool {
+        let prefetched = self.prefetched.take();
+        let holds = prefetched.is_some();
+        self.prefetched.set(prefetched);
+        holds
+    }
+
     pub(super) fn forget_layer(&mut self) {
         self.cancel_prefetch();
         self.mailbox = Mailbox::default();

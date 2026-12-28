@@ -1608,42 +1608,47 @@ impl MetalRenderer {
         self.sprite_atlas.trim()
     }
 
+    fn gpu_may_still_read(&self) -> bool {
+        self.has_untracked_work() || self.sprite_atlas.gpu_reads_ref().outstanding_reads() != 0
+    }
+
     fn release_active_caches_for_park(&mut self) {
-        if self.sprite_atlas.gpu_reads().outstanding_reads() != 0 {
-            return;
-        }
-        let untracked = self.has_untracked_work();
+        let in_use = self.gpu_may_still_read();
         self.atlas_cache.clear();
-        self.release_idle_instance_ring();
-        self.release_transient_targets(untracked);
+        self.release_idle_instance_ring(in_use);
+        self.release_transient_targets(in_use);
     }
 
     fn set_purgeable_volatile(&mut self) {
-        if self.parked || self.sprite_atlas.gpu_reads().outstanding_reads() != 0 {
+        if self.parked {
             return;
         }
-        let untracked = self.has_untracked_work();
+        let in_use = self.gpu_may_still_read();
         self.parked = true;
         if let Some(render_pass) = &mut self.render_pass {
             render_pass.clear_texture();
         }
         self.chrome_surfaces.drop_spares();
+        self.atlas_cache.clear();
         self.core_video_texture_cache = None;
-        self.release_idle_instance_ring();
-        self.release_transient_targets(untracked);
+        self.release_idle_instance_ring(in_use);
+        self.release_transient_targets(in_use);
         self.sprite_atlas.trim();
     }
 
-    fn release_transient_targets(&mut self, untracked: bool) {
+    fn release_transient_targets(&mut self, in_use: bool) {
         self.fast_clip_groups.clear();
         self.visible_tiles.clear();
+        self.drain_pending_resources(self.sprite_atlas.gpu_reads_ref().event_completed());
         if self.group_textures.is_empty()
             && self.group_masks.is_empty()
             && self.fast_layers.is_empty()
+            && self.pending_resources.is_empty()
+            && self.unstamped_resources.is_empty()
         {
             return;
         }
-        let fence = if untracked {
+        let fence = if in_use {
             let Some(fence) = self.command_queue.commandBuffer() else {
                 return;
             };
@@ -1655,7 +1660,10 @@ impl MetalRenderer {
             mem::take(&mut self.group_textures),
             mem::take(&mut self.group_masks),
             self.fast_layers.release_textures(),
+            mem::take(&mut self.pending_resources),
+            mem::take(&mut self.unstamped_resources),
         );
+        self.needs_pending_signal = false;
         let Some(fence) = fence else {
             return;
         };
@@ -1671,11 +1679,11 @@ impl MetalRenderer {
         fence.commit();
     }
 
-    fn release_idle_instance_ring(&mut self) {
+    fn release_idle_instance_ring(&mut self, in_use: bool) {
         if !self.instance_ring.can_release() {
             return;
         }
-        let fence = if self.instance_ring.has_untracked() {
+        let fence = if in_use {
             let Some(fence) = self.command_queue.commandBuffer() else {
                 return;
             };
@@ -7619,12 +7627,112 @@ mod tests {
 
         renderer.set_drawable_size(size(DevicePixels(1), DevicePixels(1)), false);
         assert!(renderer.parked);
-        assert!(renderer.atlas_cache.len() > 0);
+        assert_eq!(renderer.atlas_cache.len(), 0);
 
         renderer.update_drawable_size(size(DevicePixels(1), DevicePixels(1)));
         assert!(renderer.parked);
         assert_eq!(renderer.atlas_cache.len(), 0);
         assert!(renderer.instance_ring.buffer.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn a_picture_dropped_while_the_window_is_idle_leaves_the_gpu_at_once() -> Result<()> {
+        use gpui::PlatformAtlas as _;
+        let mut renderer = MetalRenderer::new_headless(Default::default())?;
+        let extent = size(DevicePixels(300), DevicePixels(300));
+        let key = gpui::AtlasKey::Image(gpui::RenderImageParams {
+            image_id: gpui::ImageId(1),
+            frame_index: 0,
+            half_float: false,
+        });
+        let tile = renderer
+            .sprite_atlas
+            .get_or_insert_with(key.clone(), &mut || {
+                Ok(Some((extent, vec![255u8; 300 * 300 * 4].into())))
+            })?
+            .context("a picture tile")?;
+        let bounds = scaled_bounds(0., 300., 300.);
+        let mut scene = Scene::default();
+        scene.insert_primitive(gpui::PolychromeSprite {
+            order: 0,
+            pad: 0,
+            grayscale: false.into(),
+            opacity: 1.,
+            bounds,
+            content_mask: ContentMask { bounds },
+            corner_radii: Default::default(),
+            tile,
+        });
+        scene.finish();
+        renderer.render_scene_to_image(&scene, extent)?;
+        let picture = objc2::rc::autoreleasepool(|_| {
+            renderer
+                .sprite_atlas
+                .metal_texture(tile.texture_id)
+                .map(|texture| objc2::rc::Weak::from_retained(&texture))
+        })
+        .context("the picture's texture")?;
+
+        renderer.set_drawable_size(size(DevicePixels(1), DevicePixels(1)), false);
+        assert!(picture.load().is_some());
+        renderer.sprite_atlas.remove(&key);
+        assert!(picture.load().is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn parking_frees_the_last_frame_only_after_the_gpu_is_done_with_it() -> Result<()> {
+        let extent = size(DevicePixels(64), DevicePixels(64));
+        let canvas = scaled_bounds(0., 64., 64.);
+        let quad = || gpui::Quad {
+            bounds: canvas,
+            content_mask: ContentMask { bounds: canvas },
+            background: gpui::red().into(),
+            ..Default::default()
+        };
+        let mut scene = Scene::default();
+        scene.push_group(0.5);
+        scene.insert_primitive(quad());
+        scene.insert_primitive(quad());
+        scene.pop_group();
+        scene.finish();
+        let wait_for = |done: &dyn Fn() -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while !done() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            done()
+        };
+        for hidden in [false, true] {
+            for busy in [false, true] {
+                let mut renderer = MetalRenderer::new_headless(Default::default())?;
+                let reads = renderer.sprite_atlas.gpu_reads();
+                let stall = busy.then(|| renderer.stall_gpu_queue()).transpose()?;
+                renderer.render_scene(&scene, extent)?;
+                let frame = renderer.last_event_seq;
+                let group = objc2::rc::Weak::from_retained(&renderer.group_textures[0]);
+                let instances = objc2::rc::Weak::from_retained(
+                    renderer.instance_ring.buffer.as_ref().context("a ring")?,
+                );
+                let freed = || group.load().is_none() && instances.load().is_none();
+                assert_eq!(renderer.pending_resources.len(), 1);
+                assert!(busy || wait_for(&|| reads.outstanding_reads() == 0));
+
+                renderer.set_drawable_size(size(DevicePixels(1), DevicePixels(1)), hidden);
+                assert!(renderer.parked);
+                assert!(renderer.pending_resources.is_empty());
+                if let Some(stall) = stall {
+                    renderer.render_scene(&scene, extent)?;
+                    assert!(group.load().is_some() && instances.load().is_some());
+                    assert!(reads.event_completed() < frame);
+                    stall.release();
+                    assert!(wait_for(&freed), "hidden {hidden}: the GPU is done");
+                    assert!(reads.event_completed() >= frame);
+                }
+                assert!(freed(), "hidden {hidden}, busy {busy}");
+            }
+        }
         Ok(())
     }
 }

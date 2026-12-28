@@ -105,6 +105,11 @@ pub(crate) struct DepthTargets {
 }
 
 impl DepthTargets {
+    #[cfg(test)]
+    pub(crate) fn is_empty(&self) -> bool {
+        self.targets.is_empty()
+    }
+
     /// Starts a frame: forgets which targets the last frame used.
     pub(crate) fn begin_frame(&mut self) {
         self.targets.retain(|target| target.4);

@@ -64,6 +64,13 @@ impl FrameState {
         self.masks = Masks::default();
         self.layers.clear();
     }
+
+    pub(crate) fn release_targets(&mut self) {
+        self.invalidate_layer_caches();
+        self.bind_groups = Default::default();
+        self.depth = Default::default();
+        self.frame_blur = Default::default();
+    }
 }
 
 #[cfg(all(

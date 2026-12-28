@@ -1712,6 +1712,8 @@ pub trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     }
     #[allow(missing_docs)]
     fn on_idle_park(&self, _callback: Box<dyn FnMut()>) {}
+    #[allow(missing_docs)]
+    fn release_hidden_targets(&self) {}
     /// Draws `scene`, returning whether a frame was submitted. A platform that
     /// skips the frame, like one with no drawable to draw into, returns false.
     fn draw(&self, scene: &Scene) -> bool;

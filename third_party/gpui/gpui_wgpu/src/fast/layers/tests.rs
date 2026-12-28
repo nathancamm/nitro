@@ -544,6 +544,27 @@ fn resize_releases_every_tile() {
     assert_same_pixels(&assembled, &direct, 1024);
 }
 
+#[test]
+fn a_hidden_windows_targets_go_and_its_next_frame_looks_the_same() {
+    let Some(mut harness) = Harness::new() else {
+        eprintln!("skipped: no wgpu adapter");
+        return;
+    };
+    let tiles = [(0, 0), (1, 0), (0, 1), (1, 1)];
+    let shown = content_again(&harness);
+    let shown = rasterize_and_assemble(&mut harness, shown, &tiles);
+    assert!(!harness.state().depth.is_empty());
+    assert!(!harness.state().layers.is_empty());
+
+    harness.state().release_targets();
+    assert!(harness.state().depth.is_empty());
+    assert!(harness.state().layers.is_empty());
+
+    let again = content_again(&harness);
+    let again = rasterize_and_assemble(&mut harness, again, &tiles);
+    assert_same_pixels(&again, &shown, 1024);
+}
+
 fn content_again(harness: &Harness) -> Scene {
     content(harness, (0., 0.), no_mask().bounds, Paths::With)
 }

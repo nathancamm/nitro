@@ -1488,6 +1488,7 @@ impl MacWindowState {
         drawable_parking::park_layer(
             &mut self.drawable_parking,
             &mut self.renderer,
+            &self.drawable_acquisition,
             &self.instance_buffer_pool,
         );
         if self.drawable_parking.is_parked() {
@@ -1500,6 +1501,7 @@ impl MacWindowState {
         if drawable_parking::park_layer_idle(
             &mut self.drawable_parking,
             &mut self.renderer,
+            &self.drawable_acquisition,
             &self.instance_buffer_pool,
         ) {
             self.composited_groups.park_drawables();

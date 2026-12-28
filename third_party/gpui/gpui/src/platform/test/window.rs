@@ -83,6 +83,7 @@ pub(crate) struct TestWindowState {
     presents: usize,
     frame_scheduled: bool,
     frame_source_recoveries: usize,
+    hidden_target_releases: usize,
     swallows_frame_requests: bool,
     frame_callback_pending: bool,
     input_handler: Option<PlatformInputHandler>,
@@ -211,6 +212,7 @@ impl TestWindow {
             presents: 0,
             frame_scheduled: false,
             frame_source_recoveries: 0,
+            hidden_target_releases: 0,
             swallows_frame_requests: false,
             frame_callback_pending: false,
             input_handler: None,
@@ -321,6 +323,11 @@ impl TestWindow {
     #[allow(missing_docs)]
     pub fn frame_source_recoveries(&self) -> usize {
         self.0.lock().frame_source_recoveries
+    }
+
+    #[allow(missing_docs)]
+    pub fn hidden_target_releases(&self) -> usize {
+        self.0.lock().hidden_target_releases
     }
 
     #[allow(missing_docs)]
@@ -999,6 +1006,10 @@ impl PlatformWindow for TestWindow {
 
     fn on_visibility_change(&self, callback: Box<dyn FnMut(WindowVisibility)>) {
         self.0.lock().visibility_callback = Some(callback);
+    }
+
+    fn release_hidden_targets(&self) {
+        self.0.lock().hidden_target_releases += 1;
     }
 
     fn on_hover_status_change(&self, callback: Box<dyn FnMut(bool)>) {

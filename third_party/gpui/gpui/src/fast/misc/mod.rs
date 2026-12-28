@@ -3,6 +3,7 @@
 
 #[allow(missing_docs)]
 pub mod frame_stall;
+pub(crate) mod hidden_targets;
 pub(crate) mod idle_frame_power;
 pub(crate) mod native_key;
 #[cfg(feature = "profiler")]

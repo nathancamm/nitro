@@ -2773,6 +2773,7 @@ pub struct Window {
     pub(crate) button_layout_observers: SingleSubscriberSet<AnyObserver>,
     pub(crate) active: Rc<Cell<bool>>,
     visibility: WindowVisibility,
+    hidden_release: Option<Task<()>>,
     pub(crate) visibility_observers:
         SingleSubscriberSet<Box<dyn FnMut(WindowVisibility, &mut Window, &mut App) -> bool>>,
     frame_presented_observers: SingleSubscriberSet<FramePresentedObserver>,
@@ -4190,6 +4191,7 @@ impl Window {
             button_layout_observers: SingleSubscriberSet::new(),
             active,
             visibility,
+            hidden_release: None,
             visibility_observers: SingleSubscriberSet::new(),
             frame_presented_observers,
             next_frame_origin: Cell::new(None),
@@ -4303,6 +4305,7 @@ impl Window {
         let visibility = self.platform_window.visibility();
         if self.visibility != visibility {
             self.visibility = visibility;
+            self.hidden_release = crate::fast::misc::hidden_targets::release_while_hidden(self, cx);
             self.presentation_retry = None;
             #[cfg(feature = "profiler")]
             profiler::journal::record_window_visibility(self.handle.window_id(), visibility);

@@ -3175,6 +3175,12 @@ impl PlatformWindow for WaylandWindow {
         self.0.schedule_frame();
     }
 
+    fn release_hidden_targets(&self) {
+        if let Some(renderer) = &mut self.borrow_mut().renderer {
+            renderer.release_hidden_targets();
+        }
+    }
+
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
         self.borrow()
             .renderer
