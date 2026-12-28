@@ -163,7 +163,7 @@ MARK_BOX = (min(BODY.box[0], FLAME.box[0]), min(BODY.box[1], FLAME.box[1]), max(
 
 
 def owner_stops(name):
-    svg = (RESOURCES / f'Nitro.icon/Assets/{name}.svg').read_text()
+    svg = (RESOURCES / f'Nitrous.icon/Assets/{name}.svg').read_text()
     return [(float(spot) / 100, rgb(colour)) for spot, colour in re.findall(r'offset="([\d.]+)%" stop-color="(#\w{6})"', svg)]
 
 
@@ -174,7 +174,7 @@ def tight_view(margin=0):
 
 
 def owner_tile(side, fill=1.0):
-    source = Image.open(HERE / 'Nitro-Light.png')
+    source = Image.open(HERE / 'Nitrous-Light.png')
     profile = ImageCms.ImageCmsProfile(io.BytesIO(source.info['icc_profile']))
     alpha = source.getchannel('A')
     colour = ImageCms.profileToProfile(source.convert('RGB'), profile, ImageCms.createProfile('sRGB'), outputMode='RGB')
@@ -187,7 +187,7 @@ def owner_tile(side, fill=1.0):
 
 
 def app_icon(side=256):
-    return Image.open(RESOURCES / 'Nitro.icns').convert('RGBa').resize((side, side), Image.Resampling.LANCZOS).convert('RGBA')
+    return Image.open(RESOURCES / 'Nitrous.icns').convert('RGBa').resize((side, side), Image.Resampling.LANCZOS).convert('RGBA')
 
 
 def new_tab_mark(side=32):
@@ -268,11 +268,11 @@ def outputs():
     for path in (ASSETS / 'app-icon.png', ASSETS / 'onboarding/app-icon.png', REPO / 'apps/browser/assets/app-icon.png'):
         yield path, tile
     for size in LINUX_SIZES:
-        yield REPO / f'nitro/linux/icons/nitro-{size}.png', owner_tile(size, 1 if size < 48 else .92)
+        yield REPO / f'nitrous/linux/icons/nitrous-{size}.png', owner_tile(size, 1 if size < 48 else .92)
     yield ASSETS / 'new-tab-mark.png', new_tab_mark()
     for name, image in new_tab_layers():
         yield ASSETS / 'ntp-mark' / name, image
-    yield RESOURCES / 'app-icons/nitro.png', app_icon()
+    yield RESOURCES / 'app-icons/nitrous.png', app_icon()
     for name, colours in CHOICES.items():
         yield RESOURCES / f'app-icons/{name}.png', choice(*colours)
         yield RESOURCES / f'app-icons/{name}-flat.png', choice(*colours, paint=name)
@@ -282,7 +282,7 @@ def outputs():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Draw every copy of Nitro's mark inside the app and the Linux icons from the icon pack. Needs Pillow.")
+    parser = argparse.ArgumentParser(description="Draw every copy of Nitrous's mark inside the app and the Linux icons from the icon pack. Needs Pillow.")
     parser.add_argument('--into', type=pathlib.Path, default=REPO, help='write below this folder instead of the repository')
     args = parser.parse_args()
     for path, art in outputs():

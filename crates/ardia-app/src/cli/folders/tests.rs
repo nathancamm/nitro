@@ -145,7 +145,7 @@ fn a_moved_xdg_home_guards_both_the_named_and_the_usual_folders() {
 }
 
 #[test]
-fn nitros_own_and_unrelated_folders_open() {
+fn nitrous_own_and_unrelated_folders_open() {
     let machine = Machine::new();
     let home = machine.home();
     let (everyday, refusal) = machine.launch(&[], None);
@@ -163,7 +163,7 @@ fn nitros_own_and_unrelated_folders_open() {
 }
 
 #[test]
-fn an_everyday_launch_keeps_everything_in_nitros_own_folders() {
+fn an_everyday_launch_keeps_everything_in_nitrous_own_folders() {
     let machine = Machine::new();
     let home = machine.home();
     let (config, _) = machine.launch(&[], None);
@@ -187,7 +187,7 @@ fn an_everyday_launch_keeps_everything_in_nitros_own_folders() {
         .unwrap()
         .display()
         .to_string();
-    assert!(cache.to_lowercase().contains("nitro"), "{cache}");
+    assert!(cache.to_lowercase().contains("nitrous"), "{cache}");
 }
 
 #[test]

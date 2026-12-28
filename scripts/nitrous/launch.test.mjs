@@ -17,11 +17,11 @@ function executable(path, body, shell = "/usr/bin/env bash") {
 }
 
 function machine(t) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "nitro-launch-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "nitrous-launch-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const runtime = join(root, "opt/nitro/lib/ardia");
+  const runtime = join(root, "opt/nitrous/lib/ardia");
   mkdirSync(runtime, { recursive: true });
-  copyFileSync(join(repo, "nitro/linux/nitro-launch"), join(runtime, "ardia-launch"));
+  copyFileSync(join(repo, "nitrous/linux/nitrous-launch"), join(runtime, "ardia-launch"));
   writeFileSync(join(runtime, "ardia-launch-upstream"), readFileSync(upstream, "utf8").replaceAll("/proc/s", `${root}/proc/s`));
   for (const name of ["ardia-launch", "ardia-launch-upstream"]) chmodSync(join(runtime, name), 0o755);
   writeFileSync(join(runtime, "libardia_app.so"), "so");
@@ -38,10 +38,10 @@ function machine(t) {
     executable(join(root, home, "current/bin/ardia"), "echo handed over to the ardia command; exit 9");
   }
   symlinkSync(join(root, "home/.local/share/ardia-gpui"), join(root, "shortcut"));
-  symlinkSync(join(root, "opt/nitro/lib/ardia/ardia-launch"), join(root, "bin/nitro"));
+  symlinkSync(join(root, "opt/nitrous/lib/ardia/ardia-launch"), join(root, "bin/nitrous"));
   const launch = (args, env = {}) => {
     const named = (text) => text.replaceAll("ROOT", root);
-    const result = spawnSync(join(root, "bin/nitro"), args.map(named), {
+    const result = spawnSync(join(root, "bin/nitrous"), args.map(named), {
       cwd: root,
       encoding: "utf8",
       env: { PATH: `${join(root, "bin")}:${process.env.PATH}`, HOME: join(root, "home"), ...Object.fromEntries(Object.entries(env).map(([name, value]) => [name, named(value)])) },
@@ -64,20 +64,20 @@ function started(result) {
   return result.args;
 }
 
-test("Nitro starts in its own folder and says nothing of Ardia's to the engine", (t) => {
+test("Nitrous starts in its own folder and says nothing of Ardia's to the engine", (t) => {
   const { launch } = machine(t);
   const plain = launch([]);
-  assert.deepEqual(started(plain), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitro"]);
+  assert.deepEqual(started(plain), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitrous"]);
   assert.deepEqual(plain.env, {
-    ARDIA_CONFIG_HOME: "ROOT/home/.local/share/nitro/Config",
-    ARDIA_DESKTOP: "nitro.desktop",
-    BREAKPAD_DUMP_LOCATION: "ROOT/home/.local/share/nitro/Chromium/Ardia Crash Reports",
+    ARDIA_CONFIG_HOME: "ROOT/home/.local/share/nitrous/Config",
+    ARDIA_DESKTOP: "nitrous.desktop",
+    BREAKPAD_DUMP_LOCATION: "ROOT/home/.local/share/nitrous/Chromium/Ardia Crash Reports",
   });
   const inherited = launch(["https://example.com/"], { XDG_DATA_HOME: "ROOT/data", XDG_CONFIG_HOME: "ROOT/config", ARDIA_CONFIG_HOME: "ROOT/home/.config", ARDIA_CLI_HOME: "ROOT/data/ardia/cli", ARDIA_CLI_BIN_DIR: "ROOT/bin", ARDIA_DESKTOP: "ardia.desktop", APPDIR: "ROOT/app", APPIMAGE: "ROOT/a" });
-  assert.deepEqual(started(inherited), ["--no-first-run", "--data-dir=ROOT/data/nitro", "https://example.com/"]);
+  assert.deepEqual(started(inherited), ["--no-first-run", "--data-dir=ROOT/data/nitrous", "https://example.com/"]);
   assert.deepEqual(Object.keys(inherited.env), ["ARDIA_CONFIG_HOME", "ARDIA_DESKTOP", "BREAKPAD_DUMP_LOCATION"]);
-  assert.equal(inherited.env.ARDIA_CONFIG_HOME, "ROOT/data/nitro/Config");
-  assert.equal(inherited.env.ARDIA_DESKTOP, "nitro.desktop");
+  assert.equal(inherited.env.ARDIA_CONFIG_HOME, "ROOT/data/nitrous/Config");
+  assert.equal(inherited.env.ARDIA_DESKTOP, "nitrous.desktop");
 });
 
 test("a word that names an ardia command never reaches the installed ardia command", (t) => {
@@ -99,8 +99,8 @@ test("a folder of the caller's own is used however it is written", (t) => {
     [["--data-dir=ROOT/other", "--data-dir=ROOT/mine"], {}, [own]],
     [[], { ARDIA_DATA_DIR: "ROOT/mine" }, [own]],
     [["--data-dir=ROOT/mine"], { ARDIA_DATA_DIR: "ROOT/other" }, [own]],
-    [["--user-data-dir=ROOT/mine/p"], {}, ["--data-dir=ROOT/home/.local/share/nitro", "--user-data-dir=ROOT/mine/p"]],
-    [["--user-data-dir", "ROOT/mine/p"], {}, ["--data-dir=ROOT/home/.local/share/nitro", "--user-data-dir=ROOT/mine/p"]],
+    [["--user-data-dir=ROOT/mine/p"], {}, ["--data-dir=ROOT/home/.local/share/nitrous", "--user-data-dir=ROOT/mine/p"]],
+    [["--user-data-dir", "ROOT/mine/p"], {}, ["--data-dir=ROOT/home/.local/share/nitrous", "--user-data-dir=ROOT/mine/p"]],
   ];
   for (const [args, env, expected] of calls) {
     assert.deepEqual(started(launch(args, env)), ["--no-first-run", ...expected], JSON.stringify([args, env]));
@@ -109,9 +109,9 @@ test("a folder of the caller's own is used however it is written", (t) => {
 
 test("a headless run keeps its profile inside the folder it was given", (t) => {
   const { launch } = machine(t);
-  assert.deepEqual(started(launch(["--headless=new"])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitro", "--user-data-dir=ROOT/home/.local/share/nitro/Headless", "--headless=new"]);
+  assert.deepEqual(started(launch(["--headless=new"])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitrous", "--user-data-dir=ROOT/home/.local/share/nitrous/Headless", "--headless=new"]);
   assert.deepEqual(started(launch(["-headless", "--data-dir=ROOT/mine/"])), ["--no-first-run", "--data-dir=ROOT/mine/", "--user-data-dir=ROOT/mine/Headless", "-headless"]);
-  assert.deepEqual(started(launch(["--headless", "--user-data-dir=ROOT/mine/p"])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitro", "--user-data-dir=ROOT/mine/p", "--headless"]);
+  assert.deepEqual(started(launch(["--headless", "--user-data-dir=ROOT/mine/p"])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitrous", "--user-data-dir=ROOT/mine/p", "--headless"]);
 });
 
 test("no way of naming one of Ardia's folders starts the engine", (t) => {
@@ -124,7 +124,7 @@ test("no way of naming one of Ardia's folders starts the engine", (t) => {
     "ROOT/home/.local/share/ardia",
     "ROOT/home/.config/ardia",
     "ROOT/home/.config/ardia/Default",
-    "ROOT/home/.local/share/nitro/../ardia-gpui",
+    "ROOT/home/.local/share/nitrous/../ardia-gpui",
     "home/.config/ardia",
     "ROOT/shortcut",
     "ROOT/shortcut/Chromium",
@@ -152,9 +152,9 @@ test("no way of naming one of Ardia's folders starts the engine", (t) => {
   }
 });
 
-test("Nitro refuses to start when its own folder leads into Ardia's", (t) => {
+test("Nitrous refuses to start when its own folder leads into Ardia's", (t) => {
   const { root, launch } = machine(t);
-  symlinkSync(join(root, "home/.local/share/ardia-gpui"), join(root, "home/.local/share/nitro"));
+  symlinkSync(join(root, "home/.local/share/ardia-gpui"), join(root, "home/.local/share/nitrous"));
   assert.match(launch([]).stderr, /belongs to Ardia/);
   symlinkSync(join(root, "home/.config/ardia"), join(root, "mine/Chromium"));
   assert.match(launch(["--data-dir=ROOT/mine"]).stderr, /mine\/Chromium belongs to Ardia/);
@@ -167,7 +167,7 @@ test("switches that would send the engine to its built-in folder are refused", (
     const result = launch(args);
     assert.equal(result.status, 2, args.join(" "));
     assert.equal(result.stdout, "", args.join(" "));
-    assert.match(result.stderr, /^nitro: /, args.join(" "));
+    assert.match(result.stderr, /^nitrous: /, args.join(" "));
   }
   assert.equal(launch([], { HOME: "" }).status, 2);
 });
@@ -175,5 +175,5 @@ test("switches that would send the engine to its built-in folder are refused", (
 test("what follows -- is a page, not a switch", (t) => {
   const { launch } = machine(t);
   const pages = ["--", "--user-data-dir=ROOT/home/.config/ardia", "file with spaces.html"];
-  assert.deepEqual(started(launch(["--incognito", ...pages])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitro", "--incognito", ...pages]);
+  assert.deepEqual(started(launch(["--incognito", ...pages])), ["--no-first-run", "--data-dir=ROOT/home/.local/share/nitrous", "--incognito", ...pages]);
 });

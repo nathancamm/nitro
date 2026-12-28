@@ -671,7 +671,7 @@ pub(super) mod tests {
         let directory = tempfile::tempdir().unwrap();
         let store = Arc::new(MemoryRefreshTokenStore::default());
         let service = service_for_directory(directory.path());
-        assert!(service.starts_with("Nitro Sync Google Drive "));
+        assert!(service.starts_with("Nitrous Sync Google Drive "));
         let session = Credentials::with_store(directory.path(), "acct-1", store.clone());
 
         store.set_fail_save(true);

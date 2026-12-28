@@ -254,7 +254,7 @@ fn urls_switches_and_launch_services_noise_are_sorted() {
     if OsKind::current().is_mac() {
         assert_eq!(
             config.data_dir,
-            PathBuf::from("/Users/x/Library/Application Support/Nitro")
+            PathBuf::from("/Users/x/Library/Application Support/Nitrous")
         );
     }
     assert_eq!(
@@ -684,7 +684,7 @@ fn an_installed_linux_launch_keeps_the_earlier_linux_apps_chromium_profile_in_pl
         kept(choice(true, false, false, Some(earlier.as_path()))),
         Some(earlier.clone())
     );
-    let chosen = home_path.join(".local/share/nitro/Chromium");
+    let chosen = home_path.join(".local/share/nitrous/Chromium");
     assert_eq!(
         kept(choice(true, false, false, Some(chosen.as_path()))),
         None
@@ -750,7 +750,7 @@ fn an_installed_linux_launch_keeps_the_earlier_linux_apps_chromium_profile_in_pl
         assert_eq!(installed.kept_engine_dir, Some(earlier.clone()));
         assert_eq!(installed.chromium_data_dir(), earlier);
         assert_eq!(installed.launch_options().user_data_dir, earlier);
-        assert_eq!(installed.data_dir, home_path.join(".local/share/nitro"));
+        assert_eq!(installed.data_dir, home_path.join(".local/share/nitrous"));
     } else {
         assert_eq!(installed.kept_engine_dir, None);
     }

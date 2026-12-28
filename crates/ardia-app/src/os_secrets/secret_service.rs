@@ -563,7 +563,7 @@ mod tests {
             let items = matching(
                 &service,
                 &[
-                    ("xdg:schema", "io.github.nathancamm.nitro.linux.SyncKey"),
+                    ("xdg:schema", "io.github.nathancamm.nitrous.linux.SyncKey"),
                     ("account", account.as_str()),
                 ],
             )
@@ -576,7 +576,7 @@ mod tests {
         })
         .unwrap();
         assert_eq!(found.0.get("account"), Some(&account));
-        assert_eq!(found.1, "Nitro Sync Key");
+        assert_eq!(found.1, "Nitrous Sync Key");
         assert_eq!(found.2.content_type(), oo7::ContentType::Text);
         assert_eq!(found.2.as_bytes(), b"0a0b");
         clear(&SYNC_KEY, &account).unwrap();

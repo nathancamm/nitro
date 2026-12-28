@@ -70,7 +70,7 @@ apparmor_grants_userns() {
   binary=$(readlink -f -- "$browser")
   while IFS= read -r profile; do
     grep -qE '^[[:space:]]*userns,' -- "$profile" 2>/dev/null && return 0
-  done < <(grep -lF -e "profile ardia $binary " -e "profile nitro $binary " -- "${profiles[@]}" 2>/dev/null)
+  done < <(grep -lF -e "profile ardia $binary " -e "profile nitrous $binary " -- "${profiles[@]}" 2>/dev/null)
   return 1
 }
 

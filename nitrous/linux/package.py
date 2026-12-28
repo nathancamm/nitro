@@ -29,16 +29,16 @@ def load_upstream():
 upstream = load_upstream()
 
 
-def nitro_text(text):
-    return text.replace('Ardia', 'Nitro').replace('ardia', 'nitro')
+def nitrous_text(text):
+    return text.replace('Ardia', 'Nitrous').replace('ardia', 'nitrous')
 
 
 def desktop_entries():
-    entries = {nitro_text(name): nitro_text(entry).replace('application/pdf;', '')
+    entries = {nitrous_text(name): nitrous_text(entry).replace('application/pdf;', '')
                for name, entry in upstream.linux_formats.desktop_entries().items()}
     for name, entry in entries.items():
-        if '\nExec=nitro %U\n' not in entry or '\nIcon=nitro\n' not in entry:
-            raise ValueError(f'{name} does not start Nitro: {entry}')
+        if '\nExec=nitrous %U\n' not in entry or '\nIcon=nitrous\n' not in entry:
+            raise ValueError(f'{name} does not start Nitrous: {entry}')
     return entries
 
 
@@ -53,10 +53,10 @@ def rebrand(root):
     unexpected = unexpected_files(root)
     (root / 'install.sh').unlink()
     if unexpected:
-        raise ValueError('upstream now installs files Nitro has no answer for: ' + ', '.join(unexpected))
+        raise ValueError('upstream now installs files Nitrous has no answer for: ' + ', '.join(unexpected))
     runtime = root / 'lib/ardia'
     (runtime / LAUNCHER).rename(runtime / UPSTREAM_LAUNCHER)
-    shutil.copyfile(HERE / 'nitro-launch', runtime / LAUNCHER)
+    shutil.copyfile(HERE / 'nitrous-launch', runtime / LAUNCHER)
     (runtime / LAUNCHER).chmod(0o755)
     (runtime / upstream.PRE_RENAME_BROWSER_NAME).unlink()
     for name in UPDATER:
@@ -67,12 +67,12 @@ def rebrand(root):
     for name, entry in desktop_entries().items():
         (applications / name).write_text(entry)
     for size in ICON_SIZES:
-        icon = root / f'share/icons/hicolor/{size}x{size}/apps/nitro.png'
+        icon = root / f'share/icons/hicolor/{size}x{size}/apps/nitrous.png'
         icon.parent.mkdir(parents=True)
-        shutil.copyfile(ICONS / f'nitro-{size}.png', icon)
-    profile = root / 'share/apparmor.d/nitro'
+        shutil.copyfile(ICONS / f'nitrous-{size}.png', icon)
+    profile = root / 'share/apparmor.d/nitrous'
     profile.parent.mkdir(parents=True)
-    shutil.copyfile(HERE / 'nitro.apparmor', profile)
+    shutil.copyfile(HERE / 'nitrous.apparmor', profile)
     shutil.copyfile(HERE / 'install.sh', root / 'install.sh')
     (root / 'install.sh').chmod(0o755)
     upstream.normalize_modes(root)
@@ -84,7 +84,7 @@ def stage(output, app_lib, root, content_blocker=None, **options):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Stage Nitro for Linux with the upstream packager, then give it its own name, icon, launcher and installer.')
+    parser = argparse.ArgumentParser(description='Stage Nitrous for Linux with the upstream packager, then give it its own name, icon, launcher and installer.')
     parser.add_argument('--out', type=pathlib.Path, required=True, help='the engine build or the folder fetch-engine.sh prints')
     parser.add_argument('--app-lib', type=pathlib.Path, required=True, help='the libardia_app_host.so build-gpui.sh prints')
     parser.add_argument('--stage-only', type=pathlib.Path, required=True, metavar='DIR', help='the new folder to stage into; run its install.sh to install')

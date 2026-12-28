@@ -6,7 +6,7 @@ usage() {
   cat <<'USAGE'
 Usage: install.sh [--dry-run] [--prefix DIR]
 
-Installs a Nitro package staged by nitro/linux/package.py, beside any Ardia.
+Installs a Nitrous package staged by nitrous/linux/package.py, beside any Ardia.
 
   --dry-run      print every path the install would write, one per line, and
                  write nothing
@@ -14,14 +14,14 @@ Installs a Nitro package staged by nitro/linux/package.py, beside any Ardia.
                  installed files name their place below DIR
 
 It writes only these:
-  /opt/nitro                                 the browser
-  /opt/nitro.new, /opt/nitro.old             only while it swaps the new copy in
-  /usr/local/bin/nitro                       the command
-  /usr/local/share/applications/nitro*.desktop
-  /usr/local/share/icons/hicolor/*/apps/nitro.png
-  /etc/apparmor.d/nitro                      where AppArmor reads the 4.0 ABI
+  /opt/nitrous                                 the browser
+  /opt/nitrous.new, /opt/nitrous.old             only while it swaps the new copy in
+  /usr/local/bin/nitrous                       the command
+  /usr/local/share/applications/nitrous*.desktop
+  /usr/local/share/icons/hicolor/*/apps/nitrous.png
+  /etc/apparmor.d/nitrous                      where AppArmor reads the 4.0 ABI
 
-A running Nitro keeps the files it has open, and a failed copy leaves the old
+A running Nitrous keeps the files it has open, and a failed copy leaves the old
 install whole. Without --prefix it needs root, makes chrome-sandbox setuid root
 and loads the AppArmor profile, which Chromium's sandbox needs on Ubuntu.
 USAGE
@@ -48,20 +48,20 @@ if [[ -n "$prefix" ]]; then
 fi
 
 package=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-for required in bin/ardia lib/ardia/ardia lib/ardia/ardia-launch lib/ardia/ardia-launch-upstream share/applications/nitro.desktop share/apparmor.d/nitro; do
-  [[ -f "$package/$required" ]] || fail "$package is not a staged Nitro package (missing $required)"
+for required in bin/ardia lib/ardia/ardia lib/ardia/ardia-launch lib/ardia/ardia-launch-upstream share/applications/nitrous.desktop share/apparmor.d/nitrous; do
+  [[ -f "$package/$required" ]] || fail "$package is not a staged Nitrous package (missing $required)"
 done
 
-installed="$prefix/opt/nitro"
+installed="$prefix/opt/nitrous"
 staged="$installed.new"
 retired="$installed.old"
-command_link="$prefix/usr/local/bin/nitro"
-profile="$prefix/etc/apparmor.d/nitro"
+command_link="$prefix/usr/local/bin/nitrous"
+profile="$prefix/etc/apparmor.d/nitrous"
 [[ -n "$prefix" || -e /etc/apparmor.d/abi/4.0 ]] || profile=""
 
 sources=()
 targets=()
-for entry in "$package"/share/applications/nitro*.desktop "$package"/share/icons/hicolor/*/apps/nitro.png; do
+for entry in "$package"/share/applications/nitrous*.desktop "$package"/share/icons/hicolor/*/apps/nitrous.png; do
   [[ -f "$entry" ]] || continue
   sources+=("$entry")
   targets+=("$prefix/usr/local/share/${entry#"$package/share/"}")
@@ -73,13 +73,13 @@ if [[ -n "$dry" ]]; then
 fi
 
 if [[ -z "$prefix" && "$(id -u)" != 0 ]]; then
-  fail "installing into /opt/nitro needs root; run it with sudo, or try it with --dry-run or --prefix DIR"
+  fail "installing into /opt/nitrous needs root; run it with sudo, or try it with --dry-run or --prefix DIR"
 fi
 if [[ -L "$installed" || ( -e "$installed" && ! -f "$installed/lib/ardia/ardia" ) ]]; then
-  fail "$installed exists and is not a Nitro install; move it away first"
+  fail "$installed exists and is not a Nitrous install; move it away first"
 fi
 if [[ -e "$command_link" && ! -L "$command_link" ]]; then
-  fail "$command_link exists and is not a link to Nitro; move it away first"
+  fail "$command_link exists and is not a link to Nitrous; move it away first"
 fi
 
 finish() {
@@ -116,7 +116,7 @@ write_from() {
 }
 for index in "${!sources[@]}"; do
   if [[ "${sources[index]}" == *.desktop ]]; then
-    write_from "${targets[index]}" "s|^Exec=nitro |Exec=$command_link |" "${sources[index]}"
+    write_from "${targets[index]}" "s|^Exec=nitrous |Exec=$command_link |" "${sources[index]}"
   else
     mkdir -p "$(dirname -- "${targets[index]}")"
     install -m 0644 "${sources[index]}" "${targets[index]}"
@@ -124,9 +124,9 @@ for index in "${!sources[@]}"; do
 done
 
 if [[ -n "$profile" ]]; then
-  write_from "$profile" "s|/opt/nitro/|$installed/|" "$package/share/apparmor.d/nitro"
+  write_from "$profile" "s|/opt/nitrous/|$installed/|" "$package/share/apparmor.d/nitrous"
   if [[ -z "$prefix" ]] && command -v apparmor_parser >/dev/null && [[ "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" == Y ]]; then
     apparmor_parser -r "$profile"
   fi
 fi
-printf 'Nitro is installed in %s; start it with %s\n' "$installed" "$command_link"
+printf 'Nitrous is installed in %s; start it with %s\n' "$installed" "$command_link"

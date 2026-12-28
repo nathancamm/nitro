@@ -223,7 +223,7 @@ pub(crate) fn check_browser_settings(case: &str, environment: Option<(&str, &str
     let applications = root.path().join("applications");
     std::fs::create_dir(&applications).unwrap();
     if case != "missing-entry" {
-        std::fs::write(applications.join("nitro.desktop"), "").unwrap();
+        std::fs::write(applications.join("nitrous.desktop"), "").unwrap();
     }
     let exe = std::env::current_exe().unwrap();
     if case != "missing-tool" {

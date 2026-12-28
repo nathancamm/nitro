@@ -30,7 +30,7 @@ mod tests {
     use crate::cli::same_folder;
     use crate::hosted_desktop::launch_config_with;
 
-    const LAUNCHER: &str = include_str!("../../../../nitro/linux/nitro-launch");
+    const LAUNCHER: &str = include_str!("../../../../nitrous/linux/nitrous-launch");
     const UPSTREAM: &str = include_str!("../../../../scripts/linux/ardia-launch");
     const ENGINE: &str =
         "#!/usr/bin/env bash\nprintf '%s\\0' \"$BREAKPAD_DUMP_LOCATION\" \"$0\" \"$@\"\n";
@@ -52,7 +52,7 @@ mod tests {
                 std::fs::create_dir_all(machine.path(folder)).unwrap();
             }
             std::fs::create_dir_all(machine.path(".local/share")).unwrap();
-            let installed = machine.path(".local/share/nitro");
+            let installed = machine.path(".local/share/nitrous");
             std::os::unix::fs::symlink(machine.path("everyday"), installed).unwrap();
             if keeps_the_earlier_profile {
                 std::fs::create_dir_all(machine.path(".local/share/ardia-gpui")).unwrap();
@@ -168,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn nitros_launcher_and_the_app_agree_on_the_crash_folder_and_never_open_ardias() {
+    fn nitrous_launcher_and_the_app_agree_on_the_crash_folder_and_never_open_ardias() {
         let machines = [Machine::new(false), Machine::new(true)];
         let mut cases = Vec::new();
         for machine in &machines {

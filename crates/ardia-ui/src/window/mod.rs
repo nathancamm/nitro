@@ -321,21 +321,26 @@ mod tests {
     fn windows_advertise_the_desktop_entry_their_package_installs() {
         assert_eq!(
             WindowClass::ALL.map(|class| class.app_id_in(None)),
-            ["nitro", "nitro-little", "nitro-settings", "nitro-import"],
+            [
+                "nitrous",
+                "nitrous-little",
+                "nitrous-settings",
+                "nitrous-import"
+            ],
         );
         assert_eq!(
             WindowClass::ALL.map(|class| class.app_id_in(Some("dev.ardia.Ardia"))),
             [
                 "dev.ardia.Ardia",
-                "nitro-little",
-                "nitro-settings",
-                "nitro-import"
+                "nitrous-little",
+                "nitrous-settings",
+                "nitrous-import"
             ],
         );
         for unsafe_id in [Some(""), Some("a b;rm"), Some("../x"), None] {
-            assert_eq!(main_app_id(unsafe_id), "nitro");
+            assert_eq!(main_app_id(unsafe_id), "nitrous");
         }
-        assert_eq!(main_app_id(Some(&"a".repeat(256))), "nitro");
+        assert_eq!(main_app_id(Some(&"a".repeat(256))), "nitrous");
     }
 
     #[test]

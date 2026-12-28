@@ -38,8 +38,8 @@ pub fn google_drive_location(account: &str) -> String {
 }
 
 pub const STALE_ICLOUD_DEFAULTS: [&str; 4] = [
-    "Library/Mobile Documents/com~apple~CloudDocs/Nitro Sync",
-    "Library/Mobile Documents/com~apple~CloudDocs/Nitro Sync (earlier)",
+    "Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync",
+    "Library/Mobile Documents/com~apple~CloudDocs/Nitrous Sync (earlier)",
     "Library/Mobile Documents/com~apple~CloudDocs/Ardia Sync",
     "Library/Mobile Documents/com~apple~CloudDocs/Netnyahoo Sync",
 ];

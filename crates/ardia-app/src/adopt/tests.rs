@@ -551,7 +551,7 @@ fn lock_owner_executable_and_test_hook_predicates() {
     for (path, expected) in [
         ("/Applications/Ardia.app/Contents/MacOS/Ardia", true),
         ("/tmp/x/Ardia.app/Contents/MacOS/ardia", true),
-        ("/Applications/Nitro.app/Contents/MacOS/Nitro", true),
+        ("/Applications/Nitrous.app/Contents/MacOS/Nitrous", true),
         ("/bin/sleep", false),
         ("/bin/zsh", false),
         ("/usr/lib/ardia/ardia", true),

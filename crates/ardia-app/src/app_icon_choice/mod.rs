@@ -26,7 +26,7 @@ macro_rules! art {
     };
 }
 
-pub const DEFAULT_ARTWORK: &[u8] = include_bytes!("../../resources/app-icons/nitro.png");
+pub const DEFAULT_ARTWORK: &[u8] = include_bytes!("../../resources/app-icons/nitrous.png");
 
 pub static VARIANTS: [Variant; 14] = [
     Variant {
@@ -346,7 +346,7 @@ pub fn warm_previews() {
     }
 }
 
-pub const DEV_BUNDLE_ICON: &str = "Nitro";
+pub const DEV_BUNDLE_ICON: &str = "Nitrous";
 
 pub fn restyles_icons(theme: Option<&str>) -> bool {
     theme.is_some_and(|theme| theme.starts_with("Tinted") || theme.starts_with("Clear"))
