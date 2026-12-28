@@ -399,7 +399,7 @@ impl OnboardingWindowView {
     ) -> Frame {
         let extras = &self.flow.extras;
         let system = self.system();
-        let links = if system.is_default || extras.set_default.unwrap_or(true) {
+        let links = if system.is_default || extras.set_default.unwrap_or(false) {
             Destination::Ardia
         } else if !self.flow.redo && extras.trial.unwrap_or(false) {
             Destination::Trial
