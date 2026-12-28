@@ -300,10 +300,6 @@ impl Hosted {
         Hosted(handle, renders)
     }
 
-    pub(crate) fn window(&self) -> gpui::AnyWindowHandle {
-        self.0.into()
-    }
-
     pub(crate) fn renders(&self) -> u64 {
         self.1.get()
     }

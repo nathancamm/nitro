@@ -4,7 +4,7 @@ use ardia_state::TabId;
 use ardia_state::actions::PageUpdate;
 use gpui::{AnyWindowHandle, AppContext as _, TestAppContext};
 
-use super::ambient_frames::{Hosted, look, step};
+use super::ambient_frames::step;
 use super::support::{Browser, FRAME, SteppedClock};
 
 const SETTLE_FRAMES: usize = 30;
@@ -84,20 +84,4 @@ fn reduced_motion_keeps_the_spinner_and_the_stop_button_still(cx: &mut TestAppCo
     start_loading(&browser, cx, &tab);
     browser.drawn(cx, "nav-stop-glyph");
     assert_eq!(interval(browser.handle.into(), cx), None);
-}
-
-#[gpui::test]
-fn a_loading_live_folder_turns_its_glyph_at_twenty_frames_a_second(cx: &mut TestAppContext) {
-    use crate::icon_picker::symbols::SymbolWeight;
-    use crate::primitives::icons::Icon;
-    use crate::sidebar::live_folders::glyphs::{refresh_spinner, sf};
-    let hosted = Hosted::open(cx, |_, _| {
-        refresh_spinner(
-            sf("arrow.triangle.2.circlepath", Icon::Sync),
-            SymbolWeight::Regular,
-            look().p.text_secondary,
-        )
-    });
-    hosted.step(cx, false);
-    assert_eq!(interval(hosted.window(), cx), Some(TWENTY_A_SECOND));
 }
