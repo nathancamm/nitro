@@ -18,10 +18,14 @@ pub(super) fn page(k: Kit, color: ProfileColor) -> AnyElement {
     let logo = at(g, mark.x, mark.y, mark.w, mark.h)
         .overflow_hidden()
         .children(MarkLayer::PAINT_ORDER.map(|layer| {
-            gpui::img(ntp::mark_layer(color, layer))
-                .absolute()
-                .inset_0()
-                .size(px(ntp::MARK_SIZE * g.s))
+            gpui::img(ntp::themed_mark_layer(
+                color.spec().swatch,
+                k.look.dark,
+                layer,
+            ))
+            .absolute()
+            .inset_0()
+            .size(px(ntp::MARK_SIZE * g.s))
         }));
     let glyph =
         |name: &'static str| kit.glyph(name, 15.0, t.text_secondary, SymbolWeight::Regular, 20.0);
