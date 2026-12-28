@@ -45,7 +45,7 @@ pub(super) fn rows(
             .extras
             .copied
             .as_ref()
-            .is_some_and(|(text, at)| text == prompt && motion_clock::since(*at) < COPIED_FOR);
+            .is_some_and(|(text, at)| *text == prompt && motion_clock::since(*at) < COPIED_FOR);
         top.push(tagged(
             "plugin-agent-task".into(),
             row("plugin-agent-task", &p)
