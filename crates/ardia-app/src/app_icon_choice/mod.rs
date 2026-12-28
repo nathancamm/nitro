@@ -26,8 +26,7 @@ macro_rules! art {
     };
 }
 
-pub const DEFAULT_ARTWORK: &[u8] =
-    include_bytes!("../../resources/AppIcon.appiconset/icon_128x128_2x.png");
+pub const DEFAULT_ARTWORK: &[u8] = include_bytes!("../../resources/app-icons/nitro.png");
 
 pub static VARIANTS: [Variant; 14] = [
     Variant {
@@ -347,7 +346,7 @@ pub fn warm_previews() {
     }
 }
 
-pub const DEV_BUNDLE_ICON: &str = "AppIcon-Dev";
+pub const DEV_BUNDLE_ICON: &str = "Nitro";
 
 pub fn restyles_icons(theme: Option<&str>) -> bool {
     theme.is_some_and(|theme| theme.starts_with("Tinted") || theme.starts_with("Clear"))
