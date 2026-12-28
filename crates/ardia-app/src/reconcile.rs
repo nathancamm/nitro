@@ -302,6 +302,9 @@ impl AppCoordinator {
         let shows_before_tabs = show_windows_first && holding_for_primary;
         let primary = primary_browser_window(&state);
         let only_window = primary.as_ref().filter(|_| holding_for_primary);
+        if shows_before_tabs {
+            self.start_first_blocker(&state, primary.as_ref());
+        }
         self.open_new_windows(&state, &engine, only_window);
         self.hold_wanted_pages();
         if shows_before_tabs && self.bridge.lock().gpui_requested.len() > requested {
@@ -379,6 +382,16 @@ impl AppCoordinator {
         self.apply_auto_pip_for(&state, &engine);
         if !swiping {
             self.apply_unhurried_settings(&engine);
+        }
+    }
+
+    fn start_first_blocker(&self, state: &BrowserState, primary: Option<&WindowId>) {
+        let profile = primary
+            .and_then(|id| state.window(id.as_str()))
+            .map(|window| &window.profile_id)
+            .filter(|profile| !profile.is_incognito());
+        if let Some(profile) = profile {
+            let _ = self.resolve_profile(profile);
         }
     }
 
