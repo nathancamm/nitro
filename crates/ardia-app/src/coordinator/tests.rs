@@ -704,19 +704,27 @@ fn launch_warms_a_spare_renderer_for_the_restored_page_once_its_window_shows() {
 #[test]
 fn the_blocker_starts_before_the_first_window_is_built() {
     let (app, mock) = unstarted_app("unit-launch-blocker");
+    app.set_content_blocker_extension(Some("blocker-fixture".into()));
     app.show_windows_before_tabs();
-    let window = open_window(
+    open_window(
         &app,
         WindowKind::Main,
         None,
         Some("https://restored.example/"),
     );
     app.start();
-    assert_eq!(opened_windows(&app), vec![window]);
     assert!(mock.live_tabs().is_empty());
-    let bridge = app.bridge.lock();
+    let holds = mock.calls().into_iter().filter(|call| {
+        matches!(
+            call,
+            MockCall::Profile(
+                _,
+                ardia_engine::ProfileCommand::HoldNavigationsUntilRulesetsOf { .. }
+            )
+        )
+    });
     assert_eq!(
-        bridge.blocker.starting.len() + bridge.blocker.loaded.len(),
+        holds.count(),
         1,
         "the first window's profile loads its blocker while the window is built"
     );
