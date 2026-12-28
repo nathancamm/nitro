@@ -20,7 +20,7 @@ fn the_three_new_settings_take_mains_defaults_values_and_sync_rules() {
     assert!(defaults.pinned_tabs_reopen_at_pinned_url);
     assert_eq!(
         defaults.sleep_unused_tabs_after,
-        SleepUnusedTabsAfter::FourHours
+        SleepUnusedTabsAfter::FifteenMinutes
     );
     assert_eq!(defaults.page_scroll_bars, PageScrollBars::Thin);
     let info = |key: &str| Settings::info(key).unwrap_or_else(|| panic!("{key}"));
@@ -34,21 +34,36 @@ fn the_three_new_settings_take_mains_defaults_values_and_sync_rules() {
     ] {
         assert!(info(key).config_file, "{key}");
     }
-    let hours: Vec<Option<u64>> = ["never", "1h", "4h", "12h", "24h"]
+    let minutes: Vec<Option<u64>> = ["never", "5m", "15m", "30m", "1h", "4h", "12h", "24h"]
         .iter()
         .map(|v| {
             Settings::from_value(Some(&json!({ "sleepUnusedTabsAfter": v })))
                 .sleep_unused_tabs_after
-                .hours()
+                .minutes()
         })
         .collect();
-    assert_eq!(hours, [None, Some(1), Some(4), Some(12), Some(24)]);
+    assert_eq!(
+        minutes,
+        [
+            None,
+            Some(5),
+            Some(15),
+            Some(30),
+            Some(60),
+            Some(240),
+            Some(720),
+            Some(1440)
+        ]
+    );
     let odd = Settings::from_value(Some(&json!({
         "sleepUnusedTabsAfter": "2h",
         "pageScrollBars": "overlay",
         "pinnedTabsReopenAtPinnedUrl": "yes",
     })));
-    assert_eq!(odd.sleep_unused_tabs_after, SleepUnusedTabsAfter::FourHours);
+    assert_eq!(
+        odd.sleep_unused_tabs_after,
+        SleepUnusedTabsAfter::FifteenMinutes
+    );
     assert_eq!(odd.page_scroll_bars, PageScrollBars::Thin);
     assert!(odd.pinned_tabs_reopen_at_pinned_url);
     assert_eq!(SETTINGS.len(), 165);

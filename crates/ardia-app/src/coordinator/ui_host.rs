@@ -488,7 +488,7 @@ impl UiHost for AppCoordinator {
     }
 
     fn report_command(&self, command: ardia_ui::report::state::ReportCommand) {
-        self.start_report().command(command);
+        self.run_report_command(command);
     }
 
     fn report_record(&self, window: &mut gpui::Window, cx: &mut gpui::App) {

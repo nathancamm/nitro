@@ -26,7 +26,6 @@ use crate::wire::{
 };
 use added::{Added, Timer, TimerHook};
 
-pub const LOGS_URL: &str = "https://ardia.dev/otel/v1/logs";
 pub const INGEST_KEY_HEADER: &str = "X-Ardia-Key";
 pub const APP_INGEST_KEY: &str = "ak_app_41b5d0762fd8ade6949ac2ac";
 pub const MAX_BODY_BYTES: usize = 500_000;
@@ -139,13 +138,12 @@ pub struct SendRule {
 }
 
 impl SendRule {
-    pub fn new(info: &AppInfo, url_override: Option<&str>) -> SendRule {
+    pub fn new(url_override: Option<&str>) -> SendRule {
         let url_override = url_override.filter(|url| !url.is_empty());
-        let shipped = !info.dev && !info.isolated;
         SendRule {
-            url: url_override.unwrap_or(LOGS_URL).to_owned(),
-            events: url_override.is_some() || shipped,
-            daily: url_override.is_some() || shipped,
+            url: url_override.unwrap_or_default().to_owned(),
+            events: url_override.is_some(),
+            daily: url_override.is_some(),
         }
     }
 
@@ -299,7 +297,7 @@ pub fn start(config: Config) -> (Arc<Client>, ClientSession) {
 fn build(config: Config) -> (Arc<Client>, Receiver<Msg>) {
     let (tx, rx) = mpsc::sync_channel(CHANNEL_CAPACITY);
     let saved = Saved::read(&config.data_dir);
-    let send = SendRule::new(&config.info, config.url.as_deref());
+    let send = SendRule::new(config.url.as_deref());
     let client = Arc::new(Client {
         dir: config.data_dir.clone(),
         info: RwLock::new(config.info),

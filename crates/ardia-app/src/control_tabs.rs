@@ -16,7 +16,7 @@ use crate::ipc::ControlError;
 pub const HOLD_DEFAULT_S: u64 = 120;
 pub const HOLD_MAX_S: u64 = 300;
 pub const HOLD_MAX_TABS: usize = 32;
-const HOLD_MAX_SESSIONS: usize = 4;
+const HOLD_MAX_SESSIONS: usize = 8;
 const CONSOLE_DELTA_MAX: i64 = 200;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1120,12 +1120,12 @@ mod tests {
         assert_eq!(hold("s2", vec![t("d")], 120, Some(7), false), started(1, 0));
         assert_eq!(release_holds_of(7), 1);
         assert!(!held_by_cli(&t("d")));
-        for s in ["s2", "s3", "s4"] {
+        for s in ["s2", "s3", "s4", "s5", "s6", "s7", "s8"] {
             assert!(hold(s, vec![t("x")], 120, None, false).is_ok());
         }
         assert_eq!(
-            hold("s5", vec![t("y")], 120, None, false),
-            Err("At most 4 sessions can hold tabs at once.".into())
+            hold("s9", vec![t("y")], 120, None, false),
+            Err("At most 8 sessions can hold tabs at once.".into())
         );
         assert_eq!(release("s1", 0), vec!["b".to_owned(), "c".to_owned()]);
         release_all_holds();

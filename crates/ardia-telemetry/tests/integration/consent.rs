@@ -595,34 +595,15 @@ fn the_daily_ping_has_no_install_id_and_goes_once_a_day() {
 }
 
 #[test]
-fn shipped_builds_post_to_ardia_dev_and_dev_builds_only_dry_run() {
-    let shipped = SendRule::new(
-        &AppInfo {
-            dev: false,
-            isolated: false,
-            ..AppInfo::default()
-        },
-        None,
-    );
-    assert_eq!(shipped.url, "https://ardia.dev/otel/v1/logs");
-    assert!(shipped.events && shipped.daily);
-    let scratch = SendRule::new(
-        &AppInfo {
-            dev: false,
-            isolated: true,
-            ..AppInfo::default()
-        },
-        None,
-    );
-    assert!(!scratch.events && !scratch.daily);
-    let dev = SendRule::new(
-        &AppInfo {
-            dev: true,
-            ..AppInfo::default()
-        },
-        None,
-    );
-    assert!(!dev.events);
+fn every_build_only_dry_runs_unless_it_is_given_an_endpoint() {
+    for unset in [None, Some("")] {
+        let rule = SendRule::new(unset);
+        assert_eq!(rule.url, "");
+        assert!(!rule.events && !rule.daily);
+    }
+    let given = SendRule::new(Some("http://127.0.0.1:9/logs"));
+    assert_eq!(given.url, "http://127.0.0.1:9/logs");
+    assert!(given.events && given.daily);
 }
 
 static PERIODS_SEEN: Mutex<Vec<bool>> = Mutex::new(Vec::new());
