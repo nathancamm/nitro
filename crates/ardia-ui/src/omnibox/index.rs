@@ -1,5 +1,5 @@
 use super::{CommandPanel, HostsCache, IndexCache, IndexKey, IndexedState};
-use super::{OpenTabRow, PanelKey};
+use super::{OpenTabRow, PanelKey, parked_index};
 use crate::primitives::text_input::Edit;
 use crate::window::browser_window::BrowserWindowView;
 use ardia_profile::expect::{self, Kind};
@@ -171,6 +171,9 @@ impl BrowserWindowView {
         let open = self.panel.is_open();
         if self.removed || (!open && self.state.focus_order.first() != Some(&self.window_id)) {
             self.panel.profile_warmup = None;
+            if !open && !self.removed {
+                self.panel.park_index(cx);
+            }
         } else if switched && !open {
             self.panel.profile_warmup = Some(cx.spawn(async move |this, cx| {
                 let delay = std::time::Duration::from_secs_f32(crate::swipe_pager::SETTLE_RESPONSE);
@@ -259,6 +262,9 @@ impl CommandPanel {
         let bookmarks = state.suggestion_bookmarks(&profile);
         let redirects =
             (!state.suggestion_redirects(&profile).is_empty()).then_some(&state.typed_redirects);
+        if self.index.is_none() {
+            self.index = parked_index::take(&profile, &data_store);
+        }
         let stale = self.index.take_if(|cached| {
             let same_base = cached.key.same_base(&profile, &data_store, bookmarks);
             let same_history =
@@ -329,9 +335,7 @@ impl CommandPanel {
         let input = self.input.downgrade();
         let (cache, old) = self.prepare_index(state, window);
         if let Some(old) = old {
-            cx.background_executor()
-                .spawn_with_priority(gpui::Priority::Low, async move { drop(old) })
-                .detach();
+            parked_index::drop_later(old, cx);
         }
         if let Some(data) = cache.data.get() {
             return Some(data.clone());

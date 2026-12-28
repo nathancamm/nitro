@@ -10,6 +10,7 @@ pub mod labels;
 pub mod motion;
 pub mod organize;
 mod page_address;
+pub(crate) mod parked_index;
 pub mod provider_queries;
 pub mod pulse;
 mod selection;
