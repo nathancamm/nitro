@@ -9,7 +9,7 @@ use ardia_state::sync_engine::sync_core::SyncKeys;
 use parking_lot::Mutex;
 use zeroize::Zeroizing;
 
-pub const KEYCHAIN_SERVICE: &str = "Ardia Sync Key";
+pub const KEYCHAIN_SERVICE: &str = ardia_platform::brand::SYNC_KEY_SERVICE;
 pub const ENTROPY_BYTES: usize = 32;
 pub const MAX_KEY_FILE: u64 = 64 * 1024;
 

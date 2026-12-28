@@ -180,6 +180,9 @@ pub struct Prepared {
 }
 
 pub fn prepare_profile(config: &LaunchConfig) -> anyhow::Result<Prepared> {
+    if let Some(refusal) = cli::ardia_folder_refusal(config, &|name| std::env::var(name).ok()) {
+        anyhow::bail!(refusal);
+    }
     let instance = match crate::instance::claim(&config.data_dir)? {
         crate::instance::Claim::Ours(lock) => lock,
         crate::instance::Claim::Taken { pid } => anyhow::bail!(

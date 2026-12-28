@@ -45,13 +45,19 @@ pub const HEADING_BLURB_WIDTH: f32 = 460.0;
 pub const INCOGNITO_BLURB: &str = "Pages you visit here aren't saved to your history. Cookies and site data are deleted when you close all Incognito windows.";
 
 pub fn mark_image() -> Arc<Image> {
-    static MARK: OnceLock<Arc<Image>> = OnceLock::new();
-    Arc::clone(MARK.get_or_init(|| {
-        Arc::new(Image::from_bytes(
-            ImageFormat::Svg,
-            include_bytes!("../../assets/ardia-mark.svg").to_vec(),
-        ))
-    }))
+    mark_image_on(false)
+}
+
+pub fn mark_image_on(dark: bool) -> Arc<Image> {
+    static MARKS: OnceLock<[Arc<Image>; 2]> = OnceLock::new();
+    let marks = MARKS.get_or_init(|| {
+        [
+            &include_bytes!("../../assets/ardia-mark.svg")[..],
+            &include_bytes!("../../assets/ardia-mark-dark.svg")[..],
+        ]
+        .map(|svg| Arc::new(Image::from_bytes(ImageFormat::Svg, svg.to_vec())))
+    });
+    Arc::clone(&marks[usize::from(dark)])
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,10 +79,6 @@ impl From<MarkLayer> for WinterMarkLayer {
             MarkLayer::Front => WinterMarkLayer::Front,
         }
     }
-}
-
-pub fn mark_layer(color: ProfileColor, layer: MarkLayer) -> Arc<Image> {
-    themed_mark_layer(color.spec().swatch, false, layer)
 }
 
 pub fn themed_mark_layer(accent: RgbaColor, dark: bool, layer: MarkLayer) -> Arc<Image> {
@@ -172,8 +174,7 @@ const INTRO_AT_REST: f64 = 0.004;
 pub fn intro_layer(layer: MarkLayer) -> (f32, f64) {
     match layer {
         MarkLayer::Sun => (80.0, 0.25),
-        MarkLayer::Back => (46.0, 0.17),
-        MarkLayer::Front => (48.0, 0.08),
+        MarkLayer::Back | MarkLayer::Front => (88.0, 0.08),
     }
 }
 
@@ -529,6 +530,9 @@ fn stock_new_tab_page(
 }
 
 #[cfg(test)]
+mod mark_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -574,7 +578,7 @@ mod tests {
     fn every_profile_colour_has_all_three_mark_layers() {
         for color in ProfileColor::ALL {
             for layer in MarkLayer::PAINT_ORDER {
-                let image = mark_layer(color, layer);
+                let image = themed_mark_layer(color.spec().swatch, false, layer);
                 assert_eq!(image.format(), ImageFormat::Svg, "{color:?} {layer:?}");
                 assert!(image.bytes().starts_with(b"<svg "), "{color:?} {layer:?}");
             }
@@ -583,6 +587,7 @@ mod tests {
         let custom_dark = themed_mark_layer(RgbaColor::hex(0x4E9F72), true, MarkLayer::Front);
         assert_ne!(custom_light.bytes(), custom_dark.bytes());
         assert!(!mark_image().bytes().is_empty());
+        assert_ne!(mark_image_on(true).bytes(), mark_image().bytes());
     }
 
     #[test]
@@ -592,7 +597,7 @@ mod tests {
         assert_eq!((drift, sun_start), (SUN_DRIFT, 80.0));
         let (_, front) = intro_offsets(spring, MarkLayer::Front, 0.2);
         let (_, back) = intro_offsets(spring, MarkLayer::Back, 0.2);
-        assert!(front < 48.0 && back > front * 0.5);
+        assert!(front < 48.0 && back == front);
         for layer in MarkLayer::PAINT_ORDER {
             let (x, y) = intro_offsets(spring, layer, intro_length(spring));
             assert!(x.abs() < 0.5 && y.abs() < 0.5, "{layer:?}");

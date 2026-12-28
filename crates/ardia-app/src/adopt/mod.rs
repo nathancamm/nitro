@@ -12,6 +12,8 @@ mod tests;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use ardia_platform::brand;
+
 pub(crate) use backup::backups_folder;
 pub use counts::{
     PendingCounts, cache_root, data_dir_key, deliver_startup_counts, pending_path, sharing_epoch,
@@ -33,7 +35,7 @@ pub const ENGINE_DIR: &str = "Chromium";
 pub const ENGINE_LOCK: &str = "Chromium/SingletonLock";
 pub const ENGINE_FILES: &[&str] = &["Preferences", "Secure Preferences"];
 pub const ENGINE_ROOT_FILES: &[&str] = &["Local State", "Last Version"];
-pub const APP_EXECUTABLES: &[&str] = &["Ardia", "ardia", "Netnyahoo"];
+pub const APP_EXECUTABLES: &[&str] = &["Ardia", "ardia", "Netnyahoo", brand::NAME, brand::LINUX_ID];
 pub const ADOPTIONS: &str = "gpui_adoptions";
 pub const ADOPTION_FAILURES: &str = "gpui_adoption_failures";
 pub const BESIDE_REFUSALS: &str = "gpui_refused_beside_running_app";

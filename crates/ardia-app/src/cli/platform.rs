@@ -11,7 +11,7 @@ pub(crate) fn default_data_dir(home: &Path, env: &dyn Fn(&str) -> Option<String>
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| home.join(".local/share"))
-        .join("ardia-gpui")
+        .join(ardia_platform::brand::LINUX_ID)
 }
 
 pub fn same_folder(a: &Path, b: &Path) -> bool {

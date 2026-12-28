@@ -13,6 +13,7 @@ use super::programs::{self, LEASES, Places};
 use crate::fs_modes::{NO_FOLLOW, OpenFlags, UnixMode};
 
 mod os;
+mod private_home;
 
 use os::Group;
 
@@ -446,6 +447,7 @@ pub fn child_environment(
     if places.confined.is_none() {
         return environment;
     }
+    environment = private_home::without_shared_folders(environment);
     let home = places
         .store
         .parent()

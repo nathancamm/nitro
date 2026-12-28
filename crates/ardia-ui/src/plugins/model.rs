@@ -47,7 +47,7 @@ impl PluginPrograms {
                 } else if linked.is_empty() {
                     "Nothing on your PATH.".to_owned()
                 } else {
-                    format!("On your PATH: {}", linked.join(", "))
+                    format!("Installed: {}", linked.join(", "))
                 }
             }
             ProgramsStatus::Failed { reason } => format!("Not on your PATH: {reason}"),

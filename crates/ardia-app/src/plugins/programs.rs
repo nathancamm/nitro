@@ -103,22 +103,22 @@ pub fn places_for(
     home: Option<&Path>,
     instance: Option<&str>,
 ) -> Result<Places, String> {
-    if isolated {
+    let data = std::fs::canonicalize(data_dir).map_err(|_| SCRATCH_OUTSIDE.to_owned())?;
+    let (store, bin) = if isolated {
         let bin = instance
             .and_then(|text| instance_value(text, BIN_KEY))
             .ok_or(SCRATCH_NEEDS_BIN)?;
         let bin = PathBuf::from(bin);
-        let data = std::fs::canonicalize(data_dir).map_err(|_| SCRATCH_OUTSIDE.to_owned())?;
         if !bin.is_absolute() || !resolved(&bin).is_some_and(|b| inside(&b, &data)) {
             return Err(SCRATCH_OUTSIDE.into());
         }
-        let mut places = Places::new(data.join("Programs"), bin);
-        places.confined = Some(data);
-        return Ok(places);
-    }
-    let home = home.ok_or("Ardia couldn't find your home folder")?;
-    let (store, bin_dir) = os::program_dirs(data_dir, home);
-    Ok(Places::new(store, bin_dir))
+        (data.join("Programs"), bin)
+    } else {
+        os::program_dirs(&data, home.ok_or("Ardia couldn't find your home folder")?)
+    };
+    let mut places = Places::new(store, bin);
+    places.confined = Some(data);
+    Ok(places)
 }
 
 pub fn resolved(path: &Path) -> Option<PathBuf> {

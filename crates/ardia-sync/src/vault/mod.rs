@@ -28,8 +28,8 @@ use ardia_state::sync_engine::sync_core::{SyncKeys, is_tag, vault};
 use ardia_state::sync_engine::{IndexMap, Listing, Millis, Transport, TransportError};
 
 pub const ICLOUD_SUFFIX: &str = ".icloud";
-pub const LEGACY_FOLDER_NAME: &str = "Netnyahoo Sync";
-pub const FOLDER_NAME: &str = "Ardia Sync";
+pub const LEGACY_FOLDER_NAME: &str = ardia_platform::brand::EARLIER_SYNC_FOLDER;
+pub const FOLDER_NAME: &str = ardia_platform::brand::SYNC_FOLDER;
 pub const MAX_SEALED_FILE_BYTES: usize = (1 << 30) + 4096;
 
 pub fn icloud_drive(home: &Path) -> PathBuf {

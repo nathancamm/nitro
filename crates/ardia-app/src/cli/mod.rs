@@ -2,6 +2,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use ardia_engine::LaunchOptions;
+use ardia_engine::launch::KeychainItem;
 use ardia_platform::OsKind;
 use ardia_state::platform::PlatformProfile;
 
@@ -14,8 +15,9 @@ pub(crate) mod unix;
 mod urls;
 
 pub use folders::{
-    DEV_DATA_FOLDER, ENGINE_STATE_FILE, EngineFolderChoice, LINUX_WEBUI_FOLDER, default_data_dir,
-    kept_engine_dir_for, linux_webui_profile, mac_data_folder, resolved_folder,
+    DEV_DATA_FOLDER, ENGINE_STATE_FILE, EngineFolderChoice, LINUX_WEBUI_FOLDER,
+    ardia_folder_refusal, default_data_dir, kept_engine_dir_for, linux_webui_profile,
+    mac_data_folder, resolved_folder,
 };
 pub use platform::*;
 use urls::open_url_arg;
@@ -106,7 +108,7 @@ fn port(value: &str) -> Option<u16> {
     value.trim().parse::<u16>().ok().filter(|port| *port > 0)
 }
 
-pub const DEV_BUNDLE_ID: &str = "dev.ardia.browser";
+pub const DEV_BUNDLE_ID: &str = ardia_platform::brand::BUNDLE_ID;
 pub const RELEASE_BUNDLE_ID: &str = "com.ardia.browser";
 
 pub fn test_hooks_allowed_for(scratch: bool, debug: bool, bundle_id: Option<&str>) -> bool {
@@ -440,6 +442,9 @@ impl LaunchConfig {
         options.program = self.program.clone();
         options.scratch_data_dir = self.scratch;
         options.mock_keychain = self.scratch || !team_signed();
+        if !ardia_platform::brand::ENGINE_HAS_ITS_OWN_KEYCHAIN_ITEM {
+            options.keychain_item = KeychainItem::AnotherBrowsers;
+        }
         options.background = self.background;
         options.allow_audio = self.engine_flags.allow_audio;
         options.allow_occlusion = self.engine_flags.allow_occlusion;

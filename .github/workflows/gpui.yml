@@ -28,6 +28,7 @@ on:
       - "scripts/linux/package.py"
       - "scripts/linux/linux_formats.py"
       - "scripts/linux/ardia-launch"
+      - "nitrous/linux/nitrous-launch"
       - "scripts/linux/rpm/*.repo"
       - "scripts/windows/sign-update.mjs"
       - "scripts/release/windows-feeds.sh"
@@ -373,6 +374,7 @@ jobs:
             engine/ardiacore-linux/src/ardia/linux
             engine/chromium/src/chrome/browser/ardia
             extras
+            nitrous/linux
             packages/ardiacore
             packages/core
             packages/core-rs
@@ -1806,6 +1808,7 @@ jobs:
             /engine/ardiacore/src/ardia/core/**/*.cc
             /engine/ardiacore/src/ardia/core/**/*.mm
             /engine/ardiacore-desktop/src/ardia/desktop/renderer/favicon_links.js
+            /nitrous/linux/nitrous-launch
             /scripts/linux/ardia-launch
             /scripts/linux/install.sh
             /scripts/linux/package.py

@@ -36,6 +36,12 @@ const AUTO_ACCEPT_PREFIXES: &[&str] = &[
 ];
 const AUTO_ACCEPT_SWITCHES: &[&str] = &["allow-http-screen-capture"];
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeychainItem {
+    Own,
+    AnotherBrowsers,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LaunchOptions {
     pub program: String,
@@ -45,6 +51,7 @@ pub struct LaunchOptions {
     pub allow_occlusion: bool,
     pub allow_audio: bool,
     pub mock_keychain: bool,
+    pub keychain_item: KeychainItem,
     pub remote_debugging_port: Option<u16>,
     pub page_full_screen_without_key_window: bool,
     pub test_hooks: bool,
@@ -98,6 +105,7 @@ impl LaunchOptions {
             allow_occlusion: false,
             allow_audio: false,
             mock_keychain: false,
+            keychain_item: KeychainItem::Own,
             remote_debugging_port: None,
             page_full_screen_without_key_window: false,
             test_hooks: false,
@@ -129,7 +137,7 @@ impl LaunchOptions {
         if self.middle_click_autoscroll {
             args.push(format!("--enable-features={MIDDLE_CLICK_AUTOSCROLL}"));
         }
-        if self.mock_keychain {
+        if self.mock_keychain || self.keychain_item == KeychainItem::AnotherBrowsers {
             args.push("--use-mock-keychain".into());
         }
         if self.background {
@@ -452,6 +460,24 @@ mod tests {
         args.iter()
             .filter_map(|arg| arg.strip_prefix("--disk-cache-size="))
             .collect()
+    }
+
+    #[test]
+    fn leaving_anothers_keychain_item_alone_does_not_open_the_profile_to_tests() {
+        let mut options = LaunchOptions::new("/tmp/everyday/Chromium");
+        options.keychain_item = KeychainItem::AnotherBrowsers;
+        options.remote_debugging_port = Some(9222);
+        options.extra_switches = vec![
+            "--remote-debugging-pipe".into(),
+            "--remote-debugging-port=9222".into(),
+        ];
+        options.passthrough = vec!["--remote-debugging-port=9223".into()];
+        let args = options.to_args();
+        assert!(args.contains(&"--use-mock-keychain".to_owned()));
+        assert!(
+            !args.iter().any(|arg| arg.starts_with("--remote-")),
+            "{args:?}"
+        );
     }
 
     #[test]
