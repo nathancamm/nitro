@@ -240,13 +240,13 @@ pub fn home_dir() -> Option<PathBuf> {
         .or_else(account_home)
 }
 
-pub fn config_dir_for(data_dir: &Path, scratch: bool) -> PathBuf {
+pub fn config_dir_for(data_dir: &Path, _scratch: bool) -> PathBuf {
     let config_home = platform::config_home();
     config_dir_in(
         config_home.as_deref(),
         home_dir().as_deref(),
         data_dir,
-        scratch,
+        true,
     )
 }
 
